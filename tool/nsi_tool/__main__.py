@@ -24,7 +24,11 @@ def interactive():
 p = argparse.ArgumentParser(prog="nsi_tool"); sp = p.add_subparsers(dest="cmd", required=True)
 a = sp.add_parser("assess"); a.add_argument("--input", required=True); a.add_argument("--out"); a.add_argument("--format", default="md", choices=["md","json"])
 sp.add_parser("interactive"); sp.add_parser("framework")
+s = sp.add_parser("serve"); s.add_argument("--port", type=int, default=8765); s.add_argument("--data")
 args = p.parse_args()
 if args.cmd == "assess": print(run(args.input, args.out, args.format))
 elif args.cmd == "interactive": interactive()
+elif args.cmd == "serve":
+    from .server import serve
+    serve(args.port, args.data)
 else: print(json.dumps({"functions": {k: v[0] for k, v in FUNCTIONS.items()}, "portfolio": PORTFOLIO, "sectors": {k: v[0] for k, v in SECTORS.items()}}, indent=2))

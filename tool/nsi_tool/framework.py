@@ -34,3 +34,89 @@ SECTORS = {
  "transport":("Transport","Fast-growing emissions; e-mobility and public transport leapfrogging."),
 }
 MAX_HIGH = 2
+
+# --- Web app vocabulary (single source of truth). Unconfirmed vocab is flagged provisional=True
+# until the JRC confirms it (see docs/design-debate/05-AGREED-SPEC.md, "Still open" #2).
+SCHEMA_VERSION = 2
+PRIORITIES = ["High", "Medium", "Low"]
+STATUSES = ["draft", "ws1", "ws2", "final"]
+CANDIDATE_COUNTRIES = ["Chile", "Uruguay", "South Africa", "North Macedonia", "Montenegro"]
+EVIDENCE_TYPES = ["NDC", "LT-LEDS", "TNA", "BTR", "other"]
+STAKEHOLDER_GROUPS = ["government", "industry", "academia", "civil_society"]  # custom keys allowed
+# 3x3 portfolio composition grid (JRC TEC33 slide 14). Rows are unlabelled in the deck.
+PORTFOLIO_GRID = {"provisional": True, "row_labels": None,
+                  "rows": [["Instruments", "Strategies", "Programmes"],
+                           ["Investment", "Action plans", "Projects"],
+                           ["Processes", "Intermediation", "Services"]]}
+GRID_CELLS = [c for row in PORTFOLIO_GRID["rows"] for c in row]
+GRID_ROW = {c: i for i, row in enumerate(PORTFOLIO_GRID["rows"]) for c in row}
+LEVELS = {"provisional": False, "values": {
+    "landscape": "Exogenous trends: climate, geopolitics, macro-economy, demography",
+    "regime": "Incumbent rules, actors and infrastructure of the sector",
+    "niche": "Protected spaces where novel technologies and practices emerge"}}
+STANCES = ["supportive", "neutral", "resistant"]
+ITEM_STATUSES = ["existing", "proposed"]
+MATURITY = {"provisional": True, "phases": {
+    "emergence": "Few actors, pilots, weak networks; knowledge and experimentation dominate",
+    "acceleration": "Growing market and actor base; standards, finance and scaling dominate",
+    "stabilisation": "Mainstream; embedding, regime change and phase-out of incumbents dominate"}}
+# Shock scenarios: an item is weakened if it is explicitly tagged with the scenario in `shocks`,
+# or its element/grid cell is in the scenario's affinity lists below.
+SCENARIOS = {
+ "finance_shock": {"name": "Finance / fiscal shock", "provisional": True,
+    "elements": ["Funding & resources"], "cells": ["Investment"],
+    "description": "Public budgets cut, cost of capital rises, blended finance dries up."},
+ "policy_reversal": {"name": "Policy reversal / incumbent pushback", "provisional": True,
+    "elements": ["Coordination"], "cells": ["Instruments", "Strategies"],
+    "description": "Change of government or incumbent lobbying rolls back targets and instruments."},
+ "supply_chain": {"name": "Supply-chain disruption", "provisional": True,
+    "elements": [], "cells": ["Projects"],
+    "description": "Import delays and price spikes for components stall deployment projects."},
+ "champion_loss": {"name": "Loss of champion / donor exit", "provisional": True,
+    "elements": ["Collective agency", "Intermediation"], "cells": ["Processes", "Intermediation", "Programmes"],
+    "description": "Key minister, agency head or donor programme leaves; convening capacity is lost."},
+ "tech_cost_drop": {"name": "Technology cost drop", "provisional": True,
+    "elements": [], "cells": ["Instruments"],
+    "description": "Rapid cost decline leaves tariff/subsidy designs mis-calibrated and in need of redesign."},
+ "climate_extreme": {"name": "Extreme climate event", "provisional": True,
+    "elements": [], "cells": ["Projects", "Investment"],
+    "description": "Flood, drought or storm damages physical assets and diverts public resources."},
+}
+# Practitioner toolkit content: stage guides, workshop agendas and facilitation prompts.
+STAGES = [
+ {"id": 0, "name": "Evidence pack", "who": "NDE + national consultant",
+  "guide": ["Select country and sector; read the sector rationale.",
+            "Collect excerpts from the NDC, LT-LEDS, TNA/TAP and BTR and give each an evidence ID.",
+            "Draft F1-F7 priorities (max 2 High) and barrier scores, citing evidence IDs."],
+  "agenda": [], "prompts": ["Which NDC target does this sector serve?", "What evidence is missing or outdated?"]},
+ {"id": 1, "name": "Workshop 1 - sensemaking", "who": "All stakeholder groups",
+  "guide": ["Walk through one function per screen (projector mode).",
+            "Each stakeholder group scores priorities and barriers separately.",
+            "Discuss the divergence view: where do groups disagree and why?",
+            "Place trends, regime actors and niche initiatives on the multilevel map.",
+            "Agree a maturity phase for the system and for each function, then freeze WS1."],
+  "agenda": ["09:00 Welcome, purpose, country ownership", "09:30 Evidence pack walk-through",
+             "10:15 Function scoring by stakeholder group", "12:00 Lunch", "13:00 Divergence discussion",
+             "14:30 Multilevel map: landscape, regime, niche", "15:30 Maturity phase", "16:15 Freeze WS1, next steps"],
+  "prompts": ["What would have to be true for this function to stop being a barrier?",
+              "Who benefits from the current regime, and who would resist change?",
+              "Which niche initiatives already show what could work?"]},
+ {"id": 2, "name": "Portfolio and stress-test", "who": "NDE + facilitators (between workshops)",
+  "guide": ["Map existing and proposed interventions onto the 9 elements and the 3x3 grid.",
+            "Run the deterministic stress test (coverage, single-instrument trap, maturity fit, balance, shocks).",
+            "Optionally ask the AI layer for challenges; accept only cited drafts you agree with."],
+  "agenda": [], "prompts": ["Is every High function covered by more than one kind of instrument?",
+                            "Which items fail under several shocks?"]},
+ {"id": 3, "name": "Workshop 2 - co-creation", "who": "All stakeholder groups",
+  "guide": ["Review stress-test results live and refine the portfolio.",
+            "Build 1-2 transition pathways from portfolio items, phase by phase.",
+            "Record in the learning log what changed since WS1 and why, then freeze WS2."],
+  "agenda": ["09:00 Recap WS1 and stress-test findings", "10:00 Portfolio refinement in groups",
+             "12:00 Lunch", "13:00 Pathway board", "15:00 Learning log: what changed and why", "16:00 Freeze WS2"],
+  "prompts": ["What is the first step that is feasible within 12 months?",
+              "Which shock would break this pathway, and what is the fallback?"]},
+ {"id": 4, "name": "Validation", "who": "NDE",
+  "guide": ["Check that the validation list is empty.", "NDE signs off; status moves to final.",
+            "Export the country report, NSI map and the editable CTCN technical-assistance draft."],
+  "agenda": [], "prompts": ["Does the plan reflect national priorities rather than external advice?"]},
+]

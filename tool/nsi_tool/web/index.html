@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NSI mapping (UNFCCC TEC)</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header>
+  <h1>NSI mapping</h1>
+  <label>Project <select id="project"></select></label>
+  <span id="badges"></span>
+  <span id="save" role="status" aria-live="polite"></span>
+  <details id="new">
+    <summary>New / import</summary>
+    <form id="newform">
+      <label>Country <input name="country" list="countries" required></label>
+      <datalist id="countries"></datalist>
+      <label>Sector <select name="sector" id="sector"></select></label>
+      <button>Create</button>
+    </form>
+    <label>Import JSON (v1 or v2) <input type="file" id="import" accept=".json,application/json"></label>
+  </details>
+  <a href="/toolkit" target="_blank">Practitioner toolkit</a>
+</header>
+<nav id="tabs" role="tablist"></nav>
+<div id="errors" role="alert"></div>
+<main id="main"><p>Loading…</p></main>
+<script src="/app.js"></script>
+</body>
+</html>
