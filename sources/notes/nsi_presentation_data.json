@@ -1,0 +1,1266 @@
+{
+  "raw_data": {
+    "total_slides": 13,
+    "slides": [
+      {
+        "slide_number": 1,
+        "title": "Agenda item: 4(a).I.",
+        "content": [
+          "31st Meeting of the Technology Executive Committee",
+          "Title: National Systems of Innovation",
+          "9-12 September  2025, Bonn, Germany"
+        ],
+        "notes": "",
+        "bullet_points": [
+          {
+            "level": 0,
+            "text": "31st Meeting of the Technology Executive Committee"
+          },
+          {
+            "level": 0,
+            "text": "Title: National Systems of Innovation"
+          },
+          {
+            "level": 0,
+            "text": "9-12 September  2025, Bonn, Germany"
+          }
+        ],
+        "tables": [],
+        "charts": []
+      },
+      {
+        "slide_number": 2,
+        "title": "",
+        "content": [
+          "31st Meeting of the Technology Executive Committee",
+          "Background &Rationale",
+          "\u2022 NSI plays a key role in climate action",
+          "\u2022 Builds on TEC\u2019s 2015 Policy Brief and 2023 Summary for Policymakers",
+          "\u2022 TEC 30 decision: TEC requested the Activity Group to present an initial concept of a tool to identify country needs for the setup and implementation of National Systems of Innovation (NSI) at TEC 31.",
+          "A1.1 \u2013Scheduled Outputs"
+        ],
+        "notes": "National Systems of Innovation (NSI) are essential for climate action because they help countries build the capacity to develop, adapt, and adopt new technologies.\nThe TEC has already built a strong foundation through its earlier work: the 2015 Policy Brief on strengthening NSIs and the 2023 Summary for Policymakers, which compiled good practices and lessons learned",
+        "bullet_points": [
+          {
+            "level": 0,
+            "text": "31st Meeting of the Technology Executive Committee"
+          },
+          {
+            "level": 0,
+            "text": "Background &Rationale"
+          },
+          {
+            "level": 0,
+            "text": "\u2022 NSI plays a key role in climate action"
+          },
+          {
+            "level": 0,
+            "text": "\u2022 Builds on TEC\u2019s 2015 Policy Brief and 2023 Summary for Policymakers"
+          },
+          {
+            "level": 0,
+            "text": "\u2022 TEC 30 decision: TEC requested the Activity Group to present an initial concept of a tool to identify country needs for the setup and implementation of National Systems of Innovation (NSI) at TEC 31."
+          },
+          {
+            "level": 0,
+            "text": "A1.1 \u2013Scheduled Outputs"
+          }
+        ],
+        "tables": [],
+        "charts": []
+      },
+      {
+        "slide_number": 3,
+        "title": "",
+        "content": [
+          "31st Meeting of the Technology Executive Committee",
+          "Purpose of the NSI Mapping Tool",
+          "\u2022 Translate high-level climate technology priorities into implementable strategies",
+          "\u2022 Provide actionable, finance-oriented recommendations",
+          "\u2022 Support NDEs and policymakers in strengthening NSIs"
+        ],
+        "notes": "The tool is designed to help countries turn broad climate technology goals into concrete, actionable strategies.\nIt provides recommendations that are not just conceptual, but also linked to financing opportunities, making them easier to implement.\nNational Designated Entities (NDEs) and policymakers can use it to assess strengths and weaknesses in their national innovation systems and identify the most important steps to take.",
+        "bullet_points": [
+          {
+            "level": 0,
+            "text": "31st Meeting of the Technology Executive Committee"
+          },
+          {
+            "level": 0,
+            "text": "Purpose of the NSI Mapping Tool"
+          },
+          {
+            "level": 0,
+            "text": "\u2022 Translate high-level climate technology priorities into implementable strategies"
+          },
+          {
+            "level": 0,
+            "text": "\u2022 Provide actionable, finance-oriented recommendations"
+          },
+          {
+            "level": 0,
+            "text": "\u2022 Support NDEs and policymakers in strengthening NSIs"
+          }
+        ],
+        "tables": [],
+        "charts": []
+      },
+      {
+        "slide_number": 4,
+        "title": "",
+        "content": [
+          "31st Meeting of the Technology Executive Committee",
+          "Basis for the design of NSI Mapping Tool",
+          "Data sources  will include publicly available data like NDCs, BTRs,  WIPO GII index, etc"
+        ],
+        "notes": "",
+        "bullet_points": [
+          {
+            "level": 0,
+            "text": "31st Meeting of the Technology Executive Committee"
+          },
+          {
+            "level": 0,
+            "text": "Basis for the design of NSI Mapping Tool"
+          },
+          {
+            "level": 0,
+            "text": "Data sources  will include publicly available data like NDCs, BTRs,  WIPO GII index, etc"
+          }
+        ],
+        "tables": [],
+        "charts": []
+      },
+      {
+        "slide_number": 5,
+        "title": "",
+        "content": [
+          "31st Meeting of the Technology Executive Committee",
+          "The 7 Functions of the NSI",
+          "Previous TEC work on Summary for policy makers: Good practices  and lessons learned on the setup and implementation of National Systems of Innovation"
+        ],
+        "notes": "F1-Knowledge development and diffusion \u2013 Building up and spreading knowledge across actors in the system.\nF2-Entrepreneurial experimentation \u2013 Testing new business models and reducing uncertainty around emerging technologies.\nF3-Market formation \u2013 Creating conditions for new products and services to reach users, including regulation and standards.\nF4-Influence on direction of search \u2013 Steering research and resources toward the most promising technologies.\nF5-Resource mobilization \u2013 Securing finance, human skills, and infrastructure to support innovation.\nF6-Legitimation \u2013 Ensuring new technologies gain acceptance, credibility, and trust among stakeholders.\nF7-Development of positive externalities \u2013 Creating wider benefits such as skilled labor markets, complementary suppliers, and shared resources that strengthen the whole system.",
+        "bullet_points": [
+          {
+            "level": 0,
+            "text": "31st Meeting of the Technology Executive Committee"
+          },
+          {
+            "level": 0,
+            "text": "The 7 Functions of the NSI"
+          },
+          {
+            "level": 0,
+            "text": "Previous TEC work on Summary for policy makers: Good practices  and lessons learned on the setup and implementation of National Systems of Innovation"
+          }
+        ],
+        "tables": [],
+        "charts": []
+      },
+      {
+        "slide_number": 6,
+        "title": "",
+        "content": [
+          "31st Meeting of the Technology Executive Committee",
+          "The NSI Mapping Tool: Core Feature",
+          "Stage 1: Guided sector selection",
+          "Stage 2: Structured NSI self-assessment",
+          "Stage 3: AI-powered analysis & generation",
+          "Stage 4: Catalyst Action Plan (tailored output)"
+        ],
+        "notes": "Stage 1: Guided Sector Selection \u2013 The user chooses a climate technology sector (e.g., renewable energy, e-mobility, water for agriculture) aligned with TEC priorities.\nStage 2: Structured NSI Self-Assessment \u2013 The tool guides the user through questions to evaluate the country\u2019s capacity across seven core functions of innovation.\nStage 3: AI-Powered Analysis \u2013 The tool analyzes responses against regional context, data, and global best practices to identify gaps and opportunities.\nStage 4: Catalyst Action Plan \u2013 The output is a customized plan with clear steps, tailored recommendations, and guidance on how to connect with support mechanisms like CTCN.",
+        "bullet_points": [
+          {
+            "level": 0,
+            "text": "31st Meeting of the Technology Executive Committee"
+          },
+          {
+            "level": 0,
+            "text": "The NSI Mapping Tool: Core Feature"
+          },
+          {
+            "level": 0,
+            "text": "Stage 1: Guided sector selection"
+          },
+          {
+            "level": 0,
+            "text": "Stage 2: Structured NSI self-assessment"
+          },
+          {
+            "level": 0,
+            "text": "Stage 3: AI-powered analysis & generation"
+          },
+          {
+            "level": 0,
+            "text": "Stage 4: Catalyst Action Plan (tailored output)"
+          }
+        ],
+        "tables": [],
+        "charts": []
+      },
+      {
+        "slide_number": 7,
+        "title": "",
+        "content": [
+          "31st Meeting of the Technology Executive Committee",
+          "Catalyst Action Plan-Key Output",
+          "1. Detailed recommendations on how to improve each of the seven NSI functions.",
+          "2. Concrete actions to maximize local benefits, such as job creation, local manufacturing, and stronger supply chains.",
+          "3. Guidance on how the plan can be used to request technical assistance through CTCN.",
+          "4. A prioritized list of immediate next steps for policymakers and NDEs.",
+          "5. A summary of the country\u2019s current innovation capacity in the chosen sector."
+        ],
+        "notes": "",
+        "bullet_points": [
+          {
+            "level": 0,
+            "text": "31st Meeting of the Technology Executive Committee"
+          },
+          {
+            "level": 0,
+            "text": "Catalyst Action Plan-Key Output"
+          },
+          {
+            "level": 0,
+            "text": "1. Detailed recommendations on how to improve each of the seven NSI functions."
+          },
+          {
+            "level": 0,
+            "text": "2. Concrete actions to maximize local benefits, such as job creation, local manufacturing, and stronger supply chains."
+          },
+          {
+            "level": 0,
+            "text": "3. Guidance on how the plan can be used to request technical assistance through CTCN."
+          },
+          {
+            "level": 0,
+            "text": "4. A prioritized list of immediate next steps for policymakers and NDEs."
+          },
+          {
+            "level": 0,
+            "text": "5. A summary of the country\u2019s current innovation capacity in the chosen sector."
+          }
+        ],
+        "tables": [],
+        "charts": []
+      },
+      {
+        "slide_number": 8,
+        "title": "",
+        "content": [
+          "31st Meeting of the Technology Executive Committee",
+          "Initial Prototype Feedback",
+          "Introduced at the Africa NDE Forum and tested by some countries (e.g., Algeria, Gambia, Ghana, Chile, and Senegal).",
+          "Users found the tool generally easy to use and its outputs meaningful, though the self-assessment scale sometimes felt subjective.",
+          "Feedback on the recommendations was mixed: some thought they were helpful, others wanted more detail and realism.",
+          "Suggestions included:",
+          "Translating the tool into all UN languages.",
+          "Allowing users to save and export results.",
+          "Broadening sector options (e.g., full transport sector, coastal erosion).",
+          "Making recommendations more context-specific."
+        ],
+        "notes": "",
+        "bullet_points": [
+          {
+            "level": 0,
+            "text": "31st Meeting of the Technology Executive Committee"
+          },
+          {
+            "level": 0,
+            "text": "Initial Prototype Feedback"
+          },
+          {
+            "level": 0,
+            "text": "Introduced at the Africa NDE Forum and tested by some countries (e.g., Algeria, Gambia, Ghana, Chile, and Senegal)."
+          },
+          {
+            "level": 0,
+            "text": "Users found the tool generally easy to use and its outputs meaningful, though the self-assessment scale sometimes felt subjective."
+          },
+          {
+            "level": 0,
+            "text": "Feedback on the recommendations was mixed: some thought they were helpful, others wanted more detail and realism."
+          },
+          {
+            "level": 0,
+            "text": "Suggestions included:"
+          },
+          {
+            "level": 1,
+            "text": "Translating the tool into all UN languages."
+          },
+          {
+            "level": 1,
+            "text": "Allowing users to save and export results."
+          },
+          {
+            "level": 1,
+            "text": "Broadening sector options (e.g., full transport sector, coastal erosion)."
+          },
+          {
+            "level": 1,
+            "text": "Making recommendations more context-specific."
+          }
+        ],
+        "tables": [],
+        "charts": []
+      },
+      {
+        "slide_number": 9,
+        "title": "",
+        "content": [
+          "31st Meeting of the Technology Executive Committee",
+          "Detailed feedback from Gambia"
+        ],
+        "notes": "",
+        "bullet_points": [
+          {
+            "level": 0,
+            "text": "31st Meeting of the Technology Executive Committee"
+          },
+          {
+            "level": 0,
+            "text": "Detailed feedback from Gambia"
+          }
+        ],
+        "tables": [
+          [
+            [
+              "Local Contextualization",
+              "The tool should incorporate features that allow for the customization of data inputs to reflect The Gambia's unique socio-economic and environmental conditions. This could include local data on climate vulnerabilities, economic sectors, and existing technological capabilities. By doing so, the tool can provide more relevant insights and recommendations for policymakers in The Gambia"
+            ],
+            [
+              "Sector-Specific Analysis",
+              "Given the importance of agriculture, energy, and water management in The Gambia, the tool should offer detailed analysis capabilities for these sectors. This could involve providing templates or modules that focus on sector-specific innovation needs and barriers, helping to identify targeted interventions that can drive climate action in these critical areas."
+            ],
+            [
+              "Stakeholder Engagement",
+              "The tool should facilitate the identification and engagement of key local stakeholders, including government agencies, private sector actors, and community organizations. This could be achieved by integrating features that map out existing networks and highlight potential partnerships, fostering collaboration and knowledge exchange."
+            ],
+            [
+              "International Collaboration",
+              "Enhancing the tool to better connect The Gambia with international innovation networks and funding opportunities could be beneficial. This might involve providing access to databases of global partners, funding sources, and best practices that can be adapted to the local context"
+            ],
+            [
+              "Monitoring and Evaluation",
+              "The tool should include robust monitoring and evaluation components to track the progress of NSI initiatives over time. This could involve setting up indicators and benchmarks that align with The Gambia's national development goals and climate action plans, allowing for continuous improvement and adaptation."
+            ]
+          ]
+        ],
+        "charts": []
+      },
+      {
+        "slide_number": 10,
+        "title": "",
+        "content": [
+          "31st Meeting of the Technology Executive Committee",
+          "Country needs mapping and Knowledge product outline",
+          "Proposed countries  for mapping",
+          "Proposed Outline for the knowledge product",
+          "Executive Summary",
+          "Introduction",
+          "Methodology",
+          "Development of the NSI Mapping Tool",
+          "Pilot Testing Process",
+          "Case Study Selection",
+          "Data Collection and Analysis",
+          "4. Country Case Studies (One chapter per country)",
+          "Country background and context",
+          "Selected climate technology sector(s)",
+          "Summary of NSI self-assessment results",
+          "Identified strengths, weaknesses, and gaps in NSI functions",
+          "Tailored recommendations from the Catalyst Action Plan",
+          "Stakeholder feedback on the tool\u2019s usability and relevance",
+          "5. Cross-Cutting Insights and Lessons Learned",
+          "Recommendations",
+          "For policymakers and NDEs",
+          "For regional and international partners",
+          "For future scaling of the NSI Mapping Tool",
+          "Conclusion and Key Messages"
+        ],
+        "notes": "",
+        "bullet_points": [
+          {
+            "level": 0,
+            "text": "31st Meeting of the Technology Executive Committee"
+          },
+          {
+            "level": 0,
+            "text": "Country needs mapping and Knowledge product outline"
+          },
+          {
+            "level": 0,
+            "text": "Proposed countries  for mapping"
+          },
+          {
+            "level": 0,
+            "text": "Proposed Outline for the knowledge product"
+          },
+          {
+            "level": 0,
+            "text": "Executive Summary"
+          },
+          {
+            "level": 0,
+            "text": "Introduction"
+          },
+          {
+            "level": 0,
+            "text": "Methodology"
+          },
+          {
+            "level": 1,
+            "text": "Development of the NSI Mapping Tool"
+          },
+          {
+            "level": 1,
+            "text": "Pilot Testing Process"
+          },
+          {
+            "level": 1,
+            "text": "Case Study Selection"
+          },
+          {
+            "level": 1,
+            "text": "Data Collection and Analysis"
+          },
+          {
+            "level": 0,
+            "text": "4. Country Case Studies (One chapter per country)"
+          },
+          {
+            "level": 1,
+            "text": "Country background and context"
+          },
+          {
+            "level": 1,
+            "text": "Selected climate technology sector(s)"
+          },
+          {
+            "level": 1,
+            "text": "Summary of NSI self-assessment results"
+          },
+          {
+            "level": 1,
+            "text": "Identified strengths, weaknesses, and gaps in NSI functions"
+          },
+          {
+            "level": 1,
+            "text": "Tailored recommendations from the Catalyst Action Plan"
+          },
+          {
+            "level": 1,
+            "text": "Stakeholder feedback on the tool\u2019s usability and relevance"
+          },
+          {
+            "level": 0,
+            "text": "5. Cross-Cutting Insights and Lessons Learned"
+          },
+          {
+            "level": 0,
+            "text": "Recommendations"
+          },
+          {
+            "level": 1,
+            "text": "For policymakers and NDEs"
+          },
+          {
+            "level": 1,
+            "text": "For regional and international partners"
+          },
+          {
+            "level": 1,
+            "text": "For future scaling of the NSI Mapping Tool"
+          },
+          {
+            "level": 0,
+            "text": "Conclusion and Key Messages"
+          }
+        ],
+        "tables": [
+          [
+            [
+              "Region / Group",
+              "Country",
+              "GII 2025 Rank",
+              "Income Level"
+            ],
+            [
+              "Africa (Weak)",
+              "Ethiopia",
+              "130",
+              "Low-income (LDC)"
+            ],
+            [
+              "Asia-Pacific (Top)",
+              "Singapore",
+              "4",
+              "High-income"
+            ],
+            [
+              "Latin America (Average)",
+              "Colombia",
+              "61",
+              "Upper-middle-income"
+            ],
+            [
+              "SIDS (Average)",
+              "Mauritius",
+              "55",
+              "Lower-middle-income"
+            ],
+            [
+              "LDC (Top within group)",
+              "Rwanda",
+              "104",
+              "Low-income (LDC)"
+            ]
+          ]
+        ],
+        "charts": []
+      },
+      {
+        "slide_number": 11,
+        "title": "",
+        "content": [
+          "31st Meeting of the Technology Executive Committee",
+          "Timeline"
+        ],
+        "notes": "",
+        "bullet_points": [
+          {
+            "level": 0,
+            "text": "31st Meeting of the Technology Executive Committee"
+          },
+          {
+            "level": 0,
+            "text": "Timeline"
+          }
+        ],
+        "tables": [
+          [
+            [
+              "Activity",
+              "Date"
+            ],
+            [
+              "Guidance from TEC to build the NSI mapping tool",
+              "September 2025"
+            ],
+            [
+              "Refine the tool based on current feedback",
+              "January 2026"
+            ],
+            [
+              "Test the tool in 6 selected countries",
+              "March 2026"
+            ],
+            [
+              "Present the tool and the draft case-study analysis at TEC32",
+              "April 2026"
+            ],
+            [
+              "",
+              ""
+            ]
+          ]
+        ],
+        "charts": []
+      },
+      {
+        "slide_number": 12,
+        "title": "",
+        "content": [
+          "31st Meeting of the Technology Executive Committee",
+          "Proposed Next Steps",
+          "The TEC considers  and agrees to  the information presented and provide guidance to the open-ended activity group on the tool (its functionality, relevance etc), to identify country needs for the setup and implementation of NSI and  on the scope and approach for the knowledge product",
+          "The TEC provides guidance to the activity group to refine the prototype and present a final version of the tool at TEC32, and a draft case-study analysis",
+          "\u200b"
+        ],
+        "notes": "",
+        "bullet_points": [
+          {
+            "level": 0,
+            "text": "31st Meeting of the Technology Executive Committee"
+          },
+          {
+            "level": 0,
+            "text": "Proposed Next Steps"
+          },
+          {
+            "level": 0,
+            "text": "The TEC considers  and agrees to  the information presented and provide guidance to the open-ended activity group on the tool (its functionality, relevance etc), to identify country needs for the setup and implementation of NSI and  on the scope and approach for the knowledge product"
+          },
+          {
+            "level": 0,
+            "text": "The TEC provides guidance to the activity group to refine the prototype and present a final version of the tool at TEC32, and a draft case-study analysis"
+          },
+          {
+            "level": 0,
+            "text": "\u200b"
+          }
+        ],
+        "tables": [],
+        "charts": []
+      },
+      {
+        "slide_number": 13,
+        "title": "Thank you",
+        "content": [],
+        "notes": "",
+        "bullet_points": [],
+        "tables": [],
+        "charts": []
+      }
+    ]
+  },
+  "speaking_notes": {
+    "presentation_overview": {
+      "total_slides": 13,
+      "estimated_duration": "26-39 minutes",
+      "key_themes": [
+        "Agenda item: 4(a).I.",
+        "Thank you"
+      ]
+    },
+    "detailed_notes": [
+      {
+        "slide_number": 1,
+        "title": "Agenda item: 4(a).I.",
+        "key_points": [
+          {
+            "level": 0,
+            "text": "31st Meeting of the Technology Executive Committee"
+          },
+          {
+            "level": 0,
+            "text": "Title: National Systems of Innovation"
+          },
+          {
+            "level": 0,
+            "text": "9-12 September  2025, Bonn, Germany"
+          }
+        ],
+        "speaking_suggestions": [
+          "Introduce: 'Agenda item: 4(a).I.'",
+          "Emphasize: 31st Meeting of the Technology Executive Committee...",
+          "Emphasize: Title: National Systems of Innovation...",
+          "Emphasize: 9-12 September  2025, Bonn, Germany..."
+        ],
+        "transition_notes": "Transition to slide 2",
+        "technical_details": [
+          "31st Meeting of the Technology Executive Committee",
+          "Title: National Systems of Innovation",
+          "9-12 September  2025, Bonn, Germany"
+        ],
+        "visual_elements": {
+          "tables": false,
+          "charts": false
+        }
+      },
+      {
+        "slide_number": 2,
+        "title": "",
+        "key_points": [
+          {
+            "level": 0,
+            "text": "31st Meeting of the Technology Executive Committee"
+          },
+          {
+            "level": 0,
+            "text": "Background &Rationale"
+          },
+          {
+            "level": 0,
+            "text": "\u2022 NSI plays a key role in climate action"
+          },
+          {
+            "level": 0,
+            "text": "\u2022 Builds on TEC\u2019s 2015 Policy Brief and 2023 Summary for Policymakers"
+          },
+          {
+            "level": 0,
+            "text": "\u2022 TEC 30 decision: TEC requested the Activity Group to present an initial concept of a tool to identify country needs for the setup and implementation of National Systems of Innovation (NSI) at TEC 31."
+          },
+          {
+            "level": 0,
+            "text": "A1.1 \u2013Scheduled Outputs"
+          }
+        ],
+        "speaking_suggestions": [
+          "Emphasize: 31st Meeting of the Technology Executive Committee...",
+          "Emphasize: Background &Rationale...",
+          "Emphasize: \u2022 NSI plays a key role in climate action...",
+          "Emphasize: \u2022 Builds on TEC\u2019s 2015 Policy Brief and 2023 Summa...",
+          "Emphasize: \u2022 TEC 30 decision: TEC requested the Activity Grou...",
+          "Emphasize: A1.1 \u2013Scheduled Outputs..."
+        ],
+        "transition_notes": "Transition to slide 3",
+        "technical_details": [
+          "31st Meeting of the Technology Executive Committee",
+          "Background &Rationale",
+          "\u2022 NSI plays a key role in climate action",
+          "\u2022 Builds on TEC\u2019s 2015 Policy Brief and 2023 Summary for Policymakers",
+          "\u2022 TEC 30 decision: TEC requested the Activity Group to present an initial concept of a tool to identify country needs for the setup and implementation of National Systems of Innovation (NSI) at TEC 31.",
+          "A1.1 \u2013Scheduled Outputs"
+        ],
+        "visual_elements": {
+          "tables": false,
+          "charts": false
+        }
+      },
+      {
+        "slide_number": 3,
+        "title": "",
+        "key_points": [
+          {
+            "level": 0,
+            "text": "31st Meeting of the Technology Executive Committee"
+          },
+          {
+            "level": 0,
+            "text": "Purpose of the NSI Mapping Tool"
+          },
+          {
+            "level": 0,
+            "text": "\u2022 Translate high-level climate technology priorities into implementable strategies"
+          },
+          {
+            "level": 0,
+            "text": "\u2022 Provide actionable, finance-oriented recommendations"
+          },
+          {
+            "level": 0,
+            "text": "\u2022 Support NDEs and policymakers in strengthening NSIs"
+          }
+        ],
+        "speaking_suggestions": [
+          "Emphasize: 31st Meeting of the Technology Executive Committee...",
+          "Emphasize: Purpose of the NSI Mapping Tool...",
+          "Emphasize: \u2022 Translate high-level climate technology prioriti...",
+          "Emphasize: \u2022 Provide actionable, finance-oriented recommendat...",
+          "Emphasize: \u2022 Support NDEs and policymakers in strengthening N..."
+        ],
+        "transition_notes": "Transition to slide 4",
+        "technical_details": [
+          "31st Meeting of the Technology Executive Committee",
+          "Purpose of the NSI Mapping Tool",
+          "\u2022 Translate high-level climate technology priorities into implementable strategies",
+          "\u2022 Provide actionable, finance-oriented recommendations",
+          "\u2022 Support NDEs and policymakers in strengthening NSIs"
+        ],
+        "visual_elements": {
+          "tables": false,
+          "charts": false
+        }
+      },
+      {
+        "slide_number": 4,
+        "title": "",
+        "key_points": [
+          {
+            "level": 0,
+            "text": "31st Meeting of the Technology Executive Committee"
+          },
+          {
+            "level": 0,
+            "text": "Basis for the design of NSI Mapping Tool"
+          },
+          {
+            "level": 0,
+            "text": "Data sources  will include publicly available data like NDCs, BTRs,  WIPO GII index, etc"
+          }
+        ],
+        "speaking_suggestions": [
+          "Emphasize: 31st Meeting of the Technology Executive Committee...",
+          "Emphasize: Basis for the design of NSI Mapping Tool...",
+          "Emphasize: Data sources  will include publicly available data..."
+        ],
+        "transition_notes": "Transition to slide 5",
+        "technical_details": [
+          "31st Meeting of the Technology Executive Committee",
+          "Basis for the design of NSI Mapping Tool",
+          "Data sources  will include publicly available data like NDCs, BTRs,  WIPO GII index, etc"
+        ],
+        "visual_elements": {
+          "tables": false,
+          "charts": false
+        }
+      },
+      {
+        "slide_number": 5,
+        "title": "",
+        "key_points": [
+          {
+            "level": 0,
+            "text": "31st Meeting of the Technology Executive Committee"
+          },
+          {
+            "level": 0,
+            "text": "The 7 Functions of the NSI"
+          },
+          {
+            "level": 0,
+            "text": "Previous TEC work on Summary for policy makers: Good practices  and lessons learned on the setup and implementation of National Systems of Innovation"
+          }
+        ],
+        "speaking_suggestions": [
+          "Emphasize: 31st Meeting of the Technology Executive Committee...",
+          "Emphasize: The 7 Functions of the NSI...",
+          "Emphasize: Previous TEC work on Summary for policy makers: Go..."
+        ],
+        "transition_notes": "Transition to slide 6",
+        "technical_details": [
+          "31st Meeting of the Technology Executive Committee",
+          "The 7 Functions of the NSI",
+          "Previous TEC work on Summary for policy makers: Good practices  and lessons learned on the setup and implementation of National Systems of Innovation"
+        ],
+        "visual_elements": {
+          "tables": false,
+          "charts": false
+        }
+      },
+      {
+        "slide_number": 6,
+        "title": "",
+        "key_points": [
+          {
+            "level": 0,
+            "text": "31st Meeting of the Technology Executive Committee"
+          },
+          {
+            "level": 0,
+            "text": "The NSI Mapping Tool: Core Feature"
+          },
+          {
+            "level": 0,
+            "text": "Stage 1: Guided sector selection"
+          },
+          {
+            "level": 0,
+            "text": "Stage 2: Structured NSI self-assessment"
+          },
+          {
+            "level": 0,
+            "text": "Stage 3: AI-powered analysis & generation"
+          },
+          {
+            "level": 0,
+            "text": "Stage 4: Catalyst Action Plan (tailored output)"
+          }
+        ],
+        "speaking_suggestions": [
+          "Emphasize: 31st Meeting of the Technology Executive Committee...",
+          "Emphasize: The NSI Mapping Tool: Core Feature...",
+          "Emphasize: Stage 1: Guided sector selection...",
+          "Emphasize: Stage 2: Structured NSI self-assessment...",
+          "Emphasize: Stage 3: AI-powered analysis & generation...",
+          "Emphasize: Stage 4: Catalyst Action Plan (tailored output)..."
+        ],
+        "transition_notes": "Transition to slide 7",
+        "technical_details": [
+          "31st Meeting of the Technology Executive Committee",
+          "The NSI Mapping Tool: Core Feature",
+          "Stage 1: Guided sector selection",
+          "Stage 2: Structured NSI self-assessment",
+          "Stage 3: AI-powered analysis & generation",
+          "Stage 4: Catalyst Action Plan (tailored output)"
+        ],
+        "visual_elements": {
+          "tables": false,
+          "charts": false
+        }
+      },
+      {
+        "slide_number": 7,
+        "title": "",
+        "key_points": [
+          {
+            "level": 0,
+            "text": "31st Meeting of the Technology Executive Committee"
+          },
+          {
+            "level": 0,
+            "text": "Catalyst Action Plan-Key Output"
+          },
+          {
+            "level": 0,
+            "text": "1. Detailed recommendations on how to improve each of the seven NSI functions."
+          },
+          {
+            "level": 0,
+            "text": "2. Concrete actions to maximize local benefits, such as job creation, local manufacturing, and stronger supply chains."
+          },
+          {
+            "level": 0,
+            "text": "3. Guidance on how the plan can be used to request technical assistance through CTCN."
+          },
+          {
+            "level": 0,
+            "text": "4. A prioritized list of immediate next steps for policymakers and NDEs."
+          },
+          {
+            "level": 0,
+            "text": "5. A summary of the country\u2019s current innovation capacity in the chosen sector."
+          }
+        ],
+        "speaking_suggestions": [
+          "Emphasize: 31st Meeting of the Technology Executive Committee...",
+          "Emphasize: Catalyst Action Plan-Key Output...",
+          "Emphasize: 1. Detailed recommendations on how to improve each...",
+          "Emphasize: 2. Concrete actions to maximize local benefits, su...",
+          "Emphasize: 3. Guidance on how the plan can be used to request...",
+          "Emphasize: 4. A prioritized list of immediate next steps for ...",
+          "Emphasize: 5. A summary of the country\u2019s current innovation c..."
+        ],
+        "transition_notes": "Transition to slide 8",
+        "technical_details": [
+          "31st Meeting of the Technology Executive Committee",
+          "Catalyst Action Plan-Key Output",
+          "1. Detailed recommendations on how to improve each of the seven NSI functions.",
+          "2. Concrete actions to maximize local benefits, such as job creation, local manufacturing, and stronger supply chains.",
+          "3. Guidance on how the plan can be used to request technical assistance through CTCN.",
+          "4. A prioritized list of immediate next steps for policymakers and NDEs.",
+          "5. A summary of the country\u2019s current innovation capacity in the chosen sector."
+        ],
+        "visual_elements": {
+          "tables": false,
+          "charts": false
+        }
+      },
+      {
+        "slide_number": 8,
+        "title": "",
+        "key_points": [
+          {
+            "level": 0,
+            "text": "31st Meeting of the Technology Executive Committee"
+          },
+          {
+            "level": 0,
+            "text": "Initial Prototype Feedback"
+          },
+          {
+            "level": 0,
+            "text": "Introduced at the Africa NDE Forum and tested by some countries (e.g., Algeria, Gambia, Ghana, Chile, and Senegal)."
+          },
+          {
+            "level": 0,
+            "text": "Users found the tool generally easy to use and its outputs meaningful, though the self-assessment scale sometimes felt subjective."
+          },
+          {
+            "level": 0,
+            "text": "Feedback on the recommendations was mixed: some thought they were helpful, others wanted more detail and realism."
+          },
+          {
+            "level": 0,
+            "text": "Suggestions included:"
+          },
+          {
+            "level": 1,
+            "text": "Translating the tool into all UN languages."
+          },
+          {
+            "level": 1,
+            "text": "Allowing users to save and export results."
+          },
+          {
+            "level": 1,
+            "text": "Broadening sector options (e.g., full transport sector, coastal erosion)."
+          },
+          {
+            "level": 1,
+            "text": "Making recommendations more context-specific."
+          }
+        ],
+        "speaking_suggestions": [
+          "Emphasize: 31st Meeting of the Technology Executive Committee...",
+          "Emphasize: Initial Prototype Feedback...",
+          "Emphasize: Introduced at the Africa NDE Forum and tested by s...",
+          "Emphasize: Users found the tool generally easy to use and its...",
+          "Emphasize: Feedback on the recommendations was mixed: some th...",
+          "Emphasize: Suggestions included:..."
+        ],
+        "transition_notes": "Transition to slide 9",
+        "technical_details": [
+          "31st Meeting of the Technology Executive Committee",
+          "Initial Prototype Feedback",
+          "Introduced at the Africa NDE Forum and tested by some countries (e.g., Algeria, Gambia, Ghana, Chile, and Senegal).",
+          "Users found the tool generally easy to use and its outputs meaningful, though the self-assessment scale sometimes felt subjective.",
+          "Feedback on the recommendations was mixed: some thought they were helpful, others wanted more detail and realism.",
+          "Suggestions included:",
+          "Translating the tool into all UN languages.",
+          "Allowing users to save and export results.",
+          "Broadening sector options (e.g., full transport sector, coastal erosion).",
+          "Making recommendations more context-specific."
+        ],
+        "visual_elements": {
+          "tables": false,
+          "charts": false
+        }
+      },
+      {
+        "slide_number": 9,
+        "title": "",
+        "key_points": [
+          {
+            "level": 0,
+            "text": "31st Meeting of the Technology Executive Committee"
+          },
+          {
+            "level": 0,
+            "text": "Detailed feedback from Gambia"
+          }
+        ],
+        "speaking_suggestions": [
+          "Emphasize: 31st Meeting of the Technology Executive Committee...",
+          "Emphasize: Detailed feedback from Gambia...",
+          "Reference table data - walk through key figures"
+        ],
+        "transition_notes": "Transition to slide 10",
+        "technical_details": [
+          "31st Meeting of the Technology Executive Committee",
+          "Detailed feedback from Gambia"
+        ],
+        "visual_elements": {
+          "tables": true,
+          "charts": false
+        }
+      },
+      {
+        "slide_number": 10,
+        "title": "",
+        "key_points": [
+          {
+            "level": 0,
+            "text": "31st Meeting of the Technology Executive Committee"
+          },
+          {
+            "level": 0,
+            "text": "Country needs mapping and Knowledge product outline"
+          },
+          {
+            "level": 0,
+            "text": "Proposed countries  for mapping"
+          },
+          {
+            "level": 0,
+            "text": "Proposed Outline for the knowledge product"
+          },
+          {
+            "level": 0,
+            "text": "Executive Summary"
+          },
+          {
+            "level": 0,
+            "text": "Introduction"
+          },
+          {
+            "level": 0,
+            "text": "Methodology"
+          },
+          {
+            "level": 1,
+            "text": "Development of the NSI Mapping Tool"
+          },
+          {
+            "level": 1,
+            "text": "Pilot Testing Process"
+          },
+          {
+            "level": 1,
+            "text": "Case Study Selection"
+          },
+          {
+            "level": 1,
+            "text": "Data Collection and Analysis"
+          },
+          {
+            "level": 0,
+            "text": "4. Country Case Studies (One chapter per country)"
+          },
+          {
+            "level": 1,
+            "text": "Country background and context"
+          },
+          {
+            "level": 1,
+            "text": "Selected climate technology sector(s)"
+          },
+          {
+            "level": 1,
+            "text": "Summary of NSI self-assessment results"
+          },
+          {
+            "level": 1,
+            "text": "Identified strengths, weaknesses, and gaps in NSI functions"
+          },
+          {
+            "level": 1,
+            "text": "Tailored recommendations from the Catalyst Action Plan"
+          },
+          {
+            "level": 1,
+            "text": "Stakeholder feedback on the tool\u2019s usability and relevance"
+          },
+          {
+            "level": 0,
+            "text": "5. Cross-Cutting Insights and Lessons Learned"
+          },
+          {
+            "level": 0,
+            "text": "Recommendations"
+          },
+          {
+            "level": 1,
+            "text": "For policymakers and NDEs"
+          },
+          {
+            "level": 1,
+            "text": "For regional and international partners"
+          },
+          {
+            "level": 1,
+            "text": "For future scaling of the NSI Mapping Tool"
+          },
+          {
+            "level": 0,
+            "text": "Conclusion and Key Messages"
+          }
+        ],
+        "speaking_suggestions": [
+          "Emphasize: 31st Meeting of the Technology Executive Committee...",
+          "Emphasize: Country needs mapping and Knowledge product outlin...",
+          "Emphasize: Proposed countries  for mapping...",
+          "Emphasize: Proposed Outline for the knowledge product...",
+          "Emphasize: Executive Summary...",
+          "Emphasize: Introduction...",
+          "Emphasize: Methodology...",
+          "Emphasize: 4. Country Case Studies (One chapter per country)...",
+          "Emphasize: 5. Cross-Cutting Insights and Lessons Learned...",
+          "Emphasize: Recommendations...",
+          "Emphasize: Conclusion and Key Messages...",
+          "Reference table data - walk through key figures"
+        ],
+        "transition_notes": "Transition to slide 11",
+        "technical_details": [
+          "31st Meeting of the Technology Executive Committee",
+          "Country needs mapping and Knowledge product outline",
+          "Proposed countries  for mapping",
+          "Proposed Outline for the knowledge product",
+          "Executive Summary",
+          "Introduction",
+          "Methodology",
+          "Development of the NSI Mapping Tool",
+          "Pilot Testing Process",
+          "Case Study Selection",
+          "Data Collection and Analysis",
+          "4. Country Case Studies (One chapter per country)",
+          "Country background and context",
+          "Selected climate technology sector(s)",
+          "Summary of NSI self-assessment results",
+          "Identified strengths, weaknesses, and gaps in NSI functions",
+          "Tailored recommendations from the Catalyst Action Plan",
+          "Stakeholder feedback on the tool\u2019s usability and relevance",
+          "5. Cross-Cutting Insights and Lessons Learned",
+          "Recommendations",
+          "For policymakers and NDEs",
+          "For regional and international partners",
+          "For future scaling of the NSI Mapping Tool",
+          "Conclusion and Key Messages"
+        ],
+        "visual_elements": {
+          "tables": true,
+          "charts": false
+        }
+      },
+      {
+        "slide_number": 11,
+        "title": "",
+        "key_points": [
+          {
+            "level": 0,
+            "text": "31st Meeting of the Technology Executive Committee"
+          },
+          {
+            "level": 0,
+            "text": "Timeline"
+          }
+        ],
+        "speaking_suggestions": [
+          "Emphasize: 31st Meeting of the Technology Executive Committee...",
+          "Emphasize: Timeline...",
+          "Reference table data - walk through key figures"
+        ],
+        "transition_notes": "Transition to slide 12",
+        "technical_details": [
+          "31st Meeting of the Technology Executive Committee",
+          "Timeline"
+        ],
+        "visual_elements": {
+          "tables": true,
+          "charts": false
+        }
+      },
+      {
+        "slide_number": 12,
+        "title": "",
+        "key_points": [
+          {
+            "level": 0,
+            "text": "31st Meeting of the Technology Executive Committee"
+          },
+          {
+            "level": 0,
+            "text": "Proposed Next Steps"
+          },
+          {
+            "level": 0,
+            "text": "The TEC considers  and agrees to  the information presented and provide guidance to the open-ended activity group on the tool (its functionality, relevance etc), to identify country needs for the setup and implementation of NSI and  on the scope and approach for the knowledge product"
+          },
+          {
+            "level": 0,
+            "text": "The TEC provides guidance to the activity group to refine the prototype and present a final version of the tool at TEC32, and a draft case-study analysis"
+          },
+          {
+            "level": 0,
+            "text": "\u200b"
+          }
+        ],
+        "speaking_suggestions": [
+          "Emphasize: 31st Meeting of the Technology Executive Committee...",
+          "Emphasize: Proposed Next Steps...",
+          "Emphasize: The TEC considers  and agrees to  the information ...",
+          "Emphasize: The TEC provides guidance to the activity group to...",
+          "Emphasize: \u200b..."
+        ],
+        "transition_notes": "Transition to slide 13",
+        "technical_details": [
+          "31st Meeting of the Technology Executive Committee",
+          "Proposed Next Steps",
+          "The TEC considers  and agrees to  the information presented and provide guidance to the open-ended activity group on the tool (its functionality, relevance etc), to identify country needs for the setup and implementation of NSI and  on the scope and approach for the knowledge product",
+          "The TEC provides guidance to the activity group to refine the prototype and present a final version of the tool at TEC32, and a draft case-study analysis",
+          "\u200b"
+        ],
+        "visual_elements": {
+          "tables": false,
+          "charts": false
+        }
+      },
+      {
+        "slide_number": 13,
+        "title": "Thank you",
+        "key_points": [],
+        "speaking_suggestions": [
+          "Introduce: 'Thank you'"
+        ],
+        "transition_notes": "",
+        "technical_details": [],
+        "visual_elements": {
+          "tables": false,
+          "charts": false
+        }
+      }
+    ]
+  }
+}
