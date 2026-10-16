@@ -50,6 +50,7 @@ function changed(rerender = false) {
   if (rerender) render();
 }
 async function save() {
+  timer = null;
   try {
     const d = await api("PUT", `/api/projects/${PID}`, P);
     P.meta = d.meta;
@@ -94,7 +95,7 @@ function render() {
   const m = P.meta;
   $("#badges").replaceChildren(h("span", { class: "badge" }, `status: ${m.status}`), m.illustrative ? h("span", { class: "badge ill" }, "ILLUSTRATIVE") : "");
   $("#main").replaceChildren(...[].concat(TABS[TAB][1]()));
-  if (TAB === 1) loadDivergence();
+  if (TAB === 1 && !timer) loadDivergence();
 }
 
 function stage0() {
@@ -119,26 +120,39 @@ function stage0() {
 }
 
 function stage1() {
-  const f = FIDS()[FOCUS_F], v = P.functions[f];
+  const f = FIDS()[FOCUS_F], v = P.functions[f], qs = FW.functions[f].questions;
   const groupRow = (g) => {
-    const gs = (v.group_scores[g] ||= {});
+    const gs = v.group_scores[g] || {};
     return h("tr", {}, h("th", {}, g),
-      h("td", {}, prioritySelect(gs.priority, (x) => P.functions[x].group_scores?.[g]?.priority, (x) => { gs.priority = x || null; changed(true); }, true)),
-      h("td", {}, barrierEditor(f, gs.barriers, (l) => (gs.barriers = l))));
+      h("td", {}, prioritySelect(gs.priority, (x) => P.functions[x].group_scores?.[g]?.priority, (x) => { (v.group_scores[g] ||= {}).priority = x || null; changed(true); }, true)),
+      h("td", {}, barrierEditor(f, gs.barriers, (l) => ((v.group_scores[g] ||= {}).barriers = l))));
   };
   const projector = h("section", { class: "projector" },
     h("div", {}, h("button", { disabled: FOCUS_F === 0, onclick: () => { FOCUS_F--; render(); } }, "◀ Prev"), ` ${FOCUS_F + 1} / 7 `,
       h("button", { disabled: FOCUS_F === 6, onclick: () => { FOCUS_F++; render(); } }, "Next ▶")),
     h("h2", {}, `${f} ${FW.functions[f].name}`),
-    h("p", { class: "hint" }, `Each stakeholder group scores separately. Max ${FW.max_high} High per group. Guiding questions: a barrier exists when the statement is NOT met.`),
+    h("p", { class: "hint" }, `Each stakeholder group scores separately. Max ${FW.max_high} High per group. Guiding questions (score 0 = met … 3 = severe barrier when NOT met):`),
+    h("ol", { class: "hint" }, qs.map((q) => h("li", {}, q))),
+    v.evidence?.length ? h("p", { class: "hint" }, h("strong", {}, "Stage 0 evidence: "), v.evidence.join(", ")) : "",
     h("table", {}, h("tr", {}, h("th", {}, "Group"), h("th", {}, "Priority"), h("th", {}, "Barriers")), groups().map(groupRow)),
-    h("form", { onsubmit: (e) => { e.preventDefault(); const k = e.target.g.value.trim().toLowerCase().replace(/[^a-z0-9_]+/g, "_"); if (k) { v.group_scores[k] = {}; changed(true); } } },
+    h("form", { onsubmit: (e) => { e.preventDefault(); const k = e.target.g.value.trim().toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^[^a-z]+|_+$|/g, ""); if (k) { v.group_scores[k] ||= {}; changed(true); } } },
       h("input", { name: "g", placeholder: "add group, e.g. finance" }), h("button", {}, "Add group")),
-    h("p", {}, h("strong", {}, "Agreed priority: "), prioritySelect(v.priority, (x) => P.functions[x].priority, (x) => { v.priority = x; changed(true); })));
+    h("div", {}, h("p", {}, h("strong", {}, "Agreed priority: "), prioritySelect(v.priority, (x) => P.functions[x].priority, (x) => { v.priority = x; changed(true); })),
+      h("div", {}, h("strong", {}, "Agreed barriers: "), barrierEditor(f, v.barriers, (l) => (v.barriers = l))),
+      h("p", {}, h("strong", {}, "Agreed notes: "), input(v.notes, (x) => { v.notes = x; changed(); }, { placeholder: "Workshop consensus notes" }))));
   const ml = P.multilevel, L = (name, fields, make) => h("div", {}, h("h3", {}, name[0].toUpperCase() + name.slice(1)), h("p", { class: "hint" }, FW.levels.values[name]),
     ml[name].map((e, i) => h("div", {}, fields.map(([k, kind]) => kind === "text" ? input(e[k], (x) => { e[k] = x; changed(); }, { placeholder: k }) : select(kind, e[k], (x) => { e[k] = x; changed(); })),
       h("button", { onclick: () => { ml[name].splice(i, 1); changed(true); } }, "Remove"))),
     h("button", { onclick: () => { ml[name].push(make()); changed(true); } }, `Add ${name} item`));
+  const fsList = (P.foresight ||= []);
+  const foresightSec = h("section", {}, h("h2", {}, "Foresight & anticipation"),
+    h("p", { class: "hint" }, "External drivers, time horizons and implications for the sector."),
+    fsList.map((e, i) => h("div", { class: "cols" },
+      input(e.driver, (x) => { e.driver = x; changed(); }, { placeholder: "driver / trend" }),
+      input(e.horizon, (x) => { e.horizon = x; changed(); }, { placeholder: "horizon (e.g. 2030)" }),
+      input(e.implication, (x) => { e.implication = x; changed(); }, { placeholder: "implication for portfolio" }),
+      h("button", { onclick: () => { fsList.splice(i, 1); changed(true); } }, "Remove"))),
+    h("button", { onclick: () => { fsList.push({ driver: "", horizon: "2030", implication: "" }); changed(true); } }, "Add foresight driver"));
   const phases = [["", "–"], ...Object.keys(FW.maturity.phases).map((p) => [p, p])];
   return [projector,
     h("section", {}, h("h2", {}, "Divergence between stakeholder groups"), h("div", { id: "divergence" }, "…")),
@@ -146,6 +160,7 @@ function stage1() {
       L("landscape", [["trend", "text"], ["direction", "text"], ["horizon", "text"]], () => ({ trend: "", direction: "", horizon: "" })),
       L("regime", [["actor", "text"], ["role", "text"], ["stance", FW.stances]], () => ({ actor: "", role: "", stance: "neutral" })),
       L("niche", [["initiative", "text"], ["function", FIDS()]], () => ({ initiative: "", function: "F4" })))),
+    foresightSec,
     h("section", {}, h("h2", {}, "Maturity phase ", FW.maturity.provisional ? h("span", { class: "prov" }, "(provisional vocabulary)") : ""),
       h("ul", { class: "hint" }, Object.entries(FW.maturity.phases).map(([k, t]) => h("li", {}, h("strong", {}, k), ": ", t))),
       h("p", {}, "System: ", select(phases, P.maturity.system || "", (x) => { P.maturity.system = x || null; changed(); })),
@@ -204,10 +219,11 @@ function stressSection() {
 }
 function aiSection() {
   if (!FW.ai_enabled) return "";  // AI buttons are hidden when NSI_AI_URL is unset
-  return h("section", {}, h("h2", {}, "AI challenges (Layer B, optional)"),
+  const ask = (kind, label) => h("button", { onclick: async () => { await action("POST", `/api/projects/${PID}/ai`, { kind }); reload(); } }, label);
+  return h("section", {}, h("h2", {}, "AI challenges & synthesis (Layer B, optional)"),
     h("p", { class: "hint" }, "Drafts use only this project, the stress results and the evidence pack. Uncited drafts are rejected automatically; a person must accept the rest."),
-    h("button", { onclick: async () => { await action("POST", `/api/projects/${PID}/ai`, { kind: "challenge" }); reload(); } }, "Ask AI for challenges"),
-    P.ai_drafts.slice().reverse().map((d) => h("div", {}, h("h3", {}, `${d.id} `, h("span", { class: "badge" }, d.status)), h("pre", {}, d.text),
+    h("p", {}, ask("challenge", "Ask AI to challenge assumptions"), " ", ask("gaps", "Suggest portfolio gaps"), " ", ask("narrative", "Draft narrative")),
+    P.ai_drafts.slice().reverse().map((d) => h("div", {}, h("h3", {}, `${d.id} `, h("span", { class: "badge" }, d.kind || "challenge"), " ", h("span", { class: "badge" }, d.status)), h("pre", {}, d.text),
       d.uncited?.length ? h("p", { class: "high" }, `Uncited lines: ${d.uncited.length}`) : "",
       d.status === "pending" ? [h("button", { onclick: async () => { await action("POST", `/api/projects/${PID}/ai/${d.id}/accept`, { by: prompt("Your name") || "" }); reload(); } }, "Accept"), " ",
         h("button", { onclick: async () => { await action("POST", `/api/projects/${PID}/ai/${d.id}/reject`, {}); reload(); } }, "Reject")] : "")));
@@ -241,7 +257,9 @@ function diffSection() {
   api("GET", `/api/projects/${PID}/diff`).then((df) => {
     const li = [...df.functions.map((c) => `${c.function} ${c.field}: ${JSON.stringify(c.from)} → ${JSON.stringify(c.to)}`),
       ...df.maturity.map((c) => `maturity ${c.scope}: ${c.from} → ${c.to}`),
-      ...["portfolio", "pathways"].flatMap((k) => ["added", "removed", "changed"].filter((c) => df[k][c].length).map((c) => `${k} ${c}: ${df[k][c].join(", ")}`))];
+      ...["portfolio", "pathways"].flatMap((k) => ["added", "removed", "changed"].filter((c) => df[k][c].length).map((c) => `${k} ${c}: ${df[k][c].join(", ")}`)),
+      ...(df.multilevel || []).map((m) => `multilevel ${m.level}: ${m.from_count} → ${m.to_count} entries`),
+      ...(df.foresight ? ["foresight updated between WS1 and WS2"] : [])];
     box.replaceChildren(h("ul", {}, li.length ? li.map((x) => h("li", {}, x)) : h("li", {}, "No changes")));
   });
   return h("section", {}, h("h2", {}, "Impact and learning: WS1 → WS2"), box);
@@ -250,7 +268,7 @@ function stage3() { return [gridEditor(), stressSection(), pathwayBoard(), learn
 
 function stage4() {
   const box = h("ul", {}, h("li", {}, "…"));
-  api("GET", `/api/projects/${PID}/validate`).then((r) => box.replaceChildren(...(r.errors.length ? r.errors.map((x) => h("li", { class: "high" }, x)) : [h("li", { class: "info" }, "No validation errors.")])));
+  flush().then(() => api("GET", `/api/projects/${PID}/validate`)).then((r) => box.replaceChildren(...(r.errors.length ? r.errors.map((x) => h("li", { class: "high" }, x)) : [h("li", { class: "info" }, "No validation errors.")])));
   const ex = (k, label) => h("li", {}, h("a", { href: `/api/projects/${PID}/export/${k}`, target: "_blank" }, label));
   return [h("section", {}, h("h2", {}, "Validation checklist"), box,
       h("p", {}, `WS1: ${frozen("ws1") ? "frozen" : "not frozen"} · WS2: ${frozen("ws2") ? "frozen" : "not frozen"} · Status: ${P.meta.status}`)),
@@ -259,7 +277,8 @@ function stage4() {
         : h("form", { onsubmit: async (e) => { e.preventDefault(); P = await action("POST", `/api/projects/${PID}/finalize`, { by: e.target.by.value }); render(); } },
           h("input", { name: "by", placeholder: "NDE name", required: true }), " ", h("button", { class: "primary", disabled: !frozen("ws2") }, "Sign off and finalise"))),
     h("section", {}, h("h2", {}, "Exports"), h("ul", {}, ex("ctcn.md", "Catalyst Action Plan + CTCN draft (Markdown, editable)"), ex("report.html", "Country report (HTML, print to PDF)"),
-      ex("report.md", "Country report (Markdown)"), ex("map.svg", "NSI country map (SVG)"), ex("json", "Project JSON"), ex("csv", "Portfolio CSV"), ex("functions.csv", "Functions CSV")))];
+      ex("report.md", "Country report (Markdown)"), ex("map.svg", "NSI country map (SVG)"), ex("json", "Project JSON"), ex("csv", "Portfolio CSV"), ex("functions.csv", "Functions CSV"),
+      h("li", {}, h("a", { href: "/api/consolidated", target: "_blank" }, "Consolidated cross-country report (Markdown, requires ≥2 final maps)"))))];
 }
 
 function mapTab() {

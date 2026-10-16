@@ -49,6 +49,13 @@ class AITest(unittest.TestCase):
             ai.decide(self.d, ai.draft(self.d, ai.Stub(UNCITED))["id"], "accepted")  # cannot accept a rejected draft
         self.assertTrue(any("accepted" in a["action"] for a in self.d["audit"]))
 
+    def test_expanded_citation_resolution_and_kinds(self):
+        line = ("Regime actors resist and maturity mismatch applies. "
+                "[Source: project.multilevel.regime.1, P1, PW1, stress_results.maturity_mismatch].\n")
+        item = ai.draft(self.d, ai.Stub(line), kind="gaps")
+        self.assertEqual(item["status"], "pending", item["uncited"])
+        self.assertEqual(item["kind"], "gaps")
+
 
 if __name__ == "__main__":
     unittest.main()

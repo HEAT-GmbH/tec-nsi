@@ -67,6 +67,19 @@ class SchemaTest(unittest.TestCase):
         self.assertRejected(self.d, "maturity.system")
 
 
+    def test_duplicate_or_missing_pathway_id_and_bad_foresight(self):
+        self.d["pathways"].append({"id": "PW1", "name": "dup", "phases": []})
+        self.assertRejected(self.d, "pathway ids")
+        self.d["pathways"][-1]["id"] = ""
+        self.assertRejected(self.d, "pathway ids")
+        self.d["pathways"].pop()
+        self.d["foresight"] = "not a list"
+        self.assertRejected(self.d, "foresight")
+
+    def test_slug_fallback_for_non_ascii(self):
+        self.assertEqual(model.project_id("---", "energy_storage"), "project-energy_storage")
+
+
 class LegacyAndFixturesTest(unittest.TestCase):
     def test_legacy_v1_validates_and_migrates(self):
         legacy = load("gambia_energy_storage.json")
@@ -95,11 +108,15 @@ class SnapshotDiffTest(unittest.TestCase):
         d["portfolio"][0]["owner"] = "Ministry"
         d["portfolio"].append(item("P2"))
         d["maturity"]["system"] = "emergence"
+        d["multilevel"]["niche"].append({"initiative": "Pilot", "function": "F4"})
+        d["foresight"].append({"driver": "Cost drop", "horizon": "2030", "implication": "Revise tariff"})
         model.snapshot(d, "ws2")
         df = model.diff(d["workshops"]["ws1"]["data"], d["workshops"]["ws2"]["data"])
         self.assertEqual(df["functions"], [{"function": "F2", "field": "priority", "from": "Medium", "to": "Low"}])
         self.assertEqual(df["portfolio"], {"added": ["P2"], "removed": [], "changed": ["P1"]})
         self.assertEqual(df["maturity"][0]["to"], "emergence")
+        self.assertEqual(df["multilevel"], [{"level": "niche", "from_count": 0, "to_count": 1}])
+        self.assertTrue(df["foresight"])
 
     def test_divergence(self):
         d = clone(load("chile_energy_storage.json"))

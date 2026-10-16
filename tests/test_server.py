@@ -98,6 +98,17 @@ class ServerTest(unittest.TestCase):
             st, text = self.call("GET", f"/api/projects/{pid}/export/{kind}", raw=True)
             self.assertEqual(st, 200, kind)
             self.assertIn(needle, text, kind)
+        # Null meta/workshops on PUT does not crash with 500
+        self.assertEqual(self.call("PUT", f"/api/projects/{pid}", {"meta": None, "workshops": None})[0], 200)
+        # Consolidated cross-country report requires >= 2 final maps
+        self.assertEqual(self.call("GET", "/api/consolidated")[0], 409)
+        self.call("POST", "/api/projects/chile-energy_storage/snapshot/ws1")
+        self.call("POST", "/api/projects/chile-energy_storage/snapshot/ws2")
+        self.call("POST", "/api/projects/chile-energy_storage/finalize", {"by": "NDE Chile"})
+        st, cons = self.call("GET", "/api/consolidated", raw=True)
+        self.assertEqual(st, 200)
+        self.assertIn("Uruguay", cons)
+        self.assertIn("Chile", cons)
 
     def test_import_legacy(self):
         with open(os.path.join(server.REPO, "examples", "gambia_energy_storage.json")) as f:

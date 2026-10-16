@@ -14,7 +14,8 @@ def now():
 
 
 def slug(s):
-    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+    res = re.sub(r"[^a-z0-9]+", "-", str(s).lower()).strip("-")
+    return res or "project"
 
 
 def project_id(country, sector):
@@ -35,7 +36,7 @@ def new_project(country, sector, illustrative=False):
 
 
 def is_legacy(d):
-    return "meta" not in d and "priorities" in d
+    return isinstance(d, dict) and "meta" not in d and "priorities" in d
 
 
 def migrate(legacy):
@@ -74,20 +75,27 @@ def validate(d):
     if is_legacy(d):
         return assess.validate(d)
     errs = []
-    meta = d.get("meta") or {}
+    meta = d.get("meta") if isinstance(d.get("meta"), dict) else {}
     if not str(meta.get("country", "")).strip(): errs.append("meta.country is required")
     if meta.get("status") not in STATUSES: errs.append(f"meta.status must be one of {STATUSES}")
-    fs = d.get("functions") or {}
-    if set(fs) != set(FUNCTIONS):
+    fs = d.get("functions")
+    if not isinstance(fs, dict) or set(fs) != set(FUNCTIONS) or any(not isinstance(v, dict) for v in fs.values()):
         return errs + ["functions must cover exactly F1-F7"]
     shape_errs, errs = errs, []
     for f, v in fs.items():
         if v.get("priority") not in PRIORITIES: errs.append(f"{f}: priority must be one of {PRIORITIES}")
         errs += _barrier_errs(f, f, v.get("barriers", []))
-        for g, gs in (v.get("group_scores") or {}).items():
-            if not re.fullmatch(r"[a-z][a-z0-9_]*", g): errs.append(f"{f}: bad stakeholder group key {g!r}")
-            if gs.get("priority") not in PRIORITIES + [None]: errs.append(f"{f}.{g}: bad priority")
-            errs += _barrier_errs(f"{f}.{g}", f, gs.get("barriers", []))
+        if not isinstance(v.get("evidence", []), list): errs.append(f"{f}: evidence must be a list")
+        gs_map = v.get("group_scores") or {}
+        if not isinstance(gs_map, dict):
+            errs.append(f"{f}: group_scores must be an object")
+            continue
+        for g, gs in gs_map.items():
+            if not re.fullmatch(r"[a-z][a-z0-9_]*", str(g)): errs.append(f"{f}: bad stakeholder group key {g!r}")
+            if not isinstance(gs, dict) or gs.get("priority") not in PRIORITIES + [None]:
+                errs.append(f"{f}.{g}: bad priority")
+            else:
+                errs += _barrier_errs(f"{f}.{g}", f, gs.get("barriers", []))
     if errs: return shape_errs + errs  # malformed scores: skip checks that would trip over them
     # Reuse the v1 checks for sector, max High and barrier range.
     errs = shape_errs + assess.validate(to_legacy(d))
@@ -95,41 +103,75 @@ def validate(d):
     for g in groups:
         if sum((fs[f].get("group_scores") or {}).get(g, {}).get("priority") == "High" for f in fs) > MAX_HIGH:
             errs.append(f"group {g}: at most {MAX_HIGH} High priorities")
-    ev_ids = [e.get("id") for e in d.get("evidence", [])]
-    if len(set(ev_ids)) != len(ev_ids) or not all(ev_ids): errs.append("evidence ids must be unique and non-empty")
-    for e in d.get("evidence", []):
+    ev_list = d.get("evidence", [])
+    if not isinstance(ev_list, list) or any(not isinstance(e, dict) for e in ev_list):
+        return errs + ["evidence must be a list of objects"]
+    ev_ids = [e.get("id") for e in ev_list]
+    if len(set(ev_ids)) != len(ev_ids) or not all(isinstance(x, str) and x.strip() for x in ev_ids):
+        errs.append("evidence ids must be unique and non-empty")
+    for e in ev_list:
         if e.get("type") not in EVIDENCE_TYPES: errs.append(f"evidence {e.get('id')}: type must be one of {EVIDENCE_TYPES}")
     for f, v in fs.items():
         for e in v.get("evidence", []):
             if e not in ev_ids: errs.append(f"{f}: unknown evidence id {e}")
-    ml = d.get("multilevel") or {}
+    ml = d.get("multilevel") if isinstance(d.get("multilevel"), dict) else {}
     for lvl in LEVELS["values"]:
-        if not isinstance(ml.get(lvl, []), list): errs.append(f"multilevel.{lvl} must be a list")
-    for r in ml.get("regime", []):
-        if r.get("stance") not in STANCES: errs.append(f"regime actor {r.get('actor')!r}: stance must be one of {STANCES}")
-    for n in ml.get("niche", []):
-        if n.get("function") and n["function"] not in FUNCTIONS: errs.append(f"niche {n.get('initiative')!r}: unknown function")
-    mat = d.get("maturity") or {}
+        if not isinstance(ml.get(lvl, []), list) or any(not isinstance(x, dict) for x in ml.get(lvl, [])):
+            errs.append(f"multilevel.{lvl} must be a list of objects")
+    for r in ml.get("regime", []) if isinstance(ml.get("regime", []), list) else []:
+        if isinstance(r, dict) and r.get("stance") not in STANCES:
+            errs.append(f"regime actor {r.get('actor')!r}: stance must be one of {STANCES}")
+    for n in ml.get("niche", []) if isinstance(ml.get("niche", []), list) else []:
+        if isinstance(n, dict) and n.get("function") and n["function"] not in FUNCTIONS:
+            errs.append(f"niche {n.get('initiative')!r}: unknown function")
+    mat = d.get("maturity") if isinstance(d.get("maturity"), dict) else {}
     phases = list(MATURITY["phases"])
     if mat.get("system") not in phases + [None]: errs.append(f"maturity.system must be one of {phases}")
-    for f, p in (mat.get("functions") or {}).items():
+    mat_fs = mat.get("functions") if isinstance(mat.get("functions"), dict) else {}
+    for f, p in mat_fs.items():
         if f not in FUNCTIONS or p not in phases + [None]: errs.append(f"maturity.functions.{f}: bad phase")
-    ids = [i.get("id") for i in d.get("portfolio", [])]
-    if len(set(ids)) != len(ids) or not all(ids): errs.append("portfolio ids must be unique and non-empty")
-    for i in d.get("portfolio", []):
+    port = d.get("portfolio", [])
+    if not isinstance(port, list) or any(not isinstance(i, dict) for i in port):
+        return errs + ["portfolio must be a list of objects"]
+    ids = [i.get("id") for i in port]
+    if len(set(ids)) != len(ids) or not all(isinstance(x, str) and x.strip() for x in ids):
+        errs.append("portfolio ids must be unique and non-empty")
+    for i in port:
         w = f"portfolio {i.get('id')}"
         if i.get("element") not in PORTFOLIO: errs.append(f"{w}: unknown element {i.get('element')!r}")
         if i.get("cell") not in GRID_CELLS: errs.append(f"{w}: unknown grid cell {i.get('cell')!r}")
         if i.get("level") not in LEVELS["values"]: errs.append(f"{w}: level must be one of {list(LEVELS['values'])}")
         if i.get("status") not in ITEM_STATUSES: errs.append(f"{w}: status must be one of {ITEM_STATUSES}")
-        if any(f not in FUNCTIONS for f in i.get("functions", [])): errs.append(f"{w}: unknown function")
-        if any(s not in SCENARIOS for s in i.get("shocks", [])): errs.append(f"{w}: unknown shock scenario")
-    for p in d.get("pathways", []):
-        for ph in p.get("phases", []):
-            for ref in ph.get("items", []):
+        fns, shks = i.get("functions", []), i.get("shocks", [])
+        if not isinstance(fns, list) or any(f not in FUNCTIONS for f in fns): errs.append(f"{w}: unknown function")
+        if not isinstance(shks, list) or any(s not in SCENARIOS for s in shks): errs.append(f"{w}: unknown shock scenario")
+    pws = d.get("pathways", [])
+    if not isinstance(pws, list) or any(not isinstance(p, dict) for p in pws):
+        return errs + ["pathways must be a list of objects"]
+    pw_ids = [p.get("id") for p in pws]
+    if len(set(pw_ids)) != len(pw_ids) or not all(isinstance(x, str) and x.strip() for x in pw_ids):
+        errs.append("pathway ids must be unique and non-empty")
+    for p in pws:
+        phs = p.get("phases", [])
+        if not isinstance(phs, list) or any(not isinstance(ph, dict) for ph in phs):
+            errs.append(f"pathway {p.get('id')}: phases must be a list of objects")
+            continue
+        for ph in phs:
+            ph_items = ph.get("items", [])
+            if not isinstance(ph_items, list):
+                errs.append(f"pathway {p.get('id')}: phase items must be a list")
+                continue
+            for ref in ph_items:
                 if ref not in ids: errs.append(f"pathway {p.get('id')}: unknown portfolio id {ref}")
-    for a in d.get("ai_drafts", []):
-        if a.get("status") not in DRAFT_STATUSES: errs.append(f"ai draft {a.get('id')}: bad status")
+    fs_list = d.get("foresight", [])
+    if not isinstance(fs_list, list) or any(not isinstance(x, dict) for x in fs_list):
+        errs.append("foresight must be a list of objects")
+    drafts = d.get("ai_drafts", [])
+    if not isinstance(drafts, list) or any(not isinstance(a, dict) for a in drafts):
+        errs.append("ai_drafts must be a list of objects")
+    else:
+        for a in drafts:
+            if a.get("status") not in DRAFT_STATUSES: errs.append(f"ai draft {a.get('id')}: bad status")
     return errs
 
 
@@ -148,7 +190,7 @@ def snapshot(d, name, note=""):
 def diff(a, b):
     """Changes from snapshot data a to b (the WS1->WS2 'impact and learning' evidence)."""
     out = {"functions": [], "maturity": [], "portfolio": {"added": [], "removed": [], "changed": []},
-           "pathways": {"added": [], "removed": [], "changed": []}}
+           "pathways": {"added": [], "removed": [], "changed": []}, "multilevel": [], "foresight": False}
     for f in FUNCTIONS:
         fa, fb = a["functions"][f], b["functions"][f]
         for k in ("priority", "barriers"):
@@ -163,6 +205,11 @@ def diff(a, b):
         out[key]["added"] = [k for k in ib if k not in ia]
         out[key]["removed"] = [k for k in ia if k not in ib]
         out[key]["changed"] = [k for k in ib if k in ia and ia[k] != ib[k]]
+    mla, mlb = a.get("multilevel", {}), b.get("multilevel", {})
+    for lvl in LEVELS["values"]:
+        if mla.get(lvl, []) != mlb.get(lvl, []):
+            out["multilevel"].append({"level": lvl, "from_count": len(mla.get(lvl, [])), "to_count": len(mlb.get(lvl, []))})
+    out["foresight"] = a.get("foresight", []) != b.get("foresight", [])
     return out
 
 

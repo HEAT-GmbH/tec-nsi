@@ -30,6 +30,8 @@ class RenderTest(unittest.TestCase):
         HTMLParser().feed(h)
         self.assertIn("<svg", h)
         self.assertIn("<table>", h)
+        self.assertIn("<ul>\n<li>", h)
+        self.assertIn("Battery cost halves by 2030", h)
         for i in self.d["portfolio"]:
             self.assertIn(f"<td>{i['id']}</td>", h)
 
@@ -38,6 +40,17 @@ class RenderTest(unittest.TestCase):
         self.assertIn("Catalyst Action Plan", t)
         self.assertIn("CTCN technical-assistance request", t)
         self.assertIn("PW1", t)
+        self.assertIn("E1 (NDC:", t)
+        self.assertIn("P1 (Storage remuneration", t)
+
+    def test_consolidated_report_requires_two_final_maps(self):
+        d1, d2 = load("chile_energy_storage.json"), load("gambia_energy_storage_v2.json")
+        with self.assertRaises(ValueError):
+            render.consolidated_md([d1, d2])
+        d1["meta"]["status"] = d2["meta"]["status"] = "final"
+        md = render.consolidated_md([d1, d2])
+        self.assertIn("Chile", md)
+        self.assertIn("The Gambia", md)
 
     def test_csv(self):
         rows = list(csv.DictReader(io.StringIO(render.portfolio_csv(self.d))))

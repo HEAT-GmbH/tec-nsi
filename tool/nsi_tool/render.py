@@ -127,7 +127,7 @@ def report_md(d):
     out += [f"Status: **{m['status']}** · version {m.get('version', 1)}" +
             (f" · signed off by {m['signed_off_by']}" if m.get("signed_off_by") else ""), "",
             f"*Why this sector:* {SECTORS[m['sector']][1]}", "",
-            "## 1. NSI functions", "", "| Function | Priority | Barrier severity | Maturity | Evidence | Notes |", "|---|---|---|---|---|---|"]
+            "## 1. NSI functions", "", "| Function | Priority | Barrier severity (0–3) | Maturity | Evidence | Notes |", "|---|---|---|---|---|---|"]
     mat = d.get("maturity") or {}
     for f, v in fs.items():
         out.append(f"| {f} {FUNCTIONS[f][0]} | {v['priority']} | {round(severity(v), 2) if v.get('barriers') else 'n/a'} | "
@@ -141,10 +141,14 @@ def report_md(d):
             out.append(f"| {r['function']}{' ⚠' if r['flag'] else ''} | {', '.join(f'{g}: {p}' for g, p in r['priorities'].items()) or '–'} | "
                        f"{', '.join(f'{g}: {b}' for g, b in r['barrier_means'].items()) or '–'} | {r['spread']} |")
         out.append("")
-    out += ["## 3. Multilevel perspective", ""]
+    out += ["## 3. Multilevel perspective and foresight", ""]
     for lvl in LEVELS["values"]:
         out.append(f"**{lvl.capitalize()}**")
         out += [f"- {cell(' · '.join(str(v) for k, v in e.items() if v not in ('', None)))}" for e in d["multilevel"].get(lvl, [])] or ["- –"]
+        out.append("")
+    if d.get("foresight"):
+        out.append("**Foresight & anticipation**")
+        out += [f"- {cell(' · '.join(str(v) for k, v in e.items() if v not in ('', None)))}" for e in d["foresight"]]
         out.append("")
     out += ["## 4. Portfolio", "", "| ID | Element | Grid cell | Functions | Level | Owner | Status | Source |", "|---|---|---|---|---|---|---|---|"]
     for i in d["portfolio"]:
@@ -161,7 +165,7 @@ def report_md(d):
     acc = [a for a in d.get("ai_drafts", []) if a["status"] == "accepted"]
     if acc:
         out += ["", "## 7. Accepted AI-assisted drafts (reviewed by a person)", ""]
-        for a in acc: out += [f"*{a['id']}, accepted by {a.get('decided_by') or 'n/a'}*", "", a["text"], ""]
+        for a in acc: out += [f"*{a['id']} ({a.get('kind', 'challenge')}), accepted by {a.get('decided_by') or 'n/a'}*", "", a["text"], ""]
     ws = d.get("workshops") or {}
     out += ["", "## 8. Impact and learning (WS1 → WS2)", ""]
     if ws.get("ws1") and ws.get("ws2"):
@@ -171,6 +175,9 @@ def report_md(d):
         for k in ("portfolio", "pathways"):
             for ch in ("added", "removed", "changed"):
                 if df[k][ch]: out.append(f"- {k} {ch}: {', '.join(df[k][ch])}")
+        for mch in df.get("multilevel", []):
+            out.append(f"- multilevel {mch['level']}: {mch['from_count']} → {mch['to_count']} entries")
+        if df.get("foresight"): out.append("- foresight updated between WS1 and WS2")
     else:
         out.append("Both workshop snapshots are needed for the diff.")
     for e in ws.get("log", []):
@@ -188,21 +195,27 @@ def _inline(s):
 
 def md_to_html(md):
     """Tiny converter for the Markdown subset emitted above (headings, tables, bullets, quotes, paragraphs)."""
-    out, table = [], False
+    out, table, ul = [], False, False
     for line in md.splitlines():
         if line.startswith("|"):
+            if ul: out.append("</ul>"); ul = False
             cells = [c.strip().replace("\\|", "|") for c in re.split(r"(?<!\\)\|", line.strip())[1:-1]]
-            if set("".join(cells)) <= set("-"): continue
+            if set("".join(cells)) <= set("-:"): continue
             tag = "th" if not table else "td"
             if not table: out.append("<table>"); table = True
             out.append("<tr>" + "".join(f"<{tag}>{_inline(c)}</{tag}>" for c in cells) + "</tr>")
             continue
         if table: out.append("</table>"); table = False
+        if line.startswith("- "):
+            if not ul: out.append("<ul>"); ul = True
+            out.append(f"<li>{_inline(line[2:])}</li>")
+            continue
+        if ul: out.append("</ul>"); ul = False
         if m := re.match(r"(#+) (.*)", line): out.append(f"<h{len(m[1])}>{_inline(m[2])}</h{len(m[1])}>")
-        elif line.startswith("- "): out.append(f"<li>{_inline(line[2:])}</li>")
         elif line.startswith("> "): out.append(f"<blockquote>{_inline(line[2:])}</blockquote>")
         elif line.strip(): out.append(f"<p>{_inline(line)}</p>")
     if table: out.append("</table>")
+    if ul: out.append("</ul>")
     return "\n".join(out)
 
 
@@ -234,15 +247,42 @@ def ctcn_md(d):
         out.append(f"- **{p['id']} {p.get('name', '')}**: " + " → ".join(f"{ph.get('name', '')} ({', '.join(ph.get('items', []))})" for ph in p.get("phases", [])))
     if not d.get("pathways"): out.append("- none yet")
     m = d["meta"]
+    proposed = [f"{i['id']} ({i.get('name') or i['element']} – {i['cell']})" for i in d["portfolio"] if i.get("status") == "proposed"]
+    ev_links = [f"{e['id']} ({e['type']}: {e.get('title') or e.get('excerpt', '')})" for e in d.get("evidence", [])]
     out += ["", "## 8. CTCN technical-assistance request (editable draft)", "",
             "> Field list is provisional until the CTCN confirms its template.", "",
             f"- **Requesting country / NDE:** {m['country']} / {m.get('signed_off_by') or '[NDE name]'}",
             f"- **Sector:** {SECTORS[m['sector']][0]}",
-            f"- **Problem statement:** binding constraints in " + ", ".join(f for f, v in d["functions"].items() if v["priority"] == "High"),
-            "- **Requested assistance:** [select portfolio items from section 6 that need CTCN support]",
-            "- **Expected outcomes and NDC link:** [cite NDC / LT-LEDS / TNA targets from the evidence pack]",
+            f"- **Problem statement:** binding constraints in " + (", ".join(f for f, v in d["functions"].items() if v["priority"] == "High") or "none marked High"),
+            f"- **Requested assistance:** {'; '.join(proposed) if proposed else '[select portfolio items from section 6 that need CTCN support]'}",
+            f"- **Expected outcomes and NDC link:** {'; '.join(ev_links) if ev_links else '[cite NDC / LT-LEDS / TNA targets from the evidence pack]'}",
             "- **Stakeholders consulted:** " + ", ".join(model.groups(d)),
             f"- **Status of NSI mapping:** {m['status']}"]
+    return "\n".join(out) + "\n"
+
+
+def consolidated_md(projects):
+    """Cross-country synthesis report. Generated only once 2 or more maps are validated (status == 'final')."""
+    validated = [d for d in projects if (d.get("meta") or {}).get("status") == "final"]
+    if len(validated) < 2:
+        raise ValueError("at least 2 validated (final) country maps are required for the consolidated report")
+    out = ["# Consolidated NSI cross-country report", "",
+           f"Comparing {len(validated)} validated maps.", "",
+           "## 1. Country & sector overview", "",
+           "| Country | Sector | System maturity | High-priority functions | Portfolio items | Pathways | Signed off by |",
+           "|---|---|---|---|---|---|---|"]
+    for d in validated:
+        m = d["meta"]
+        highs = ", ".join(f for f, v in d["functions"].items() if v.get("priority") == "High")
+        mat = (d.get("maturity") or {}).get("system") or "–"
+        out.append(f"| {cell(m['country'])} | {SECTORS[m['sector']][0]} | {mat} | {highs} | "
+                   f"{len(d.get('portfolio', []))} | {len(d.get('pathways', []))} | {cell(m.get('signed_off_by', ''))} |")
+    out += ["", "## 2. Function priority & barrier severity (0–3) across countries", "",
+            "| Function | " + " | ".join(cell(d["meta"]["country"]) for d in validated) + " |",
+            "|---|" + "|".join("---" for _ in validated) + "|"]
+    for f, (name, _) in FUNCTIONS.items():
+        cols = [f"{d['functions'][f]['priority']} ({round(severity(d['functions'][f]), 2) if d['functions'][f].get('barriers') else 'n/a'})" for d in validated]
+        out.append(f"| {f} {name} | " + " | ".join(cols) + " |")
     return "\n".join(out) + "\n"
 
 

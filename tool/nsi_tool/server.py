@@ -91,13 +91,21 @@ def route(store, method, path, body):
     if parts[:1] != ["api"]: raise Err(404, "not found")
     parts = parts[1:]
     if parts == ["framework"] and method == "GET": return 200, None, framework_json()
+    if parts == ["consolidated"] and method == "GET":
+        docs = [store.get(p["id"]) for p in store.list()]
+        try: return 200, "text/markdown", render.consolidated_md(docs)
+        except ValueError as e: raise Err(409, str(e))
     if parts == ["projects"]:
         if method == "GET": return 200, None, store.list()
         if method == "POST":
             if model.is_legacy(body): d = model.migrate(body)
             elif "meta" in body:
                 m = body["meta"] if isinstance(body["meta"], dict) else {}
-                d = {**model.new_project(str(m.get("country", "")), m.get("sector")), **body}
+                base = model.new_project(str(m.get("country", "")), m.get("sector"))
+                d = {**base, **body}
+                for sub in ("meta", "multilevel", "maturity", "workshops"):
+                    if isinstance(body.get(sub), dict):
+                        d[sub] = {**base[sub], **body[sub]}
             else:
                 if body.get("sector") not in framework.SECTORS or not str(body.get("country", "")).strip():
                     raise Err(400, "country and a valid sector are required")
@@ -116,9 +124,9 @@ def route(store, method, path, body):
         if method == "PUT":
             for k in EDITABLE:
                 if k in body: d[k] = body[k]
-            if "meta" in body:
+            if isinstance(body.get("meta"), dict):
                 d["meta"].update({k: v for k, v in body["meta"].items() if k in ("country", "illustrative")})
-            if "workshops" in body and isinstance(body["workshops"].get("log"), list):
+            if isinstance(body.get("workshops"), dict) and isinstance(body["workshops"].get("log"), list):
                 d["workshops"]["log"] = body["workshops"]["log"]
             d["meta"]["version"] = d["meta"].get("version", 1) + 1
             store.put(pid, d)

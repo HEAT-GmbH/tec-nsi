@@ -51,6 +51,8 @@ class ChecksTest(unittest.TestCase):
         self.assertIn("F1", r[0]["items"])
         self.d["maturity"]["system"] = "acceleration"
         self.assertEqual(stress.check_maturity(self.d), [])
+        self.d["maturity"]["functions"]["F3"] = "emergence"
+        self.assertEqual(stress.check_maturity(self.d)[0]["check"], "maturity_mismatch")
 
     def test_balance_levels_and_rows(self):
         for i in self.d["portfolio"]:
