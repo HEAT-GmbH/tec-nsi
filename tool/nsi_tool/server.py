@@ -91,10 +91,6 @@ def route(store, method, path, body):
     if parts[:1] != ["api"]: raise Err(404, "not found")
     parts = parts[1:]
     if parts == ["framework"] and method == "GET": return 200, None, framework_json()
-    if parts == ["consolidated"] and method == "GET":
-        docs = [store.get(p["id"]) for p in store.list()]
-        try: return 200, "text/markdown", render.consolidated_md(docs)
-        except ValueError as e: raise Err(409, str(e))
     if parts == ["projects"]:
         if method == "GET": return 200, None, store.list()
         if method == "POST":

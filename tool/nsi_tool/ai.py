@@ -76,7 +76,9 @@ def resolves(d, ref):
     parts = ref.split(".")
     if parts[0] == "project" and len(parts) > 1:
         parts = parts[1:]
-    node = {**d, "stress_results": d.get("stress_results") or stress.run(d)}
+    # Fresh Layer A run: stored stress_results may predate later portfolio edits.
+    # ponytail: re-runs per ref (cheap, deterministic); pass results in if drafts get long
+    node = {**d, "stress_results": stress.run(d)}
     for part in parts:
         if isinstance(node, dict) and part in node:
             node = node[part]
@@ -107,8 +109,7 @@ def check_citations(d, text):
 
 def draft(d, provider, kind="challenge"):
     """Ask the provider for a draft and append it to d['ai_drafts'] (pending, or rejected if uncited)."""
-    sr = d.get("stress_results") or stress.run(d)
-    text = provider(messages(d, sr, kind))
+    text = provider(messages(d, stress.run(d), kind))
     bad = check_citations(d, text)
     if not text.strip(): bad = ["(empty output)"]
     item = {"id": f"D{len(d['ai_drafts']) + 1}", "kind": kind, "created": now(), "text": text,

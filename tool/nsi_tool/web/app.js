@@ -135,7 +135,7 @@ function stage1() {
     h("ol", { class: "hint" }, qs.map((q) => h("li", {}, q))),
     v.evidence?.length ? h("p", { class: "hint" }, h("strong", {}, "Stage 0 evidence: "), v.evidence.join(", ")) : "",
     h("table", {}, h("tr", {}, h("th", {}, "Group"), h("th", {}, "Priority"), h("th", {}, "Barriers")), groups().map(groupRow)),
-    h("form", { onsubmit: (e) => { e.preventDefault(); const k = e.target.g.value.trim().toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^[^a-z]+|_+$|/g, ""); if (k) { v.group_scores[k] ||= {}; changed(true); } } },
+    h("form", { onsubmit: (e) => { e.preventDefault(); const k = e.target.g.value.trim().toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^[^a-z]+|_+$/g, ""); if (k) { v.group_scores[k] ||= {}; changed(true); } } },
       h("input", { name: "g", placeholder: "add group, e.g. finance" }), h("button", {}, "Add group")),
     h("div", {}, h("p", {}, h("strong", {}, "Agreed priority: "), prioritySelect(v.priority, (x) => P.functions[x].priority, (x) => { v.priority = x; changed(true); })),
       h("div", {}, h("strong", {}, "Agreed barriers: "), barrierEditor(f, v.barriers, (l) => (v.barriers = l))),
@@ -277,8 +277,7 @@ function stage4() {
         : h("form", { onsubmit: async (e) => { e.preventDefault(); P = await action("POST", `/api/projects/${PID}/finalize`, { by: e.target.by.value }); render(); } },
           h("input", { name: "by", placeholder: "NDE name", required: true }), " ", h("button", { class: "primary", disabled: !frozen("ws2") }, "Sign off and finalise"))),
     h("section", {}, h("h2", {}, "Exports"), h("ul", {}, ex("ctcn.md", "Catalyst Action Plan + CTCN draft (Markdown, editable)"), ex("report.html", "Country report (HTML, print to PDF)"),
-      ex("report.md", "Country report (Markdown)"), ex("map.svg", "NSI country map (SVG)"), ex("json", "Project JSON"), ex("csv", "Portfolio CSV"), ex("functions.csv", "Functions CSV"),
-      h("li", {}, h("a", { href: "/api/consolidated", target: "_blank" }, "Consolidated cross-country report (Markdown, requires ≥2 final maps)"))))];
+      ex("report.md", "Country report (Markdown)"), ex("map.svg", "NSI country map (SVG)"), ex("json", "Project JSON"), ex("csv", "Portfolio CSV"), ex("functions.csv", "Functions CSV")))];
 }
 
 function mapTab() {

@@ -248,7 +248,7 @@ def ctcn_md(d):
     if not d.get("pathways"): out.append("- none yet")
     m = d["meta"]
     proposed = [f"{i['id']} ({i.get('name') or i['element']} – {i['cell']})" for i in d["portfolio"] if i.get("status") == "proposed"]
-    ev_links = [f"{e['id']} ({e['type']}: {e.get('title') or e.get('excerpt', '')})" for e in d.get("evidence", [])]
+    ev_links = [f"{e['id']} ({e['type']}: {cell(e.get('title') or e.get('excerpt', ''))})" for e in d.get("evidence", []) if e.get("type") != "other"]
     out += ["", "## 8. CTCN technical-assistance request (editable draft)", "",
             "> Field list is provisional until the CTCN confirms its template.", "",
             f"- **Requesting country / NDE:** {m['country']} / {m.get('signed_off_by') or '[NDE name]'}",
@@ -258,31 +258,6 @@ def ctcn_md(d):
             f"- **Expected outcomes and NDC link:** {'; '.join(ev_links) if ev_links else '[cite NDC / LT-LEDS / TNA targets from the evidence pack]'}",
             "- **Stakeholders consulted:** " + ", ".join(model.groups(d)),
             f"- **Status of NSI mapping:** {m['status']}"]
-    return "\n".join(out) + "\n"
-
-
-def consolidated_md(projects):
-    """Cross-country synthesis report. Generated only once 2 or more maps are validated (status == 'final')."""
-    validated = [d for d in projects if (d.get("meta") or {}).get("status") == "final"]
-    if len(validated) < 2:
-        raise ValueError("at least 2 validated (final) country maps are required for the consolidated report")
-    out = ["# Consolidated NSI cross-country report", "",
-           f"Comparing {len(validated)} validated maps.", "",
-           "## 1. Country & sector overview", "",
-           "| Country | Sector | System maturity | High-priority functions | Portfolio items | Pathways | Signed off by |",
-           "|---|---|---|---|---|---|---|"]
-    for d in validated:
-        m = d["meta"]
-        highs = ", ".join(f for f, v in d["functions"].items() if v.get("priority") == "High")
-        mat = (d.get("maturity") or {}).get("system") or "–"
-        out.append(f"| {cell(m['country'])} | {SECTORS[m['sector']][0]} | {mat} | {highs} | "
-                   f"{len(d.get('portfolio', []))} | {len(d.get('pathways', []))} | {cell(m.get('signed_off_by', ''))} |")
-    out += ["", "## 2. Function priority & barrier severity (0–3) across countries", "",
-            "| Function | " + " | ".join(cell(d["meta"]["country"]) for d in validated) + " |",
-            "|---|" + "|".join("---" for _ in validated) + "|"]
-    for f, (name, _) in FUNCTIONS.items():
-        cols = [f"{d['functions'][f]['priority']} ({round(severity(d['functions'][f]), 2) if d['functions'][f].get('barriers') else 'n/a'})" for d in validated]
-        out.append(f"| {f} {name} | " + " | ".join(cols) + " |")
     return "\n".join(out) + "\n"
 
 

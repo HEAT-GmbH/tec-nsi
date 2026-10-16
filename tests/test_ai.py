@@ -56,6 +56,13 @@ class AITest(unittest.TestCase):
         self.assertEqual(item["status"], "pending", item["uncited"])
         self.assertEqual(item["kind"], "gaps")
 
+    def test_stale_stress_results_are_ignored(self):
+        self.d["stress_results"] = [{"check": "stale_check", "severity": "info", "items": [], "explanation": "old"}]
+        seen = []
+        item = ai.draft(self.d, lambda msgs: seen.append(msgs[1]["content"]) or "Old. [Source: stress_results.stale_check]\n")
+        self.assertNotIn("stale_check\"", seen[0])
+        self.assertEqual(item["status"], "rejected")
+
 
 if __name__ == "__main__":
     unittest.main()

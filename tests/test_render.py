@@ -42,15 +42,9 @@ class RenderTest(unittest.TestCase):
         self.assertIn("PW1", t)
         self.assertIn("E1 (NDC:", t)
         self.assertIn("P1 (Storage remuneration", t)
+        self.d["evidence"].append({"id": "E9", "type": "other", "title": "Local context", "excerpt": "x"})
+        self.assertNotIn("E9 (other", render.ctcn_md(self.d))
 
-    def test_consolidated_report_requires_two_final_maps(self):
-        d1, d2 = load("chile_energy_storage.json"), load("gambia_energy_storage_v2.json")
-        with self.assertRaises(ValueError):
-            render.consolidated_md([d1, d2])
-        d1["meta"]["status"] = d2["meta"]["status"] = "final"
-        md = render.consolidated_md([d1, d2])
-        self.assertIn("Chile", md)
-        self.assertIn("The Gambia", md)
 
     def test_csv(self):
         rows = list(csv.DictReader(io.StringIO(render.portfolio_csv(self.d))))
