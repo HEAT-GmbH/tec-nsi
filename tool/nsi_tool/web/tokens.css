@@ -2,6 +2,10 @@
    Source of truth: _design/cobrand/tokens.css (NDE Germany base + EC partner).
    Stitch navy #0B3A45 and teal #1F6F7A are NOT used; aliases map to #004494.
    Prepared/applied: 2026-10-28 Europe/Berlin (CET). Keep colours/fonts here only.
+   UX redesign 2026-11-16: HEAT design standard applied to chrome, titles and actions
+   (navy ground, green-ink titles on white, bright green only on navy). Partner logos,
+   the NDE flag bar and the chart series colours are unchanged. Type scale enlarged and
+   multiplied by --nsi-scale (projector mode).
 */
 
 /*
@@ -24,24 +28,43 @@
 :root {
   /* Surfaces (NDE) */
   --nsi-bg: #FFFFFF;
-  --nsi-bg-alt: #F5F5F5;
+  --nsi-bg-alt: #F3F6F7;        /* HEAT panel */
   --nsi-surface: #FFFFFF;
-  --nsi-surface-muted: #F5F5F5;
-  --nsi-border: #BABABA;
-  --nsi-border-strong: #4A4A4A;
+  --nsi-surface-muted: #F3F6F7;
+  --nsi-border: #D5E0E4;        /* HEAT line: hairlines only */
+  --nsi-border-strong: #4A4F5A; /* form control borders, 3:1 or better on white */
 
   /* Text (NDE) */
-  --nsi-text: #1A1A1A;
-  --nsi-text-secondary: #4A4A4A;
-  --nsi-text-muted: #4A4A4A;
+  --nsi-text: #17313C;          /* HEAT ink */
+  --nsi-text-secondary: #4A4F5A;
+  --nsi-text-muted: #4A4F5A;
   --nsi-text-on-primary: #FFFFFF;
   --nsi-on-dark: #FFFFFF;
 
   /* Structure / primary (NDE flag black + red) */
-  --nsi-structure: #000000;
-  --nsi-primary: #DD0000;
-  --nsi-primary-hover: #000000; /* NDE structure; no separate hover hex published */
-  --nsi-primary-soft: #F5F5F5; /* NDE bg-alt */
+  /* HEAT design standard (token of record: knowledge-base 00-SYSTEMS/05-DESIGN/templates/DESIGN.md) */
+  --heat-green: #62D32F;      /* identity green: ONLY on navy or dark grounds, or as a decorative bar */
+  --heat-green-ink: #00953C;  /* green for large titles and strokes on white (3.91:1, large text only) */
+  --heat-navy: #003E51;       /* dark ground, chrome, primary actions */
+  --heat-ink: #17313C;
+  --heat-muted: #4A4F5A;
+  --heat-line: #D5E0E4;
+  --heat-panel: #F3F6F7;
+  --heat-gold: #FFD700;       /* fill only, with navy text */
+  --heat-danger: #C0392B;
+  --heat-green-tint: color-mix(in srgb, var(--heat-green) 16%, var(--nsi-surface));
+  --heat-navy-tint: color-mix(in srgb, var(--heat-navy) 7%, var(--nsi-surface));
+  --heat-on-navy-muted: color-mix(in srgb, var(--nsi-surface) 82%, var(--heat-navy));
+  --shadow-1: 0 1px 2px rgba(0, 62, 81, 0.08), 0 4px 14px rgba(0, 62, 81, 0.07);
+  --shadow-2: 0 2px 4px rgba(0, 62, 81, 0.10), 0 12px 28px rgba(0, 62, 81, 0.14);
+  --content-max: 1240px;
+  --nsi-scale: 1;             /* projector mode raises this; every font token multiplies by it */
+
+  /* Structure / primary now follow HEAT navy (was NDE flag black + red) */
+  --nsi-structure: #003E51;
+  --nsi-primary: #003E51;
+  --nsi-primary-hover: #17313C;
+  --nsi-primary-soft: #F3F6F7;
 
   /* Partner structure (EC Blue 100 from ECL colours page) */
   --nsi-partner: #004494;
@@ -90,12 +113,12 @@
 
   /* Type: Open Sans (NDE) + Arial (EC emblem rules recommend Arial) + system */
   --nsi-font: "Open Sans", Arial, "Segoe UI", system-ui, sans-serif;
-  --nsi-fs-xs: 12px;
-  --nsi-fs-sm: 14px;
-  --nsi-fs-md: 16px;
-  --nsi-fs-lg: 20px;
-  --nsi-fs-xl: 28px;
-  --nsi-fs-2xl: 36px;
+  --nsi-fs-xs: calc(15px * var(--nsi-scale));
+  --nsi-fs-sm: calc(16px * var(--nsi-scale));
+  --nsi-fs-md: calc(18px * var(--nsi-scale));
+  --nsi-fs-lg: calc(21px * var(--nsi-scale));
+  --nsi-fs-xl: calc(28px * var(--nsi-scale));
+  --nsi-fs-2xl: calc(38px * var(--nsi-scale));
   --nsi-lh: 1.5;
   --nsi-stroke: 2px;
 
@@ -103,11 +126,11 @@
   --nsi-flag-black: #000000;
   --nsi-flag-red: #DD0000;
   --nsi-flag-gold: #FFCC00;
-  --nsi-example-fg: #8A6D00;
+  --nsi-example-fg: #6B5400;
   --nsi-example-bg: #FFF6CC;
   --nsi-example-border: #E6D089;
-  --nsi-draft-bg: #FCE8E8;
-  --nsi-partner-chip-border: #B8C9E0;
+  --nsi-draft-bg: #FFF6CC;
+  --nsi-partner-chip-border: #D5E0E4;
   --nsi-nav-active: rgba(255,255,255,0.14);
 }
 
@@ -118,7 +141,7 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #8A6D00;
+  color: #6B5400;
   background: #FFF6CC;
   border: 1px solid #E6D089;
   border-radius: 999px;
@@ -193,14 +216,14 @@
   --line: var(--nsi-border);
   --line-strong: var(--nsi-border-strong);
   --ok: var(--nsi-ok);
-  --ok-bg: #E6F3EB;
+  --ok-bg: var(--heat-green-tint);
   --warn: var(--nsi-gap);
   --warn-bg: #FFF6CC;
   --bad: var(--nsi-risk);
-  --bad-bg: var(--nsi-primary-soft);
+  --bad-bg: #FBECEA;
   --accent: var(--nsi-accent);
   --accent-bg: #FFF6CC;
-  --focus: var(--nsi-partner);
+  --focus: var(--heat-navy);
   --gray: var(--ink-3);
   --blue: var(--nsi-partner);
   --red: var(--nsi-risk);
@@ -231,15 +254,16 @@
   --r-md: var(--nsi-radius);
   --r-lg: var(--nsi-radius-lg);
 
-  --visual-1: var(--nsi-structure);
-  --visual-2: var(--nsi-text);
-  --visual-3: var(--nsi-partner-soft);
-  --visual-4: var(--nsi-partner);
-  --visual-5: var(--nsi-risk);
-  --visual-6: var(--nsi-gap);
-  --visual-7: var(--nsi-partner);
-  --visual-8: var(--nsi-text-secondary);
-  --visual-9: var(--nsi-text-muted);
+  /* Local diagram palette: white ground, navy strokes and labels, green tint highlight */
+  --visual-1: var(--nsi-surface);
+  --visual-2: var(--heat-muted);
+  --visual-3: var(--heat-panel);
+  --visual-4: var(--heat-navy);
+  --visual-5: var(--heat-navy);
+  --visual-6: var(--heat-green-tint);
+  --visual-7: var(--heat-navy);
+  --visual-8: var(--heat-muted);
+  --visual-9: var(--heat-muted);
 }
 
 /* Document base — keep font-family out of app.css (single theme file rule). */
@@ -253,3 +277,6 @@ html, body {
   background: var(--nsi-bg-alt);
   -webkit-font-smoothing: antialiased;
 }
+
+/* Projector mode: one switch enlarges every font token. Set on <html> so :root tokens recompute. */
+html.projector-mode { --nsi-scale: 1.3; --content-max: 1720px; }
