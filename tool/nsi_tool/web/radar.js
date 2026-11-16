@@ -247,7 +247,7 @@
  table += '</tr>';
  });
  table += '</tbody></table>';
- table += '<p style="font-size:12px;color:#4A4A4A;margin:6px 0 0">Scale: 0 = no barrier … 3 = severe (higher = worse). Null/unassessed values are gaps. Source labels: TEC SPM / JRC guide Table 1 (TEC 33, Sep 2026).</p>';
+ table += '<p style="font-size:15px;color:#4A4A4A;margin:6px 0 0">Scale: 0 = no barrier … 3 = severe (higher = worse). Null/unassessed values are gaps. Source labels: TEC SPM / JRC guide Table 1 (TEC 33, Sep 2026).</p>';
  }
 
  var wrap =

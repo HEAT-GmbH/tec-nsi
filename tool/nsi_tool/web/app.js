@@ -1,6 +1,8 @@
 // NSI mapping web UI: vanilla ES6, no build step. Talks to the JSON API in server.py.
 "use strict";
 let PROJECTS = [], FW = null, P = null, PID = null, TAB = -1, FOCUS_F = 0, SEL_ITEM = null, timer = null, saveTask = null;
+let PROJECTOR = false, LAST_VIEW = "", toastTimer = null;
+const DONE = {};  // per project: guide steps ticked at the last render, so only new ticks animate
 const $ = (s) => document.querySelector(s);
 const FIDS = () => Object.keys(FW.functions);
 
@@ -20,12 +22,36 @@ function select(values, cur, onchange, attrs) {
   return h("select", { ...attrs, onchange: (e) => onchange(e.target.value) }, values.map((v) => (Array.isArray(v) ? opt(v[0], v[1], cur) : opt(v, v, cur))));
 }
 function input(cur, onchange, attrs) {
-  return h("input", { type: "text", value: cur ?? "", ...attrs, oninput: (e) => onchange(e.target.value) });
+  // A placeholder alone is not a label: reuse it as the accessible name.
+  return h("input", { type: "text", value: cur ?? "", "aria-label": attrs?.placeholder, ...attrs, oninput: (e) => onchange(e.target.value) });
 }
-function textarea(cur, onchange) {
-  const t = h("textarea", { oninput: (e) => onchange(e.target.value) });
+function textarea(cur, onchange, label) {
+  const t = h("textarea", { "aria-label": label, oninput: (e) => onchange(e.target.value) });
   t.value = cur ?? "";
   return t;
+}
+const arrow = () => h("span", { class: "arrow", "aria-hidden": "true" }, "→");
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+// Friendly empty state: says what is missing and what to do about it.
+const empty = (title, hint, action) => h("div", { class: "empty" }, h("span", { class: "empty-art", "aria-hidden": "true" }, "+"),
+  h("p", { class: "empty-title" }, title), h("p", { class: "empty-hint" }, hint), action || "");
+function progressBar(done, total, label) {
+  return h("span", { class: "bar", role: "progressbar", "aria-label": label, "aria-valuemin": 0, "aria-valuemax": total, "aria-valuenow": done },
+    h("span", { style: `width:${total ? Math.round(done / total * 100) : 0}%` }));
+}
+function toast(msg, party = false) {
+  const t = $("#toast");
+  t.replaceChildren(h("span", { class: "tick", "aria-hidden": "true" }, "✓"), h("span", {}, msg));
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 4500);
+  // Small celebration; skipped when the user prefers reduced motion.
+  if (party && !$(".confetti") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const c = h("div", { class: "confetti", "aria-hidden": "true" }, Array.from({ length: 18 }, (_, i) =>
+      h("i", { style: `--dx:${Math.round(Math.cos(i / 18 * 6.28) * (90 + (i % 4) * 45))}px;--dy:${Math.round(-110 - Math.abs(Math.sin(i * 1.7)) * 170)}px` })));
+    document.body.append(c);
+    setTimeout(() => c.remove(), 1200);
+  }
 }
 
 async function api(method, path, body) {
@@ -43,13 +69,15 @@ function showErrors(e) {
 }
 
 // ---- save ----
+function setSave(text, cls) { $("#save").textContent = text; $("#save").className = cls; }
 function changed(rerender = false) {
-  $("#save").textContent = "unsaved...";
+  setSave("Saving...", "");
   clearTimeout(timer);
   timer = setTimeout(save, 600);
   if (rerender) render();
   else {
     document.querySelectorAll('[data-radar]').forEach(node=>node.replaceWith(radarSection()));
+    progressUI();
   }
 }
 async function save() {
@@ -64,14 +92,12 @@ async function saveNow() {
   try {
     const d = await api("PUT", `/api/projects/${PID}`, P);
     P.meta = d.meta;
-    $("#save").textContent = `saved v${d.meta.version}`;
-    $("#save").className = "";
+    setSave(`Saved (v${d.meta.version})`, "ok");
     showErrors(null);
     if (TAB === 1) loadDivergence();
     return true;
   } catch (e) {
-    $("#save").textContent = "not saved";
-    $("#save").className = "err";
+    setSave("not saved", "err");
     showErrors(e);
     return false;
   }
@@ -89,52 +115,216 @@ async function reload() { P = await api("GET", `/api/projects/${PID}`); render()
 
 // ---- helpers ----
 const highCount = (getter) => FIDS().filter((f) => getter(f) === "High").length;
-function prioritySelect(cur, getter, onchange, allowEmpty = false) {
+function prioritySelect(cur, getter, onchange, allowEmpty = false, label = "Priority") {
   // Max-2-High rule enforced live: High is disabled once two other functions are High.
   const full = highCount(getter) >= FW.max_high && cur !== "High";
-  return h("select", { onchange: (e) => onchange(e.target.value) }, allowEmpty ? opt("", "-", cur || "") : "", ["High", "Medium", "Low"].map((v) => opt(v, v, cur, v === "High" && full)));
+  return h("select", { "aria-label": label, onchange: (e) => onchange(e.target.value) }, allowEmpty ? opt("", "-", cur || "") : "", ["High", "Medium", "Low"].map((v) => opt(v, v, cur, v === "High" && full)));
+}
+// Segmented 0-3 score: one big target per value, arrow keys move the choice.
+function seg(label, cur, onpick) {
+  const box = h("span", { class: "seg", role: "radiogroup", "aria-label": `Barrier score from 0 (none) to 3 (severe) if not met: ${label}` });
+  const pick = (v, focus) => {
+    onpick(v);
+    [...box.children].forEach((b, k) => { b.setAttribute("aria-checked", String(k === v)); b.tabIndex = k === v ? 0 : -1; });
+    if (focus) box.children[v].focus();
+  };
+  box.append(...[0, 1, 2, 3].map((v) => h("button", { type: "button", role: "radio", class: "s" + v, "aria-checked": String(v === cur), tabindex: v === cur ? 0 : -1, onclick: () => pick(v),
+    onkeydown: (e) => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); pick(Math.max(0, Math.min(3, v + d)), true); } } }, String(v))));
+  return box;
 }
 function barrierEditor(f, list, setList) {
   const qs = FW.functions[f].questions;
-  if (!list || !list.length) return h("button", { onclick: () => { setList(qs.map(() => 0)); changed(true); } }, "Score barriers");
-  return h("div", {}, qs.map((q, i) => h("div", {}, select([0, 1, 2, 3].map((v) => [String(v), String(v)]), String(list[i] ?? 0), (v) => { list[i] = +v; changed(); }), " ", h("span", { class: "hint" }, `not met: ${q}`))),
-    h("button", { onclick: () => { setList([]); changed(true); } }, "Clear"));
+  if (!list || !list.length) return h("button", { type: "button", onclick: () => { setList(qs.map(() => 0)); changed(true); } }, "Score barriers");
+  return h("div", { class: "barriers" }, qs.map((q, i) => h("div", { class: "barrier-row" }, seg(q, list[i] ?? 0, (v) => { list[i] = v; changed(); }), h("span", { class: "q" }, `not met: ${q}`))),
+    h("div", {}, h("button", { type: "button", class: "quiet", onclick: () => { setList([]); changed(true); } }, "Clear scores")));
 }
 const nextId = (prefix, arr) => prefix + (Math.max(0, ...arr.map((x) => +String(x.id).replace(/\D/g, "") || 0)) + 1);
 const groups = () => [...new Set([...FW.stakeholder_groups, ...FIDS().flatMap((f) => Object.keys(P.functions[f].group_scores || {}))])];
 const frozen = (ws) => !!P.workshops[ws];
+const caseName = (d) => d.meta.country + (d.geo_name ? " / " + d.geo_name : "");
+
+// ---- journey: plain-English stage info and a progress guide (a prompt, never a validation) ----
+const STEPS = [
+  { short: "Evidence pack", title: "Evidence pack", how: "Collect documents and draft first scores.",
+    lead: "Gather what the country already knows. Add excerpts from key documents, then draft a first score for each of the 7 functions." },
+  { short: "Workshop 1", title: "Workshop 1: making sense of the system", how: "Groups score the 7 functions and compare views.",
+    lead: "Put this on the projector. Each stakeholder group scores one function at a time, then the room looks at where the groups disagree." },
+  { short: "Portfolio", title: "Portfolio and stress test", how: "Map actions on the grid and test the mix.",
+    lead: "Between the workshops, place existing and proposed actions on the grid, then test how well the mix holds up." },
+  { short: "Workshop 2", title: "Workshop 2: transition pathways", how: "Build 1 or 2 pathways together.",
+    lead: "Refine the portfolio together, line actions up into 1 or 2 pathways, and note what changed and why." },
+  { short: "Review and sign-off", title: "Review and sign-off", how: "Check, export and hand over to the NDE.",
+    lead: "Check the work is complete, record the internal review and download the outputs. The NDE signature happens outside this tool." },
+  { short: "Results", title: "Results and Catalyst outputs",
+    lead: "See the country map and download the plans that feed the JRC workshops." },
+  { short: "CTCN draft", title: "CTCN draft",
+    lead: "Decide what to ask for, then tidy the Annex 3 draft fields. The NDE reviews and signs outside this tool." },
+];
+// Each guide step: [label, done?, start of the heading of the section where it is done].
+function stageChecks(d) {
+  const fs = FIDS().map((f) => d.functions[f] || {}), ws = d.workshops || {}, ml = d.multilevel || {}, dec = d.ctcn_decisions || {};
+  const highs = FIDS().filter((f) => d.functions[f]?.priority === "High");
+  const scoring = new Set(fs.flatMap((v) => Object.entries(v.group_scores || {}).filter(([, g]) => g.priority || (g.barriers || []).length).map(([k]) => k)));
+  return [
+    [["Add at least one evidence excerpt", (d.evidence || []).length > 0, "Evidence pack"],
+      ["Score the barriers for all 7 functions", fs.every((v) => (v.barriers || []).length), "Draft scores"],
+      ["Cite evidence for every function", fs.every((v) => (v.evidence || []).length), "Draft scores"]],
+    [["Record scores from at least 2 stakeholder groups", scoring.size >= 2, "F"],
+      ["Place items on all 3 levels of the multilevel map", ["landscape", "regime", "niche"].every((k) => (ml[k] || []).length), "Multilevel"],
+      ["Agree the maturity phase of the system", !!d.maturity?.system, "Maturity"],
+      ["Freeze the Workshop 1 snapshot", !!ws.ws1, "Freeze"]],
+    [["Add actions to the portfolio grid", (d.portfolio || []).length > 0, "Portfolio grid"],
+      ["Cover every High function with an action", highs.length > 0 && highs.every((f) => (d.portfolio || []).some((i) => (i.functions || []).includes(f))), "Portfolio grid"],
+      ["Run the stress test", (d.stress_results || []).length > 0, "Stress test"]],
+    [["Build a pathway with at least one action", (d.pathways || []).some((p) => (p.phases || []).some((ph) => (ph.items || []).length)), "Pathway board"],
+      ["Note what changed in the learning log", (ws.log || []).length > 0, "Learning log"],
+      ["Freeze the Workshop 2 snapshot", !!ws.ws2, "Freeze"]],
+    [["Freeze both workshop snapshots", !!ws.ws1 && !!ws.ws2, "Validation checklist"],
+      ["Record the internal review", d.meta.status === "reviewed", "Internal diagnostic review"]],
+    [],
+    [["Write the technical-assistance objective", !!(dec.objective || "").trim(), "1. Decide"],
+      ["Select at least one gap or action", (dec.gap_indexes || []).length + (dec.portfolio_ids || []).length > 0, "1. Decide"]],
+  ];
+}
+const headings = () => [...document.querySelectorAll("#main section > h2")];
+function jumpTo(hd) {
+  if (!hd) return;
+  hd.tabIndex = -1;
+  hd.scrollIntoView({ block: "start" });
+  hd.focus({ preventScroll: true });
+}
+function go(tab) {
+  TAB = tab;
+  history.pushState(null, "", TAB < 0 || !PID ? location.pathname : `#${PID}/${TAB}`);
+  render();
+}
+function setProjector(on) {
+  PROJECTOR = !!on;
+  document.documentElement.classList.toggle("projector-mode", PROJECTOR);
+  try { localStorage.setItem("nsi-projector", PROJECTOR ? "1" : ""); } catch (e) { /* private mode: not remembered */ }
+  render();
+}
+function renderNav() {
+  $("#primary-nav").replaceChildren(
+    h("button", { id: "nav-home", class: TAB === -1 ? "on" : "", "aria-current": TAB === -1 ? "page" : null, onclick: () => go(-1) }, "All cases"),
+    h("a", { href: "/toolkit", target: "_blank", rel: "noopener" }, "Practitioner toolkit"),
+    h("button", { id: "nav-projector", "aria-pressed": String(PROJECTOR), title: "Bigger type and less clutter for the room. Shortcut: P", onclick: () => setProjector(!PROJECTOR) },
+      PROJECTOR ? "Exit projector mode" : "Projector mode"));
+}
+// Stepper, breadcrumb and stage header all read the same guide steps. Runs on every edit.
+function progressUI() {
+  const nav = $("#tabs"), crumbs = $("#crumbs");
+  nav.hidden = !P || TAB === -1;
+  if (nav.hidden) { nav.replaceChildren(); crumbs.replaceChildren(); return; }
+  const checks = stageChecks(P), now = checks.map((list) => list.map((c) => c[1])), before = DONE[PID];
+  const just = (i, k) => !!before && now[i][k] && !before[i]?.[k];
+  const full = (flags) => flags.length > 0 && flags.every(Boolean);
+  const flat = now.flat(), got = flat.filter(Boolean).length;
+  nav.replaceChildren(h("div", { class: "journey-inner" }, h("ol", { class: "steps" }, STEPS.map((s, i) => {
+    const n = now[i].length, d = now[i].filter(Boolean).length;
+    return h("li", { class: i <= TAB ? "reached" : "" }, h("button", { id: "step-" + i, type: "button",
+      class: "step" + (full(now[i]) ? " done" : "") + (full(now[i]) && before && !full(before[i] || []) ? " just" : ""), "aria-current": i === TAB ? "step" : null, onclick: () => go(i) },
+      h("span", { class: "ring", "aria-hidden": "true", style: `--p:${n ? d / n * 100 : 0}` }, h("span", { class: "dot" }, full(now[i]) ? "✓" : String(i))),
+      h("span", { class: "step-name" }, s.short), h("span", { class: "sr-only" }, n ? `, ${d} of ${n} guide steps done` : ", outputs")));
+  }))));
+  crumbs.replaceChildren(h("button", { id: "crumb-home", type: "button", onclick: () => go(-1) }, "All cases"), h("span", { "aria-hidden": "true" }, "›"),
+    h("span", {}, caseName(P)), h("span", { "aria-hidden": "true" }, "›"), h("span", { "aria-current": "page" }, STEPS[TAB].short),
+    P.meta.illustrative ? h("span", { class: "badge-example" }, "Example data") : "",
+    h("span", { class: "overall" }, "Overall progress", progressBar(got, flat.length, "Overall progress"), `${got} of ${flat.length} steps`));
+  const old = $(".stage-head");
+  if (old) {
+    const s = STEPS[TAB], list = checks[TAB], d = now[TAB].filter(Boolean).length, todo = list.find((c) => !c[1]), next = TAB < STEPS.length - 1 ? TAB + 1 : -1;
+    const cta = todo ? h("button", { id: "cta", type: "button", class: "cta", onclick: () => jumpTo(headings().find((x) => x.textContent.startsWith(todo[2]))) }, "Next: " + todo[0], arrow())
+      : h("button", { id: "cta", type: "button", class: "cta", onclick: () => go(next) }, next < 0 ? "Back to all cases" : "Continue to " + STEPS[next].short, arrow());
+    old.replaceWith(h("header", { class: "stage-head" },
+      h("div", {}, h("p", { class: "stage-kicker" }, TAB <= 4 ? "Stage " + TAB : "Outputs"), h("h1", {}, s.title), h("p", { class: "lead" }, s.lead),
+        FW.stages[TAB] ? h("p", { class: "stage-who" }, "Who: " + FW.stages[TAB].who) : "", h("div", { class: "stage-next" }, cta)),
+      list.length ? h("div", {}, h("p", { class: "checklist-title" }, "Progress guide (a prompt, not a validation)"),
+        h("ul", { class: "checklist" }, list.map(([label, ok], k) => h("li", { class: (ok ? "done" : "") + (just(TAB, k) ? " just" : "") },
+          h("span", { class: "tick", "aria-hidden": "true" }, "✓"), h("span", {}, label, h("span", { class: "sr-only" }, ok ? " (done)" : " (to do)"))))),
+        h("div", { class: "stage-progress" }, progressBar(d, list.length, "Stage progress"), `${d} of ${list.length} done`))
+        : h("div", {}, h("p", { class: "checklist-title" }, "Nothing to tick here"), h("p", {}, "These outputs update by themselves as you work through the stages.")),
+      h("nav", { class: "jump", "aria-label": "On this page" }, "On this page:",
+        headings().map((hd, i) => h("button", { type: "button", onclick: () => jumpTo(headings()[i]) }, hd.firstChild.textContent.split(/[:(]/)[0].trim())))));
+  }
+  DONE[PID] = now;
+  if (before) now.forEach((flags, i) => { if (full(flags) && !full(before[i] || [])) toast(`${STEPS[i].short}: every guide step is ticked. Nice work!`, true); });
+}
 
 // ---- tabs ----
 const TABS = [["0 Evidence pack", stage0], ["1 Workshop 1", stage1], ["2 Portfolio & stress", stage2], ["3 Workshop 2", stage3], ["4 Validation", stage4], ["Results / Catalyst", mapTab], ["CTCN request", ctcnTab]];
 function homeTab() {
-  return [h("h1", {class:"h1"}, "Choose a geographic case"),
-    h("p", {class:"lead"}, "Work from national context to regional and city assessments. Pilot cases contain editable Example data."),
-    localDiagram('hierarchy/geo-levels-compact.svg', 'Example hierarchy: national, regional and city'),
-    h("div", {class:"case-grid"}, PROJECTS.filter(p => !p.legacy).map((p) => h("article", {class:"card case-card"},
-      h("span", {class:"chip-level"}, p.geo_level), hero(p.country),
+  const cases = PROJECTS.filter(p => !p.legacy);
+  const startNew = () => { const d = $("#new"); d.open = true; d.scrollIntoView({ block: "center" }); d.querySelector("input").focus({ preventScroll: true }); };
+  const card = (p) => {
+    const progress = h("p", { class: "case-progress" }, "Progress: loading...");
+    api("GET", `/api/projects/${p.id}`).then((d) => {
+      const flat = stageChecks(d).flat(), got = flat.filter((c) => c[1]).length;
+      progress.replaceChildren(`Progress: ${got} of ${flat.length} guide steps`, progressBar(got, flat.length, "Case progress"));
+    }).catch(() => progress.replaceChildren("Progress not available"));
+    return h("article", {class:"card case-card"}, hero(p.country),
+      h("div", {class:"case-meta"}, h("span", {class:"chip-level"}, p.geo_level), p.illustrative ? h("span", {class:"badge-example"}, "Example data") : ""),
       h("h2", {}, p.country + (p.geo_name ? " to " + p.geo_name + (p.geo_level === "regional" ? " region" : "") : "")),
       h("p", {}, FW.sectors[p.sector]?.name || p.sector),
-      p.illustrative ? h("span", {class:"badge-example"}, "Example data") : "",
       p.parent_project_id ? h("p", {class:"muted"}, "Parent: " + p.parent_project_id) : "",
-      h("p", {class:"muted"}, "Status: " + p.status),
+      h("p", {class:"muted"}, "Status: " + p.status), progress,
       h("button", {class:"btn primary", onclick: async () => {
-        try { await flush(); PID = p.id; TAB = 0; $("#project").value = PID; await reload(); }
+        try { await flush(); PID = p.id; $("#project").value = PID; P = await api("GET", `/api/projects/${PID}`); go(0); }
         catch (err) { showErrors(err); }
-      }}, "Open case"))))];
+      }}, "Open case", arrow()));
+  };
+  return [h("h1", {class:"h1"}, "Pick a case to work on"),
+    h("p", {class:"lead"}, "A case is one country, region or city and one sector. Work from national context to regional and city assessments. Pilot cases contain editable Example data."),
+    cases.length ? h("div", {class:"case-grid"}, cases.map(card))
+      : empty("No cases yet", "Create your first case to begin. You only need a country and a sector."),
+    h("p", {}, h("button", { type: "button", onclick: startNew }, "+ Start a new case")),
+    h("section", {}, h("h2", {}, "How it works"), h("p", {}, "Five stages and two workshops. The steps bar at the top always shows where you are, and one button always points to the next thing to do."),
+      h("ol", {class:"how"}, FW.stages.map((s) => h("li", {}, h("strong", {}, `Stage ${s.id}: ${STEPS[s.id].short}`), STEPS[s.id].how, h("span", {class:"hint"}, " Who: " + s.who))))),
+    h("section", {}, h("h2", {}, "National, regional and city cases"),
+      localDiagram('hierarchy/geo-levels-compact.svg', 'Example hierarchy: national, regional and city'))];
+}
+// Remember which control had focus so a re-render does not throw keyboard users back to the top.
+function focusKey() {
+  const a = document.activeElement, m = $("#main");
+  if (!a || a === document.body) return null;
+  if (a.id) return { id: a.id };
+  if (!m.contains(a)) return null;
+  const path = [];
+  for (let n = a; n !== m; n = n.parentNode) path.unshift([...n.parentNode.children].indexOf(n));
+  return { path, tag: a.tagName };
+}
+function refocus(k) {
+  if (!k) return;
+  const n = k.id ? document.getElementById(k.id) : k.path.reduce((x, i) => x?.children[i], $("#main"));
+  if (n && (k.id || n.tagName === k.tag) && n !== document.activeElement) n.focus({ preventScroll: true });
 }
 function render() {
-  const primary = [["Home", -1], ["Diagnostic", 0], ["Action plan", 5], ["CTCN draft", 6]];
-  const active = TAB < 0 ? -1 : TAB === 6 ? 6 : [2,3,5].includes(TAB) ? 5 : 0;
-  $("#primary-nav").replaceChildren(...primary.map(([label, target]) => h("button", {
-    class: active === target ? "on" : "", "aria-current": active === target ? "page" : null,
-    onclick: () => { TAB = target; render(); }
-  }, label)));
-  $("#tabs").hidden = TAB === -1;
-  $("#tabs").replaceChildren(...TABS.map(([name], i) => h("button", { role: "tab", "aria-selected": String(i === TAB), onclick: () => { TAB = i; render(); } }, name)));
-  const m = P.meta;
-  $("#badges").replaceChildren(h("span", { class: "badge" }, `status: ${m.status}`), m.illustrative ? h("span", { class: "badge-example" }, "Example data: illustrative") : "");
-  $("#main").replaceChildren(...[].concat(TAB === -1 ? homeTab() : TABS[TAB][1]()));
-  if (TAB === 1 && !timer) loadDivergence();
+  const view = PID + ":" + TAB, moved = view !== LAST_VIEW, key = focusKey(), main = $("#main");
+  LAST_VIEW = view;
+  renderNav();
+  const want = !P || TAB < 0 ? "" : `#${PID}/${TAB}`;
+  if (location.hash !== want) history.replaceState(null, "", want || location.pathname);
+  if (!P) {
+    $("#badges").replaceChildren();
+    main.replaceChildren(...homeTab());
+  } else {
+    const m = P.meta;
+    $("#badges").replaceChildren(h("span", { class: "badge" }, `status: ${m.status}`), m.illustrative ? h("span", { class: "badge-example" }, "Example data: illustrative") : "");
+    main.replaceChildren(...[].concat(TAB === -1 ? homeTab() : [h("header", { class: "stage-head" }), ...[].concat(TABS[TAB][1]()), stageFoot()]));
+  }
+  progressUI();
+  main.classList.toggle("enter", moved);
+  if (moved) window.scrollTo({ top: 0, behavior: "instant" });
+  // New screen: put focus on its title so screen readers announce it. Stepper keys keep their place.
+  const title = moved && !(key?.id || "").startsWith("step-") && main.querySelector("h1");
+  if (title) { title.tabIndex = -1; title.focus({ preventScroll: true }); } else refocus(key);
+  if (P && TAB === 1 && !timer) loadDivergence();
+}
+function stageFoot() {
+  const prev = TAB - 1, next = TAB < STEPS.length - 1 ? TAB + 1 : -1;
+  return h("div", { class: "stage-foot" },
+    h("button", { type: "button", onclick: () => go(prev) }, "← Back: " + (prev < 0 ? "All cases" : STEPS[prev].short)),
+    h("button", { type: "button", class: "primary", onclick: () => go(next) }, next < 0 ? "Finish: back to all cases" : "Next: " + STEPS[next].short, arrow()));
 }
 
 function contextSection() {
@@ -143,16 +333,17 @@ function contextSection() {
   P.structure ||= {};
   const parentOptions = [["", "No parent"], ...PROJECTS.filter((p) => p.id !== PID && p.country === P.meta.country && p.sector === P.meta.sector && ({national:0,regional:1,city:2}[p.geo_level] < {national:0,regional:1,city:2}[P.geo_level])).map((p) => [p.id, `${p.country} ${p.geo_name || ""} [${p.geo_level}]`])];
   return h("section", {}, h("h2", {}, "Geographic scope and structural context"), h("p", {}, FW.workshop_input),
-    h("label", {}, "Level ", select(["national", "regional", "city"], P.geo_level, (v) => { P.geo_level=v; P.parent_project_id=null; changed(true); })),
-    h("label", {}, " Region / municipality ", input(P.geo_name, (v) => { P.geo_name=v; changed(); })),
-    h("label", {}, " Parent assessment ", select(parentOptions, P.parent_project_id || "", (v) => { P.parent_project_id=v || null; changed(); })),
-    ["actors", "institutions", "networks", "technologies"].map((k) => h("label", {}, k, textarea(lines(P.structure[k]), (v) => { P.structure[k]=split(v); changed(); }))),
-    h("h3", {}, "Editable assumptions: Example data for pilots"), textarea(lines(P.assumptions), (v) => { P.assumptions=split(v); changed(); }),
+    h("div", {class:"cols"}, h("label", {}, "Level ", select(["national", "regional", "city"], P.geo_level, (v) => { P.geo_level=v; P.parent_project_id=null; changed(true); })),
+      h("label", {}, " Region / municipality ", input(P.geo_name, (v) => { P.geo_name=v; changed(); })),
+      h("label", {}, " Parent assessment ", select(parentOptions, P.parent_project_id || "", (v) => { P.parent_project_id=v || null; changed(); }))),
+    h("p", {class:"hint"}, "One entry per line."),
+    ["actors", "institutions", "networks", "technologies"].map((k) => h("label", {}, cap(k), textarea(lines(P.structure[k]), (v) => { P.structure[k]=split(v); changed(); }))),
+    h("h3", {}, "Editable assumptions: Example data for pilots"), textarea(lines(P.assumptions), (v) => { P.assumptions=split(v); changed(); }, "Editable assumptions, one per line"),
     ["urban_mobility_sump", "industry"].includes(P.meta.sector) ? h("div", {}, P.meta.sector === "urban_mobility_sump" ? h("h3", {}, "SUMP delivery checklist: Example data") : "",
-      (P.sump_stages || []).map((x) => h("div", {}, h("label", {}, h("input", {type:"checkbox", checked:x.done, onchange:(e) => { x.done=e.target.checked; changed(); }}), " " + x.stage), textarea(x.notes, (v) => { x.notes=v; changed(); }))),
+      (P.sump_stages || []).map((x) => h("div", {}, h("label", {}, h("input", {type:"checkbox", checked:x.done, onchange:(e) => { x.done=e.target.checked; changed(); }}), " " + x.stage), textarea(x.notes, (v) => { x.notes=v; changed(); }, "Notes for " + x.stage))),
       h("h3", {}, (P.meta.sector === "industry" ? "Industry" : "SUMP") + " coverage gaps: Example data hypotheses"),
-      (P.sump_gaps || []).map((x, i) => h("div", {}, textarea(x.text, (v) => { x.text=v; changed(); }), input(x.functions.join(", "), (v) => { x.functions=split(v.replaceAll(",", "\n")); changed(); }, {placeholder:"F1, F4"}), h("button", {onclick:() => { P.sump_gaps.splice(i,1); changed(true); }}, "Remove gap"))),
-      h("button", {onclick:() => { (P.sump_gaps ||= []).push({text:"Example data: gap to assess", functions:[]}); changed(true); }}, "Add gap")) : "",
+      (P.sump_gaps || []).map((x, i) => h("div", {class:"card"}, textarea(x.text, (v) => { x.text=v; changed(); }, "Gap " + (i + 1)), h("div", {class:"field-row"}, input(x.functions.join(", "), (v) => { x.functions=split(v.replaceAll(",", "\n")); changed(); }, {placeholder:"F1, F4", "aria-label":"Functions for gap " + (i + 1)}), h("button", {onclick:() => { P.sump_gaps.splice(i,1); changed(true); }}, "Remove gap")))),
+      h("button", {onclick:() => { (P.sump_gaps ||= []).push({text:"Example data: gap to assess", functions:[]}); changed(true); }}, "+ Add gap")) : "",
     aiSection("catalyst_i"));
 }
 function contextPanel() {
@@ -181,22 +372,25 @@ function followOnSection() {
 
 function stage0() {
   const s = FW.sectors[P.meta.sector];
-  return [hero(P.meta.country), publicEvidencePanel(), radarSection(), compareRadarSection(), blockingSection(), contextSection(),
-    h("section", {}, h("h2", {}, `${P.meta.country}: ${s.name}`), h("p", {}, h("em", {}, "Why this sector: "), s.why),
+  // Main tasks first (evidence, then scores); context and comparisons follow.
+  return [hero(P.meta.country),
+    h("section", {}, h("h2", {}, `Sector: ${s.name}`), h("p", {}, h("strong", {}, `${P.meta.country}. Why this sector: `), s.why),
       h("label", {}, h("input", { type: "checkbox", checked: !!P.meta.illustrative, disabled: !!P.meta.example_data, onchange: (e) => { P.meta.illustrative = e.target.checked; changed(true); } }), " Example data (illustrative; not validated country data)")),
     h("section", {}, h("h2", {}, "Evidence pack"), h("p", { class: "hint" }, "Excerpts from the NDC, LT-LEDS, TNA and BTR. Cite evidence IDs in the function scores."),
-      h("table", {}, h("tr", {}, ["ID", "Type", "Title", "Excerpt", ""].map((x) => h("th", {}, x))),
-        P.evidence.map((e, i) => h("tr", {}, h("td", {}, e.id), h("td", {}, select(FW.evidence_types, e.type, (v) => { e.type = v; changed(); })),
-          h("td", {}, input(e.title, (v) => { e.title = v; changed(); })), h("td", {}, textarea(e.excerpt, (v) => { e.excerpt = v; changed(); }), input(e.url, (v) => { e.url = v; changed(); }, {placeholder: "Public source URL"}), input(e.accessed, (v) => { e.accessed = v; changed(); }, {placeholder: "Access date YYYY-MM-DD"}), e.locator || ""),
-          h("td", {}, h("button", { onclick: () => { P.evidence.splice(i, 1); changed(true); } }, "Remove"))))),
-      h("button", { onclick: () => { P.evidence.push({ id: nextId("E", P.evidence), type: "NDC", title: "", excerpt: "" }); changed(true); } }, "Add evidence")),
-    h("section", {}, h("h2", {}, "TEC SPM 2023: draft F1-F7 assessment"), h("p", { class: "hint" }, `Max ${FW.max_high} High. Barrier 0 = none ... 3 = severe.`),
+      P.evidence.length ? h("table", {}, h("tr", {}, ["ID", "Type", "Title", "Excerpt, source URL and access date", ""].map((x) => h("th", {}, x))),
+        P.evidence.map((e, i) => h("tr", {}, h("td", {}, h("strong", {}, e.id)), h("td", {}, select(FW.evidence_types, e.type, (v) => { e.type = v; changed(); }, {"aria-label": "Type of " + e.id})),
+          h("td", {}, input(e.title, (v) => { e.title = v; changed(); }, {"aria-label": "Title of " + e.id})), h("td", {}, textarea(e.excerpt, (v) => { e.excerpt = v; changed(); }, "Excerpt of " + e.id), input(e.url, (v) => { e.url = v; changed(); }, {placeholder: "Public source URL"}), input(e.accessed, (v) => { e.accessed = v; changed(); }, {placeholder: "Access date YYYY-MM-DD"}), e.locator || ""),
+          h("td", {}, h("button", { "aria-label": "Remove " + e.id, onclick: () => { P.evidence.splice(i, 1); changed(true); } }, "Remove")))))
+        : empty("No evidence yet", "Start with one excerpt from the NDC or the TNA. Each excerpt gets an ID such as E1 that you can cite in the scores below."),
+      h("button", { class: "primary", onclick: () => { P.evidence.push({ id: nextId("E", P.evidence), type: "NDC", title: "", excerpt: "" }); changed(true); } }, "+ Add evidence")),
+    h("section", {}, h("h2", {}, "Draft scores for functions F1 to F7 (TEC SPM 2023)"), h("p", { class: "hint" }, `Max ${FW.max_high} High. Barrier 0 = none ... 3 = severe.`),
       h("table", {}, h("tr", {}, ["Function", "Priority", "Barriers", "Evidence IDs", "Notes"].map((x) => h("th", {}, x))),
         FIDS().map((f) => { const v = P.functions[f]; return h("tr", {}, h("td", {}, h("strong", {}, f), " ", FW.functions[f].name),
-          h("td", {}, prioritySelect(v.priority, (g) => P.functions[g].priority, (x) => { v.priority = x; changed(true); })),
+          h("td", {}, prioritySelect(v.priority, (g) => P.functions[g].priority, (x) => { v.priority = x; changed(true); }, false, "Priority of " + f)),
           h("td", {}, barrierEditor(f, v.barriers, (l) => (v.barriers = l))),
-          h("td", {}, evidenceStatus(f), input(v.evidence.join(", "), (x) => { v.evidence = x.split(",").map((s) => s.trim()).filter(Boolean); changed(); }, { placeholder: "E1, E2" })),
-          h("td", {}, textarea(v.notes, (x) => { v.notes = x; changed(); }))); }))),
+          h("td", {}, evidenceStatus(f), input(v.evidence.join(", "), (x) => { v.evidence = x.split(",").map((s) => s.trim()).filter(Boolean); changed(); }, { placeholder: "E1, E2", "aria-label": "Evidence IDs for " + f })),
+          h("td", {}, textarea(v.notes, (x) => { v.notes = x; changed(); }, "Notes for " + f))); }))),
+    radarSection(), contextSection(), blockingSection(), compareRadarSection(), publicEvidencePanel(),
   ];
 }
 
@@ -205,47 +399,53 @@ function stage1() {
   const groupRow = (g) => {
     const gs = v.group_scores[g] || {};
     return h("tr", {}, h("th", {}, g),
-      h("td", {}, prioritySelect(gs.priority, (x) => P.functions[x].group_scores?.[g]?.priority, (x) => { (v.group_scores[g] ||= {}).priority = x || null; changed(true); }, true)),
+      h("td", {}, prioritySelect(gs.priority, (x) => P.functions[x].group_scores?.[g]?.priority, (x) => { (v.group_scores[g] ||= {}).priority = x || null; changed(true); }, true, "Priority from " + g)),
       h("td", {}, barrierEditor(f, gs.barriers, (l) => ((v.group_scores[g] ||= {}).barriers = l))));
   };
   const projector = h("section", { class: "projector" },
-    h("div", {}, h("button", { disabled: FOCUS_F === 0, onclick: () => { FOCUS_F--; render(); } }, "◀ Prev"), ` ${FOCUS_F + 1} / 7 `,
-      h("button", { disabled: FOCUS_F === 6, onclick: () => { FOCUS_F++; render(); } }, "Next ▶")),
+    h("div", { class: "fn-nav" }, h("button", { disabled: FOCUS_F === 0, onclick: () => { FOCUS_F--; render(); } }, "← Previous"),
+      FIDS().map((g, i) => { const scored = (P.functions[g].barriers || []).length > 0; return h("button", { class: "fn" + (scored ? " scored" : ""), "aria-current": i === FOCUS_F ? "true" : null,
+        "aria-label": `${g} ${FW.functions[g].name}${scored ? ", agreed barriers scored" : ""}`, onclick: () => { FOCUS_F = i; render(); } }, g); }),
+      h("button", { disabled: FOCUS_F === 6, onclick: () => { FOCUS_F++; render(); } }, "Next →"),
+      h("span", { class: "spacer" }), h("span", { class: "hint" }, `Function ${FOCUS_F + 1} of 7. Tip: the `, h("span", { class: "kbd" }, "←"), " ", h("span", { class: "kbd" }, "→"), " keys also move between functions.")),
     h("h2", {}, `${f} ${FW.functions[f].name}`),
     h("p", { class: "hint" }, `Each stakeholder group scores separately. Max ${FW.max_high} High per group. Guiding questions (score 0 = met ... 3 = severe barrier when NOT met):`),
-    h("ol", { class: "hint" }, qs.map((q) => h("li", {}, q))),
+    h("ol", {}, qs.map((q) => h("li", {}, q))),
     v.evidence?.length ? h("p", { class: "hint" }, h("strong", {}, "Stage 0 evidence: "), v.evidence.join(", ")) : "",
     h("table", {}, h("tr", {}, h("th", {}, "Group"), h("th", {}, "Priority"), h("th", {}, "Barriers")), groups().map(groupRow)),
-    h("form", { onsubmit: (e) => { e.preventDefault(); const k = e.target.g.value.trim().toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^[^a-z]+|_+$/g, ""); if (k) { v.group_scores[k] ||= {}; changed(true); } } },
-      h("input", { name: "g", placeholder: "add group, e.g. finance" }), h("button", {}, "Add group")),
-    h("div", {}, h("p", {}, h("strong", {}, "Agreed priority: "), prioritySelect(v.priority, (x) => P.functions[x].priority, (x) => { v.priority = x; changed(true); })),
-      h("div", {}, h("strong", {}, "Agreed barriers: "), barrierEditor(f, v.barriers, (l) => (v.barriers = l))),
+    h("form", { class: "inline-form", onsubmit: (e) => { e.preventDefault(); const k = e.target.g.value.trim().toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^[^a-z]+|_+$/g, ""); if (k) { v.group_scores[k] ||= {}; changed(true); } } },
+      h("input", { name: "g", placeholder: "add group, e.g. finance", "aria-label": "New stakeholder group" }), h("button", {}, "+ Add group")),
+    h("h3", {}, "What the room agrees"),
+    h("div", {}, h("p", {}, h("strong", {}, "Agreed priority: "), prioritySelect(v.priority, (x) => P.functions[x].priority, (x) => { v.priority = x; changed(true); }, false, "Agreed priority")),
+      h("div", {}, h("p", {}, h("strong", {}, "Agreed barriers: ")), barrierEditor(f, v.barriers, (l) => (v.barriers = l))),
       h("p", {}, h("strong", {}, "Agreed notes: "), input(v.notes, (x) => { v.notes = x; changed(); }, { placeholder: "Workshop consensus notes" }))));
-  const ml = P.multilevel, L = (name, fields, make) => h("div", {}, h("h3", {}, name[0].toUpperCase() + name.slice(1)), h("p", { class: "hint" }, FW.levels.values[name]),
-    ml[name].map((e, i) => h("div", {}, fields.map(([k, kind]) => kind === "text" ? input(e[k], (x) => { e[k] = x; changed(); }, { placeholder: k }) : select(kind, e[k], (x) => { e[k] = x; changed(); })),
-      h("button", { onclick: () => { ml[name].splice(i, 1); changed(true); } }, "Remove"))),
-    h("button", { onclick: () => { ml[name].push(make()); changed(true); } }, `Add ${name} item`));
+  const ml = P.multilevel, L = (name, fields, make) => h("div", { class: "level" }, h("h3", {}, cap(name)), h("p", { class: "hint" }, FW.levels.values[name]),
+    ml[name].length ? "" : h("p", {}, "Nothing here yet. Add the first one below."),
+    ml[name].map((e, i) => h("div", { class: "field-row" }, fields.map(([k, kind]) => kind === "text" ? input(e[k], (x) => { e[k] = x; changed(); }, { placeholder: k }) : select(kind, e[k], (x) => { e[k] = x; changed(); }, { "aria-label": k })),
+      h("button", { "aria-label": `Remove ${name} item ${i + 1}`, onclick: () => { ml[name].splice(i, 1); changed(true); } }, "Remove"))),
+    h("button", { onclick: () => { ml[name].push(make()); changed(true); } }, `+ Add ${name} item`));
   const fsList = (P.foresight ||= []);
   const foresightSec = h("section", {}, h("h2", {}, "Foresight & anticipation"),
     h("p", { class: "hint" }, "External drivers, time horizons and implications for the sector."),
-    fsList.map((e, i) => h("div", { class: "cols" },
+    fsList.length ? "" : empty("No drivers yet", "Think 5 to 15 years ahead. What outside trend could change the game for this sector? Add one driver to start."),
+    fsList.map((e, i) => h("div", { class: "field-row" },
       input(e.driver, (x) => { e.driver = x; changed(); }, { placeholder: "driver / trend" }),
       input(e.horizon, (x) => { e.horizon = x; changed(); }, { placeholder: "horizon (e.g. 2030)" }),
       input(e.implication, (x) => { e.implication = x; changed(); }, { placeholder: "implication for portfolio" }),
-      h("button", { onclick: () => { fsList.splice(i, 1); changed(true); } }, "Remove"))),
-    h("button", { onclick: () => { fsList.push({ driver: "", horizon: "2030", implication: "" }); changed(true); } }, "Add foresight driver"));
+      h("button", { "aria-label": "Remove driver " + (i + 1), onclick: () => { fsList.splice(i, 1); changed(true); } }, "Remove"))),
+    h("button", { onclick: () => { fsList.push({ driver: "", horizon: "2030", implication: "" }); changed(true); } }, "+ Add foresight driver"));
   const phases = [["", "-"], ...Object.keys(FW.maturity.phases).map((p) => [p, p])];
   return [projector,
-    h("section", {}, h("h2", {}, "Divergence between stakeholder groups"), h("div", { id: "divergence" }, "...")),
+    h("section", {}, h("h2", {}, "Where the groups disagree"), h("p", { class: "hint" }, "Divergence between stakeholder groups, per function. Disagreement is useful: it shows what to talk about."), h("div", { id: "divergence" }, "Loading...")),
     h("section", {}, h("h2", {}, "Multilevel perspective"), h("div", { class: "cols" },
       L("landscape", [["trend", "text"], ["direction", "text"], ["horizon", "text"]], () => ({ trend: "", direction: "", horizon: "" })),
       L("regime", [["actor", "text"], ["role", "text"], ["stance", FW.stances]], () => ({ actor: "", role: "", stance: "neutral" })),
       L("niche", [["initiative", "text"], ["function", FIDS()]], () => ({ initiative: "", function: "F4" })))),
     foresightSec,
     h("section", {}, h("h2", {}, "Maturity phase ", FW.maturity.provisional ? h("span", { class: "prov" }, "(provisional vocabulary)") : ""),
-      h("ul", { class: "hint" }, Object.entries(FW.maturity.phases).map(([k, t]) => h("li", {}, h("strong", {}, k), ": ", t))),
-      h("p", {}, "System: ", select(phases, P.maturity.system || "", (x) => { P.maturity.system = x || null; changed(); })),
-      h("p", {}, FIDS().map((g) => h("label", {}, ` ${g} `, select(phases, P.maturity.functions[g] || "", (x) => { if (x) P.maturity.functions[g] = x; else delete P.maturity.functions[g]; changed(); }))))),
+      h("ul", {}, Object.entries(FW.maturity.phases).map(([k, t]) => h("li", {}, h("strong", {}, k), ": ", t))),
+      h("p", {}, h("label", {}, "System: ", select(phases, P.maturity.system || "", (x) => { P.maturity.system = x || null; changed(); }))),
+      h("p", { class: "maturity-grid" }, FIDS().map((g) => h("label", {}, ` ${g} `, select(phases, P.maturity.functions[g] || "", (x) => { if (x) P.maturity.functions[g] = x; else delete P.maturity.functions[g]; changed(); }))))),
     freezeSection("ws1"),
   ];
 }
@@ -253,40 +453,48 @@ async function loadDivergence() {
   const box = $("#divergence");
   if (!box) return;
   const rows = await api("GET", `/api/projects/${PID}/divergence`);
-  box.replaceChildren(h("table", {}, h("tr", {}, ["Function", "Priorities", "Mean barrier", "Spread"].map((x) => h("th", {}, x))),
-    rows.map((r) => h("tr", { class: r.flag ? "flag" : "" }, h("td", {}, r.flag ? "⚠ " : "", r.function, " ", r.name),
-      h("td", {}, Object.entries(r.priorities).map(([g, p]) => `${g}: ${p}`).join(", ") || "-"),
-      h("td", {}, Object.entries(r.barrier_means).map(([g, b]) => `${g}: ${b}`).join(", ") || "-"), h("td", {}, r.spread)))),
+  const chips = (obj, show) => Object.keys(obj).length ? h("div", { class: "div-groups" }, Object.entries(obj).map(([g, x]) => h("span", { class: "gchip" }, g + ":", show(x)))) : h("span", { class: "hint" }, "No scores yet");
+  if (!rows.some((r) => Object.keys(r.priorities).length || Object.keys(r.barrier_means).length))
+    return box.replaceChildren(empty("No group scores yet", "Score at least two stakeholder groups above. This view then shows, function by function, where they agree and where they do not."));
+  box.replaceChildren(h("table", {}, h("tr", {}, ["Function", "Priority by group", "Mean barrier by group (0 to 3)", "Spread"].map((x) => h("th", {}, x))),
+    rows.map((r) => h("tr", { class: r.flag ? "flag" : "" }, h("td", {}, h("strong", {}, r.function), " ", r.name, r.flag ? h("span", { class: "discuss" }, "⚠ Discuss") : ""),
+      h("td", {}, chips(r.priorities, (p) => h("b", { class: p }, p))),
+      h("td", {}, chips(r.barrier_means, (b) => [h("span", { class: "meter", "aria-hidden": "true" }, h("span", { style: `width:${Math.round(b / 3 * 100)}%` })), h("b", {}, String(b))])),
+      h("td", {}, h("strong", {}, String(r.spread)))))),
     h("p", { class: "hint" }, "⚠ = groups disagree on priority, or mean barrier spread ≥ 1.5. Discuss why before agreeing."));
 }
 function freezeSection(ws) {
-  const done = frozen(ws);
-  return h("section", {}, h("h2", {}, `Freeze ${ws.toUpperCase()} snapshot`),
-    done ? h("p", {}, `Frozen at ${P.workshops[ws].frozen_at}. ${P.workshops[ws].note || ""}`)
-      : h("form", { onsubmit: async (e) => { e.preventDefault(); P = await action("POST", `/api/projects/${PID}/snapshot/${ws}`, { note: e.target.note.value }); render(); } },
-        h("input", { name: "note", placeholder: "note (optional)" }), " ", h("button", { class: "primary", disabled: ws === "ws2" && !frozen("ws1") }, `Freeze ${ws.toUpperCase()}`)));
+  const done = frozen(ws), n = ws === "ws1" ? 1 : 2, blocked = ws === "ws2" && !frozen("ws1");
+  return h("section", {}, h("h2", {}, `Freeze the Workshop ${n} snapshot`),
+    h("p", { class: "hint" }, `Freezing keeps a copy of today's ${ws.toUpperCase()} result so later changes can be compared with it. You can keep editing afterwards.`),
+    done ? h("p", { class: "info" }, `✓ Frozen at ${P.workshops[ws].frozen_at}. ${P.workshops[ws].note || ""}`)
+      : h("form", { class: "inline-form", onsubmit: async (e) => { e.preventDefault(); P = await action("POST", `/api/projects/${PID}/snapshot/${ws}`, { note: e.target.note.value }); toast(`Workshop ${n} snapshot frozen. Well done, everyone!`, true); render(); } },
+        h("input", { name: "note", placeholder: "note (optional)", "aria-label": "Snapshot note (optional)" }), h("button", { class: "primary", disabled: blocked }, `Freeze ${ws.toUpperCase()}`),
+        blocked ? h("span", { class: "hint" }, "Freeze Workshop 1 first.") : ""));
 }
 
 function gridEditor() {
   const rows = FW.grid.rows, items = P.portfolio;
-  const chip = (it) => h("span", { class: `chip ${it.status} ${SEL_ITEM === it.id ? "sel" : ""}`, title: `${it.element}; ${it.functions.join(", ")}`, onclick: () => { SEL_ITEM = it.id; render(); } }, `${it.id} ${it.name || ""}: Source: ${it.source || "missing; provisional"}`);
+  const chip = (it) => h("button", { type: "button", class: `chip ${it.status} ${SEL_ITEM === it.id ? "sel" : ""}`, "aria-pressed": String(SEL_ITEM === it.id), title: `${it.element}; ${it.functions.join(", ")}`,
+    onclick: () => { SEL_ITEM = it.id; render(); requestAnimationFrame(() => $(".item-form")?.scrollIntoView({ block: "nearest" })); } }, `${it.id} ${it.name || ""}: Source: ${it.source || "missing; provisional"}`);
   const add = (cell) => { const id = nextId("P", items); items.push({ id, name: "", element: FW.portfolio[0], cell, functions: [], level: "niche", owner: "", status: "proposed", source: "", shocks: [] }); SEL_ITEM = id; changed(true); };
   const sel = items.find((x) => x.id === SEL_ITEM);
   if (sel) { sel.functions ||= []; sel.shocks ||= []; }  // imported items may omit optional lists
   const checks = (all, list, label = (x) => x) => all.map((x) => h("label", {}, h("input", { type: "checkbox", checked: list.includes(x), onchange: (e) => { const i = list.indexOf(x); if (e.target.checked && i < 0) list.push(x); if (!e.target.checked && i >= 0) list.splice(i, 1); changed(true); } }), ` ${label(x)} `));
-  const form = sel && h("div", {}, h("h3", {}, `Edit ${sel.id}`),
-    h("p", {}, "Name ", input(sel.name, (x) => { sel.name = x; changed(); })),
-    h("p", {}, "Element ", select(FW.portfolio, sel.element, (x) => { sel.element = x; changed(true); }), " Cell ", select(rows.flat(), sel.cell, (x) => { sel.cell = x; changed(true); }),
-      " Level ", select(Object.keys(FW.levels.values), sel.level, (x) => { sel.level = x; changed(true); }), " Status ", select(FW.item_statuses, sel.status, (x) => { sel.status = x; changed(true); })),
-    h("p", {}, "Functions: ", checks(FIDS(), sel.functions)), sel.functions.map(f=>h("details", {}, h("summary", {}, f+" evidence for lever"), evidenceStatus(f))),
-    h("p", {}, "Portfolio dimensions / SUMP tag: ", checks(FW.portfolio_tags, (sel.tags ||= []))),
-    h("p", {}, "Owner ", input(sel.owner, (x) => { sel.owner = x; changed(); }), " Source ", input(sel.source, (x) => { sel.source = x; changed(); })),
-    h("p", {}, "Exposed to shocks (in addition to the scenario rules): ", checks(Object.keys(FW.scenarios), sel.shocks, (k) => FW.scenarios[k].name)),
-    h("button", { onclick: () => { P.portfolio = items.filter((x) => x !== sel); if (P.ctcn_decisions) P.ctcn_decisions.portfolio_ids = (P.ctcn_decisions.portfolio_ids || []).filter(x=>x!==sel.id); P.pathways.forEach((p) => p.phases.forEach((ph) => (ph.items = ph.items.filter((x) => x !== sel.id)))); SEL_ITEM = null; changed(true); } }, `Delete ${sel.id}`));
+  const form = sel && h("div", { class: "item-form" }, h("h3", {}, `Edit ${sel.id}`),
+    h("p", {}, h("label", {}, "Name ", input(sel.name, (x) => { sel.name = x; changed(); }))),
+    h("p", {}, h("label", {}, "Element ", select(FW.portfolio, sel.element, (x) => { sel.element = x; changed(true); })), h("label", {}, " Cell ", select(rows.flat(), sel.cell, (x) => { sel.cell = x; changed(true); })),
+      h("label", {}, " Level ", select(Object.keys(FW.levels.values), sel.level, (x) => { sel.level = x; changed(true); })), h("label", {}, " Status ", select(FW.item_statuses, sel.status, (x) => { sel.status = x; changed(true); }))),
+    h("p", {}, h("strong", {}, "Functions: "), checks(FIDS(), sel.functions)), sel.functions.map(f=>h("details", {}, h("summary", {}, f+" evidence for lever"), evidenceStatus(f))),
+    h("p", {}, h("strong", {}, "Portfolio dimensions / SUMP tag: "), checks(FW.portfolio_tags, (sel.tags ||= []))),
+    h("p", {}, h("label", {}, "Owner ", input(sel.owner, (x) => { sel.owner = x; changed(); })), h("label", {}, " Source ", input(sel.source, (x) => { sel.source = x; changed(); }))),
+    h("p", {}, h("strong", {}, "Exposed to shocks (in addition to the scenario rules): "), checks(Object.keys(FW.scenarios), sel.shocks, (k) => FW.scenarios[k].name)),
+    h("button", { class: "danger", onclick: () => { P.portfolio = items.filter((x) => x !== sel); if (P.ctcn_decisions) P.ctcn_decisions.portfolio_ids = (P.ctcn_decisions.portfolio_ids || []).filter(x=>x!==sel.id); P.pathways.forEach((p) => p.phases.forEach((ph) => (ph.items = ph.items.filter((x) => x !== sel.id)))); SEL_ITEM = null; changed(true); } }, `Delete ${sel.id}`));
   const counts = (el, r) => items.filter((x) => x.element === el && rows[r].includes(x.cell)).length;
   return h("section", {}, h("h2", {}, "Portfolio grid ", FW.grid.provisional ? h("span", { class: "prov" }, "(rows unlabelled, as in the JRC deck)") : ""),
     h("p", { class: "hint" }, "Dashed = proposed, solid = existing. Click an item to edit."),
-    h("div", { class: "grid" }, rows.flat().map((c) => h("div", { class: "cell" }, h("h3", {}, c), items.filter((x) => x.cell === c).map(chip), h("div", {}, h("button", { onclick: () => add(c) }, "+ item"))))),
+    items.length ? "" : empty("The grid is empty", "Pick the cell that fits your first action and press + Add item. Existing and proposed actions both belong here."),
+    h("div", { class: "grid" }, rows.flat().map((c) => h("div", { class: "cell" }, h("h3", {}, c), items.filter((x) => x.cell === c).map(chip), h("button", { type: "button", class: "add", "aria-label": "Add item to " + c, onclick: () => add(c) }, "+ Add item")))),
     form || "",
     h("h3", {}, "Heatmap: 9 elements × 3 grid rows"),
     h("table", { class: "heat" }, h("tr", {}, h("th", {}, ""), rows.map((r, i) => h("th", {}, `Row ${i + 1}`, h("br", {}), h("span", { class: "hint" }, r.join(" / "))))),
@@ -294,10 +502,11 @@ function gridEditor() {
 }
 function stressSection() {
   const res = P.stress_results || [];
-  return h("section", {}, h("h2", {}, "Stress test (Layer A, deterministic)"),
-    h("button", { class: "primary", onclick: async () => { P.stress_results = await action("POST", `/api/projects/${PID}/stress`); render(); } }, "Run stress test"),
+  return h("section", {}, h("h2", {}, "Stress test"), h("p", { class: "hint" }, "Layer A, deterministic: the same checks every time, no AI. Coverage, single-instrument trap, maturity fit, balance and 6 shock scenarios."),
+    h("p", {}, h("button", { class: "primary", onclick: async () => { P.stress_results = await action("POST", `/api/projects/${PID}/stress`); toast(`Stress test done: ${P.stress_results.length} results to look at.`); render(); } }, res.length ? "Run stress test again" : "Run stress test")),
     res.length ? h("table", {}, h("tr", {}, ["Check", "Severity", "Items", "Explanation"].map((x) => h("th", {}, x))),
-      res.map((r) => h("tr", {}, h("td", {}, r.check), h("td", { class: r.severity }, r.severity), h("td", {}, r.items.join(", ")), h("td", {}, r.explanation)))) : h("p", { class: "hint" }, "Not run yet."));
+      res.map((r) => h("tr", {}, h("td", {}, h("strong", {}, r.check)), h("td", {}, h("span", { class: "sev " + r.severity }, r.severity)), h("td", {}, r.items.join(", ")), h("td", {}, r.explanation))))
+      : empty("Not run yet.", "Press Run stress test to see how the portfolio copes with gaps and shocks. It takes about a second and you can run it as often as you like."));
 }
 function aiSection(kind) {
   if (!FW.ai_enabled) return "";  // AI buttons are hidden when NSI_AI_URL is unset
@@ -310,86 +519,90 @@ function aiSection(kind) {
       d.status === "pending" ? [h("button", { onclick: async () => { await action("POST", `/api/projects/${PID}/ai/${d.id}/accept`, { by: prompt("Your name") || "" }); reload(); } }, "Accept"), " ",
         h("button", { onclick: async () => { await action("POST", `/api/projects/${PID}/ai/${d.id}/reject`, {}); reload(); } }, "Reject")] : "")));
 }
-function stage2() { return [blockingSection(), gridEditor(), stressSection(), aiSection("catalyst_ii")]; }
+function stage2() { return [gridEditor(), stressSection(), blockingSection(), aiSection("catalyst_ii")]; }
 
 function pathwayBoard() {
   const ids = P.portfolio.map((x) => x.id);
   return h("section", {}, h("h2", {}, "Pathway board"), h("p", { class: "hint" }, "Build 1-2 transition pathways, phase by phase, from portfolio items."),
     P.pathways.length > 2 ? h("p", { class: "medium" }, "More than 2 pathways: consider focusing.") : "",
-    P.pathways.map((p, pi) => h("div", {}, h("p", {}, h("strong", {}, p.id), " ", input(p.name, (x) => { p.name = x; changed(); }, { placeholder: "pathway name", style: "width:auto" }),
-      " ", h("button", { onclick: () => { P.pathways.splice(pi, 1); changed(true); } }, "Delete pathway")),
-      h("div", { class: "board" }, p.phases.map((ph, i) => [i ? h("span", { class: "arrow" }, "→") : "", h("div", { class: "phase" },
-        input(ph.name, (x) => { ph.name = x; changed(); }, { placeholder: "phase name" }),
-        h("div", {}, ph.items.map((it, k) => h("span", { class: "chip", title: "remove", onclick: () => { ph.items.splice(k, 1); changed(true); } }, `${it} ×`))),
-        select([["", "+ add item"], ...ids.filter((x) => !ph.items.includes(x)).map((x) => [x, x])], "", (x) => { if (x) { ph.items.push(x); changed(true); } }),
-        h("button", { onclick: () => { p.phases.splice(i, 1); changed(true); } }, "×"))]),
-        h("button", { onclick: () => { p.phases.push({ name: "", items: [] }); changed(true); } }, "+ phase")))),
-    h("button", { onclick: () => { P.pathways.push({ id: nextId("PW", P.pathways), name: "", phases: [{ name: "", items: [] }] }); changed(true); } }, "Add pathway"));
+    P.pathways.length ? "" : empty("No pathways yet", "A pathway lines up portfolio items in the order they should happen. Add one, name its phases, then drop items into each phase."),
+    P.pathways.map((p, pi) => h("div", { class: "pathway" }, h("div", { class: "field-row" }, h("strong", {}, p.id), input(p.name, (x) => { p.name = x; changed(); }, { placeholder: "pathway name" }),
+      h("button", { class: "danger", "aria-label": "Delete pathway " + p.id, onclick: () => { P.pathways.splice(pi, 1); changed(true); } }, "Delete pathway")),
+      h("div", { class: "board" }, p.phases.map((ph, i) => [i ? h("span", { class: "arrow-sep", "aria-hidden": "true" }, "→") : "", h("div", { class: "phase" },
+        input(ph.name, (x) => { ph.name = x; changed(); }, { placeholder: "phase name", "aria-label": `Name of phase ${i + 1}` }),
+        h("div", {}, ph.items.map((it, k) => h("button", { type: "button", class: "chip", title: "remove", "aria-label": `Remove ${it} from phase ${i + 1}`, onclick: () => { ph.items.splice(k, 1); changed(true); } }, `${it} ×`))),
+        select([["", "+ add item"], ...ids.filter((x) => !ph.items.includes(x)).map((x) => [x, x])], "", (x) => { if (x) { ph.items.push(x); changed(true); } }, { "aria-label": `Add item to phase ${i + 1}` }),
+        h("button", { class: "quiet", "aria-label": `Delete phase ${i + 1}`, onclick: () => { p.phases.splice(i, 1); changed(true); } }, "× Delete phase"))]),
+        h("button", { onclick: () => { p.phases.push({ name: "", items: [] }); changed(true); } }, "+ Add phase")))),
+    h("p", {}, h("button", { class: P.pathways.length ? "" : "primary", onclick: () => { P.pathways.push({ id: nextId("PW", P.pathways), name: "", phases: [{ name: "", items: [] }] }); changed(true); } }, "+ Add pathway")));
 }
 function learningLog() {
   const log = P.workshops.log;
   return h("section", {}, h("h2", {}, "Learning log"), h("p", { class: "hint" }, "What changed since Workshop 1, and why."),
-    h("ul", {}, log.map((e) => h("li", {}, h("em", {}, e.at), " ", h("strong", {}, e.what), ": ", e.why))),
-    h("form", { onsubmit: (e) => { e.preventDefault(); const f = e.target; log.push({ at: new Date().toISOString().slice(0, 10), what: f.what.value, why: f.why.value }); changed(true); } },
-      h("input", { name: "what", placeholder: "what changed", required: true }), " ", h("input", { name: "why", placeholder: "why" }), " ", h("button", {}, "Add")));
+    log.length ? h("ul", { class: "log" }, log.map((e) => h("li", {}, h("em", {}, e.at), " ", h("strong", {}, e.what), ": ", e.why)))
+      : empty("Nothing logged yet", "One line is enough. For example: what you dropped from the portfolio, and the reason the room gave."),
+    h("form", { class: "inline-form", onsubmit: (e) => { e.preventDefault(); const f = e.target; log.push({ at: new Date().toISOString().slice(0, 10), what: f.what.value, why: f.why.value }); changed(true); } },
+      h("input", { name: "what", placeholder: "what changed", "aria-label": "What changed", required: true }), h("input", { name: "why", placeholder: "why", "aria-label": "Why it changed" }), h("button", {}, "+ Add to log")));
 }
 function diffSection() {
   if (!(frozen("ws1") && frozen("ws2"))) return "";
-  const box = h("div", {}, "...");
+  const box = h("div", {}, "Loading...");
   api("GET", `/api/projects/${PID}/diff`).then((df) => {
     const li = [...df.functions.map((c) => `${c.function} ${c.field}: ${JSON.stringify(c.from)} → ${JSON.stringify(c.to)}`),
       ...df.maturity.map((c) => `maturity ${c.scope}: ${c.from} → ${c.to}`),
       ...["portfolio", "pathways"].flatMap((k) => ["added", "removed", "changed"].filter((c) => df[k][c].length).map((c) => `${k} ${c}: ${df[k][c].join(", ")}`)),
       ...(df.multilevel || []).map((m) => `multilevel ${m.level}: ${m.from_count} → ${m.to_count} entries`),
       ...(df.foresight ? ["foresight updated between WS1 and WS2"] : [])];
-    box.replaceChildren(h("ul", {}, li.length ? li.map((x) => h("li", {}, x)) : h("li", {}, "No changes")));
+    box.replaceChildren(h("ul", { class: "log" }, li.length ? li.map((x) => h("li", {}, x)) : h("li", {}, "No changes")));
   });
   return h("section", {}, h("h2", {}, "Impact and learning: WS1 → WS2"), box);
 }
 function stage3() { return [gridEditor(), stressSection(), pathwayBoard(), learningLog(), freezeSection("ws2"), diffSection()]; }
 
 function stage4() {
-  const box = h("ul", {}, h("li", {}, "..."));
-  flush().then(() => api("GET", `/api/projects/${PID}/validate`)).then((r) => box.replaceChildren(...(r.errors.length ? r.errors.map((x) => h("li", { class: "high" }, x)) : [h("li", { class: "info" }, "No validation errors.")])));
+  const box = h("ul", {}, h("li", {}, "Checking..."));
+  flush().then(() => api("GET", `/api/projects/${PID}/validate`)).then((r) => box.replaceChildren(...(r.errors.length ? r.errors.map((x) => h("li", { class: "high" }, x)) : [h("li", { class: "info" }, "✓ No validation errors.")])));
   const ex = (k, label) => h("li", {}, h("a", { href: `/api/projects/${PID}/export/${k}`, target: "_blank" }, label));
   return [h("section", {}, h("h2", {}, "Validation checklist"), box,
       h("p", {}, `WS1: ${frozen("ws1") ? "frozen" : "not frozen"} · WS2: ${frozen("ws2") ? "frozen" : "not frozen"} · Status: ${P.meta.status}`)),
     h("section", {}, h("h2", {}, "Internal diagnostic review (not an NDE signature)"),
       P.meta.status === "reviewed" ? h("p", {}, `Internal review recorded: ${P.meta.reviewed_by}. Internal review only (not NDE sign-off); the CTCN form remains unsigned.`)
-        : h("form", { onsubmit: async (e) => { e.preventDefault(); P = await action("POST", `/api/projects/${PID}/internal_review`, { by: e.target.by.value }); render(); } },
-          h("input", { name: "by", placeholder: "Example data: reviewer placeholder", required: true }), " ", h("button", { class: "primary", disabled: !frozen("ws2") }, "Record internal review"))),
-    h("section", {}, h("h2", {}, "Exports"), h("ul", {}, ex("ctcn.md", "CTCN Annex 3 draft form (Markdown, editable)"), ex("report.html", "Country report (HTML, print to PDF)"),
+        : h("form", { class: "inline-form", onsubmit: async (e) => { e.preventDefault(); P = await action("POST", `/api/projects/${PID}/internal_review`, { by: e.target.by.value }); toast("Internal review recorded. The NDE signature is still to come.", true); render(); } },
+          h("input", { name: "by", placeholder: "Example data: reviewer placeholder", "aria-label": "Reviewer name", required: true }), h("button", { class: "primary", disabled: !frozen("ws2") }, "Record internal review"),
+          frozen("ws2") ? "" : h("span", { class: "hint" }, "Freeze Workshop 2 first, then record the review."))),
+    h("section", {}, h("h2", {}, "Downloads"), h("p", { class: "hint" }, "Every file opens in a new tab. Use the browser print function for a PDF."),
+      h("ul", { class: "export-grid" }, ex("ctcn.md", "CTCN Annex 3 draft form (Markdown, editable)"), ex("report.html", "Country report (HTML, print to PDF)"),
       ex("report.md", "Country report (Markdown)"), ex("map.svg", "NSI country map (SVG)"), ex("json", "Project JSON"), ex("csv", "Portfolio CSV"), ex("functions.csv", "Functions CSV")))];
 }
 
 function mapTab() {
-  const box = h("div", { class: "map" }, "...");
+  const box = h("div", { class: "map" }, "Drawing the map...");
   flush().then(() => api("GET", `/api/projects/${PID}/export/map.svg`)).then((svg) => {
     // Server-generated SVG with all project text XML-escaped.
     box.replaceChildren(new DOMParser().parseFromString(svg, "image/svg+xml").documentElement);
   });
   return [h("section", {}, h("h2", {}, "NSI country map"), box,
-    h("p", {}, h("a", { href: `/api/projects/${PID}/export/report.html`, target: "_blank" }, "Open printable country report")), h("h2", {}, "Catalyst outputs: inputs to JRC workshops"),
-    h("p", {}, exportButton("catalyst-i.md", "Catalyst Plan (I): Assessment Markdown"), " ", exportButton("catalyst-i.json", "Catalyst I JSON")),
-    h("p", {}, exportButton("catalyst-ii.md", "Catalyst Plan (II): Stress-test Markdown"), " ", exportButton("catalyst-ii.json", "Catalyst II JSON"))), followOnSection(), contextPanel(), radarSection(), flowSection(), blockingSection() ];
+    h("p", {}, h("a", { class: "btn", href: `/api/projects/${PID}/export/report.html`, target: "_blank" }, "Open printable country report")), h("h3", {}, "Catalyst outputs: inputs to JRC workshops"),
+    h("p", { class: "field-row" }, exportButton("catalyst-i.md", "Catalyst Plan (I): Assessment Markdown"), " ", exportButton("catalyst-i.json", "Catalyst I JSON")),
+    h("p", { class: "field-row" }, exportButton("catalyst-ii.md", "Catalyst Plan (II): Stress-test Markdown"), " ", exportButton("catalyst-ii.json", "Catalyst II JSON"))), followOnSection(), contextPanel(), radarSection(), flowSection(), blockingSection() ];
 }
 
 // CTCN values remain editable overrides; generated fields follow the diagnostic until edited.
 function ctcnTab() {
-  const box = h("section", {}, h("h2", {}, "CTCN Request Submission Form"), h("p", {class: "banner-draft"}, "Draft only; NDE must review and sign; not an official submission."));
+  const box = h("section", {}, h("h2", {}, "2. Annex 3 draft fields: CTCN Request Submission Form"), h("p", {class: "banner-draft"}, "Draft only; NDE must review and sign; not an official submission."));
   const projectId = PID;
   flush().then(() => api("GET", `/api/projects/${projectId}/ctcn`)).then((form) => {
     if (PID !== projectId || TAB !== 6) return;
     box.append(h("p", {}, FW.workshop_input), h("p", {}, "NDE-signed Request Submission Form per CTCN Operating Manual for NDEs (2026), Annex 3. Contact fields are Example data placeholders; the signature block is intentionally empty."),
       h("p", {}, h("a", {href: form.manual_url, target: "_blank", rel: "noopener"}, "2026 manual (accessed " + form.citation_date + ")")),
-      h("p", {}, exportButton("ctcn.md", "Download Markdown"), " ", exportButton("ctcn-audit.json", "Download JSON audit")));
+      h("p", {class: "field-row"}, exportButton("ctcn.md", "Download Markdown"), " ", exportButton("ctcn-audit.json", "Download JSON audit")));
     for (const [key, label] of Object.entries(form.labels)) {
       const locked = key.startsWith("nde.") || key.startsWith("applicant.") || key.startsWith("nde_signature.");
       const editor = textarea(form.fields[key], (value) => { (P.ctcn ||= {})[key] = value; changed(); });
       editor.readOnly = locked;
       const row = form.audit.find((a) => a.field === key);
-      box.append(h("div", {class:"ctcn-field card"+(row.decision_active ? " decision-active" : "")}, h("label", {}, label, editor), h("p", {class: "hint"}, `${row.origin}; sources: ${row.sources.join(", ") || "none: review required"}; decision sources: ${(row.decision_sources || []).join(", ") || "none"}`),
-        locked ? "" : h("button", {onclick: async () => { delete (P.ctcn ||= {})[key]; changed(); await flush(); render(); }}, "Reset to diagnostic")));
+      box.append(h("div", {class:"ctcn-field card"+(row.decision_active ? " decision-active" : "")}, h("label", {}, label, locked ? " (read only here)" : "", editor), h("p", {class: "hint"}, `${row.origin}; sources: ${row.sources.join(", ") || "none: review required"}; decision sources: ${(row.decision_sources || []).join(", ") || "none"}`),
+        locked ? "" : h("button", {class: "quiet", onclick: async () => { delete (P.ctcn ||= {})[key]; changed(); await flush(); render(); }}, "Reset to diagnostic")));
     }
     box.append(h("details", {}, h("summary", {}, "Field-by-field audit (refresh after edits)"), h("pre", {}, JSON.stringify(form.audit, null, 2))));
   }).catch(showErrors);
@@ -403,17 +616,20 @@ function exportButton(kind, label) {
       const blob = new Blob([typeof data === "string" ? data : JSON.stringify(data, null, 2)], {type: kind.endsWith("json") ? "application/json" : "text/markdown"});
       const url = URL.createObjectURL(blob), a = h("a", {href: url, download: `${PID}-${kind}`});
       a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast(`Downloaded ${PID}-${kind}`);
     } catch (e) { showErrors(e); }
-  }}, label);
+  }}, "↓ " + label);
 }
 
 // ---- boot ----
+// The address keeps the place (#case/stage), so browser Back and reload return to where you were.
+const fromHash = () => { const [pid, tab] = location.hash.slice(1).split("/"); return { pid: pid || null, tab: pid && /^[0-6]$/.test(tab) ? +tab : -1 }; };
 async function loadProjects(select_id) {
   const list = (await api("GET", "/api/projects")).filter(p => !p.legacy);
   PROJECTS = list;
   $("#project").replaceChildren(...list.map((p) => opt(p.id, `${p.parent_project_id ? "↳ " : ""}${p.country}${p.geo_name ? " / " + p.geo_name : ""} [${p.geo_level}], ${FW.sectors[p.sector]?.name || p.sector}${p.illustrative ? " (Example data)" : ""}`, select_id)));
   PID = list.some(p => p.id === select_id) ? select_id : list[0]?.id;
-  if (PID) { $("#project").value = PID; await reload(); } else $("#main").replaceChildren(h("p", {}, "No projects yet. Create one under “New / import”."));
+  if (PID) { $("#project").value = PID; await reload(); } else { P = null; TAB = -1; render(); }
 }
 async function boot() {
   await loadPartnerLogos();
@@ -429,20 +645,40 @@ async function boot() {
   $("#newform").addEventListener("submit", async (e) => {
     e.preventDefault();
     const r = await action("POST", "/api/projects", { country: e.target.country.value, sector: e.target.sector.value, geo_level: e.target.geo_level.value, geo_name: e.target.geo_name.value, parent_project_id: e.target.parent_project_id.value || null });
-    TAB = 0; await loadProjects(r.id);
+    TAB = 0; $("#new").open = false; await loadProjects(r.id);
+    toast("Case created. Start with the evidence pack.");
   });
   $("#import").addEventListener("change", async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    try { const r = await action("POST", "/api/projects", JSON.parse(await file.text())); await loadProjects(r.id); }
+    try { const r = await action("POST", "/api/projects", JSON.parse(await file.text())); await loadProjects(r.id); toast("Case imported."); }
     catch (err) { if (!err.data) showErrors(new Error("Not valid JSON")); }
   });
   document.addEventListener("keydown", (e) => {
-    if (TAB !== 1 || ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
-    if (e.key === "ArrowRight" && FOCUS_F < 6) { FOCUS_F++; render(); }
-    if (e.key === "ArrowLeft" && FOCUS_F > 0) { FOCUS_F--; render(); }
+    const a = document.activeElement;
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(a.tagName) || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === "p" || e.key === "P") return setProjector(!PROJECTOR);
+    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!d) return;
+    if ($("#tabs").contains(a)) return void document.getElementById("step-" + (+a.id.slice(5) + d))?.focus();  // arrows walk the stepper
+    if (TAB !== 1) return;
+    if (FOCUS_F + d >= 0 && FOCUS_F + d <= 6) { FOCUS_F += d; render(); }
   });
-  await loadProjects();
+  window.addEventListener("popstate", async () => {
+    const { pid, tab } = fromHash();
+    try {
+      if (pid && pid !== PID && PROJECTS.some((p) => p.id === pid)) { await flush(); PID = pid; SEL_ITEM = null; $("#project").value = PID; TAB = tab; await reload(); }
+      else { TAB = pid ? tab : -1; render(); }
+    } catch (err) { showErrors(err); }
+  });
+  // Never lose work: save at once when the tab is hidden, and warn if a save is still pending on leave.
+  document.addEventListener("visibilitychange", () => { if (document.hidden && timer) { clearTimeout(timer); save(); } });
+  window.addEventListener("beforeunload", (e) => { if (timer || saveTask) { e.preventDefault(); e.returnValue = ""; } });
+  try { PROJECTOR = localStorage.getItem("nsi-projector") === "1"; } catch (e) { /* private mode */ }
+  document.documentElement.classList.toggle("projector-mode", PROJECTOR);
+  const start = fromHash();
+  TAB = start.tab;
+  await loadProjects(start.pid);
 }
 
 // Local assets and deterministic visual summaries (no model or CDN).
@@ -738,5 +974,6 @@ function publicEvidencePanel(peersOnly=false) {
   }).catch(showErrors);
   return box;
 }
+
 
 boot().catch(showErrors);
