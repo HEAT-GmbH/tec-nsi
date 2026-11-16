@@ -6,7 +6,10 @@ from .framework import (FUNCTIONS, PORTFOLIO, SECTORS, PORTFOLIO_GRID, GRID_ROW,
 from .assess import plan_md
 from . import model, ai
 
-COLORS = {"landscape": "#E2E8F0", "regime": "#CBD5E0", "niche": "#C6F6D5"}
+# HEAT design standard (tokens of record in web/tokens.css): navy ink, panel greys, a light tint of
+# the identity green for the niche level. Text in the map is 14px or larger so it survives a projector.
+NAVY, DANGER, LINE, PANEL, SOFT = "#003E51", "#C0392B", "#D5E0E4", "#F3F6F7", "#65737C"
+COLORS = {"landscape": PANEL, "regime": LINE, "niche": "#E6F8DE"}
 
 
 def severity(v):
@@ -14,7 +17,7 @@ def severity(v):
     return sum(b) / len(b) if b else 0
 
 
-def _text(x, y, s, size=11, anchor="start", weight="normal", fill="#1B2A4A"):
+def _text(x, y, s, size=13, anchor="start", weight="normal", fill=NAVY):
     return (f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" text-anchor="{anchor}" '
             f'font-weight="{weight}" fill="{fill}">{esc(str(s))}</text>')
 
@@ -25,94 +28,100 @@ def _short(s, n=48):
 
 
 def svg_multilevel(d, x0, y0, w, h):
-    out = [_text(x0, y0 - 8, "Multilevel perspective", 14, weight="bold")]
+    out = [_text(x0, y0 - 12, "Multilevel perspective", 20, weight="bold")]
     bh = h / 3
     for k, lvl in enumerate(LEVELS["values"]):
         y = y0 + k * bh
-        out.append(f'<rect x="{x0}" y="{y:.1f}" width="{w}" height="{bh - 6:.1f}" rx="8" fill="{COLORS[lvl]}"/>')
-        out.append(_text(x0 + 8, y + 16, lvl.capitalize(), 12, weight="bold"))
+        out.append(f'<rect x="{x0}" y="{y:.1f}" width="{w}" height="{bh - 6:.1f}" rx="10" fill="{COLORS[lvl]}"/>')
+        out.append(_text(x0 + 14, y + 27, lvl.capitalize(), 17, weight="bold"))
         entries = d["multilevel"].get(lvl, [])
         for j, e in enumerate(entries[:5]):
             label = {"landscape": lambda e: f"{e.get('trend', '')} ({e.get('direction', '')}, {e.get('horizon', '')})",
                      "regime": lambda e: f"{e.get('actor', '')}: {e.get('role', '')} [{e.get('stance', '')}]",
                      "niche": lambda e: f"{e.get('initiative', '')} ({e.get('function', '')})"}[lvl](e)
-            out.append(_text(x0 + 14, y + 32 + j * 14, "• " + _short(label, 70), 10))
+            out.append(_text(x0 + 18, y + 51 + j * 21, "• " + _short(label, int(w / 8.6)), 15))
         if len(entries) > 5:
-            out.append(_text(x0 + w - 8, y + 16, f"+{len(entries) - 5} more", 10, "end"))
+            out.append(_text(x0 + w - 14, y + 27, f"+{len(entries) - 5} more", 15, "end"))
     return out
 
 
 def svg_radar(d, cx, cy, r):
-    out = [_text(cx, cy - r - 24, "F1-F7 barrier severity (0-3)", 14, "middle", "bold")]
+    out = [_text(cx, cy - r - 68, "F1-F7 barrier severity (0-3)", 20, "middle", "bold")]
     fs = list(FUNCTIONS)
     pt = lambda i, v: (cx + r * v / 3 * math.sin(2 * math.pi * i / 7), cy - r * v / 3 * math.cos(2 * math.pi * i / 7))
     for ring in (1, 2, 3):
         pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in (pt(i, ring) for i in range(7)))
-        out.append(f'<polygon points="{pts}" fill="none" stroke="#CBD5E0"/>')
+        out.append(f'<polygon points="{pts}" fill="none" stroke="{SOFT}" stroke-opacity="0.55"/>')
     for i, f in enumerate(fs):
         x, y = pt(i, 3)
-        out.append(f'<line x1="{cx}" y1="{cy}" x2="{x:.1f}" y2="{y:.1f}" stroke="#CBD5E0"/>')
-        lx, ly = pt(i, 3.45)
+        out.append(f'<line x1="{cx}" y1="{cy}" x2="{x:.1f}" y2="{y:.1f}" stroke="{SOFT}" stroke-opacity="0.55"/>')
+        lx, ly = pt(i, 3.5)
         high = d["functions"][f]["priority"] == "High"
-        out.append(_text(lx, ly + 4, f + (" ★" if high else ""), 11, "middle", "bold" if high else "normal"))
+        out.append(_text(lx, ly + 6, f + (" ★" if high else ""), 17, "middle", "bold" if high else "normal"))
     pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in (pt(i, severity(d["functions"][f])) for i, f in enumerate(fs)))
-    out.append(f'<polygon points="{pts}" fill="#E53E3E" fill-opacity="0.25" stroke="#C53030" stroke-width="2"/>')
-    out.append(_text(cx, cy + r + 34, "★ = High priority", 10, "middle"))
+    out.append(f'<polygon points="{pts}" fill="{DANGER}" fill-opacity="0.22" stroke="{DANGER}" stroke-width="2.5"/>')
+    out.append(_text(cx, cy + r + 54, "★ = High priority", 15, "middle"))
     return out
 
 
 def svg_heatmap(d, x0, y0, w, h):
-    out = [_text(x0, y0 - 8, "Portfolio: 9 elements × 3 grid rows (item count)", 14, weight="bold")]
-    lw, cw, rh = 150, (w - 150) / 3, h / 10
+    out = [_text(x0, y0 - 12, "Portfolio: 9 elements × 3 grid rows (item count)", 20, weight="bold")]
+    lw, head = 185, 82
+    cw, rh = (w - lw) / 3, (h - head) / len(PORTFOLIO)
     for c in range(3):
-        out.append(_text(x0 + lw + c * cw + cw / 2, y0 + rh * 0.7, "Row %d" % (c + 1), 10, "middle", "bold"))
-        out.append(_text(x0 + lw + c * cw + cw / 2, y0 + rh * 0.7 + 11, _short(" / ".join(PORTFOLIO_GRID["rows"][c]), 34), 8, "middle"))
+        mid = x0 + lw + c * cw + cw / 2
+        out.append(_text(mid, y0 + 18, "Row %d" % (c + 1), 15, "middle", "bold"))
+        for k, name in enumerate(PORTFOLIO_GRID["rows"][c]):  # one grid cell name per line, never truncated
+            out.append(_text(mid, y0 + 37 + k * 17, name, 14, "middle"))
     counts = {(e, r): 0 for e in PORTFOLIO for r in range(3)}
     for i in d["portfolio"]:
         counts[(i["element"], GRID_ROW[i["cell"]])] += 1
     mx = max(counts.values()) or 1
     for k, e in enumerate(PORTFOLIO):
-        y = y0 + rh * (k + 1)
-        out.append(_text(x0 + lw - 6, y + rh / 2 + 4, e, 10, "end"))
+        y = y0 + head + rh * k
+        out.append(_text(x0 + lw - 10, y + rh / 2 + 5, e, 15, "end"))
         for c in range(3):
             n = counts[(e, c)]
+            op = 0.06 + 0.8 * n / mx
             out.append(f'<rect x="{x0 + lw + c * cw + 2:.1f}" y="{y + 2:.1f}" width="{cw - 4:.1f}" height="{rh - 4:.1f}" '
-                       f'fill="#2B6CB0" fill-opacity="{0.08 + 0.85 * n / mx:.2f}" stroke="#E2E8F0"/>')
-            if n: out.append(_text(x0 + lw + c * cw + cw / 2, y + rh / 2 + 4, n, 11, "middle", "bold"))
+                       f'rx="4" fill="{NAVY}" fill-opacity="{op:.2f}" stroke="{LINE}"/>')
+            if n: out.append(_text(x0 + lw + c * cw + cw / 2, y + rh / 2 + 6, n, 17, "middle", "bold", "#FFFFFF" if op > 0.45 else NAVY))
     return out
 
 
 def svg_timeline(d, x0, y0, w, h):
-    out = [_text(x0, y0 - 8, "Transition pathways", 14, weight="bold")]
+    out = [_text(x0, y0 - 12, "Transition pathways", 20, weight="bold")]
     pws = d.get("pathways", [])
     if not pws:
-        return out + [_text(x0, y0 + 20, "No pathways yet (built in Workshop 2).", 11)]
-    rh = min(h / len(pws), 120)
+        return out + [_text(x0, y0 + 26, "No pathways yet (built in Workshop 2).", 16)]
+    rh = min(h / len(pws), 170)
     for k, p in enumerate(pws):
         y = y0 + k * rh
-        out.append(_text(x0, y + 14, f"{p.get('id', '')} {p.get('name', '')}", 11, weight="bold"))
+        out.append(_text(x0, y + 20, _short(f"{p.get('id', '')} {p.get('name', '')}", int(w / 9.2)), 16, weight="bold"))
         phs = p.get("phases", []) or [{}]
         pw = w / len(phs)
+        fit = max(6, int((pw - 30) / 8.6))  # characters that fit one phase box at 15px
         for j, ph in enumerate(phs):
             x = x0 + j * pw
-            out.append(f'<rect x="{x + 2:.1f}" y="{y + 22:.1f}" width="{pw - 14:.1f}" height="{rh - 34:.1f}" rx="8" fill="#EBF8FF" stroke="#2B6CB0"/>')
+            out.append(f'<rect x="{x + 2:.1f}" y="{y + 32:.1f}" width="{pw - 14:.1f}" height="{rh - 50:.1f}" rx="10" fill="{PANEL}" stroke="{NAVY}" stroke-width="1.5"/>')
             if j < len(phs) - 1:
-                out.append(f'<path d="M{x + pw - 11:.1f},{y + 22 + (rh - 34) / 2:.1f} l9,0" stroke="#2B6CB0" stroke-width="2"/>')
-            out.append(_text(x + 8, y + 38, _short(ph.get("name", ""), 22), 10, weight="bold"))
-            out.append(_text(x + 8, y + 54, _short(", ".join(ph.get("items", [])), 26), 10))
+                out.append(f'<path d="M{x + pw - 11:.1f},{y + 32 + (rh - 50) / 2:.1f} l9,0" stroke="{NAVY}" stroke-width="2.5"/>')
+            out.append(_text(x + 12, y + 60, _short(ph.get("name", ""), fit), 15, weight="bold"))
+            out.append(_text(x + 12, y + 86, _short(", ".join(ph.get("items", [])), fit), 15))
     return out
 
 
 def svg_map(d):
     m = d["meta"]
     title = f"NSI country map: {m['country']}, {SECTORS.get(m['sector'], (m['sector'],))[0]}"
-    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="820" viewBox="0 0 1000 820" font-family="Helvetica, Arial, sans-serif">',
-             '<rect width="1000" height="820" fill="#FFFFFF"/>', _text(20, 28, title, 18, weight="bold")]
+    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1090" viewBox="0 0 1200 1090" font-family="Open Sans, Helvetica, Arial, sans-serif">',
+             '<rect width="1200" height="1090" fill="#FFFFFF"/>', _text(24, 40, _short(title, 58), 26, weight="bold", fill="#00953C"),
+             '<rect x="24" y="50" width="56" height="5" rx="2.5" fill="#62D32F"/>']
     if m.get("illustrative") or m.get("example_data"):
-        parts.append(_text(980, 28, "Example data / ILLUSTRATIVE", 12, "end", "bold", "#C53030"))
-    parts.append(_text(20, 52, "Input to JRC Workshop 1 / Workshop 2; not a replacement for workshops", 11))
-    parts += svg_multilevel(d, 20, 70, 460, 330) + svg_radar(d, 740, 240, 130)
-    parts += svg_heatmap(d, 20, 440, 460, 360) + svg_timeline(d, 520, 440, 460, 360)
+        parts.append(_text(1176, 40, "Example data / ILLUSTRATIVE", 16, "end", "bold", DANGER))
+    parts.append(_text(24, 78, "Input to JRC Workshop 1 / Workshop 2; not a replacement for workshops", 16))
+    parts += svg_multilevel(d, 24, 124, 580, 432) + svg_radar(d, 900, 352, 160)
+    parts += svg_heatmap(d, 24, 630, 580, 440) + svg_timeline(d, 640, 630, 536, 440)
     return "\n".join(parts + ["</svg>"]) + "\n"
 
 
@@ -222,15 +231,33 @@ def md_to_html(md):
     return "\n".join(out)
 
 
-PRINT_CSS = ("body{font-family:Helvetica,Arial,sans-serif;color:#1B2A4A;max-width:1000px;margin:2em auto;padding:0 1em}"
-             "table{border-collapse:collapse;width:100%;margin:1em 0}th,td{border:1px solid #CBD5E0;padding:4px 6px;"
-             "text-align:left;vertical-align:top}th{background:#E2E8F0}blockquote{border-left:4px solid #C53030;"
-             "margin:1em 0;padding:.3em 1em;background:#FFF5F5}svg{max-width:100%;height:auto}"
-             "@media print{body{margin:0}h2{break-after:avoid}table,svg{break-inside:avoid}}")
+# One stylesheet for the printable report and the toolkit. HEAT standard: green-ink titles with a short
+# bright accent bar, navy ink, large type. Table headers stay light so they survive printing without backgrounds.
+PRINT_CSS = ('@font-face{font-family:"Open Sans";src:url("/assets/fonts/OpenSans-VariableFont_wdth_wght.ttf") format("truetype");'
+             'font-weight:300 800;font-display:swap}'
+             'body{font-family:"Open Sans",Helvetica,Arial,sans-serif;font-size:18px;line-height:1.55;color:#17313C;'
+             'max-width:1100px;margin:2em auto;padding:0 1.2em}'
+             'h1,h2{color:#00953C;line-height:1.25}h1{font-size:38px;margin-bottom:.4em}h2{font-size:28px;margin-top:1.6em}'
+             'h1::after,h2::after{content:"";display:block;width:56px;height:5px;border-radius:3px;background:#62D32F;margin-top:8px}'
+             'h3{color:#003E51;font-size:21px;margin-bottom:.3em}a{color:#004494}li{margin:.25em 0}'
+             'table{border-collapse:collapse;width:100%;margin:1em 0}th,td{border:1px solid #D5E0E4;padding:8px 10px;'
+             'text-align:left;vertical-align:top}th{background:#F3F6F7;color:#003E51;border-bottom:2px solid #003E51}'
+             'blockquote{border-left:6px solid #8A6D00;margin:1em 0;padding:.6em 1em;background:#FFF6CC;border-radius:8px}'
+             'svg{max-width:100%;height:auto}'
+             '.back{display:inline-block;padding:10px 18px;border:2px solid #003E51;border-radius:8px;color:#003E51;'
+             'font-weight:700;text-decoration:none}.back:hover,.back:focus{background:#003E51;color:#FFFFFF}'
+             '.lead{font-size:21px;max-width:62ch}.toc{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0}'
+             '.toc a{display:inline-block;padding:8px 16px;border:1px solid #4A4F5A;border-radius:999px;color:#003E51;'
+             'font-weight:600;text-decoration:none}.toc a:hover,.toc a:focus{background:#F3F6F7}'
+             '.stage{border:1px solid #D5E0E4;border-top:6px solid #003E51;border-radius:16px;padding:.2em 1.4em 1em;margin:1.4em 0}'
+             ':focus-visible{outline:3px solid #003E51;outline-offset:3px}'
+             '@media print{body{margin:0;font-size:12pt}h2{break-after:avoid}table,svg{break-inside:avoid}'
+             '.noprint{display:none}.stage{border:0;padding:0}}')
 
 
 def page(title, body):
-    return (f"<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>{html.escape(title)}</title>"
+    return (f"<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
+            f"<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>{html.escape(title)}</title>"
             f"<style>{PRINT_CSS}</style></head><body>\n{body}\n</body></html>\n")
 
 
@@ -268,15 +295,19 @@ def functions_csv(d):
 def toolkit_html():
     """Practitioner toolkit generated from framework.py: step guides, agendas, prompts, printable canvases."""
     e = html.escape
-    b = ["<h1>NSI practitioner toolkit</h1>",
-         "<p>Step-by-step guide to mapping a national system of innovation with the TEC/JRC approach. "
-         "Vocabulary marked <em>provisional</em> awaits JRC confirmation.</p>"]
+    b = ["<p class=\"noprint\"><a class=\"back\" href=\"/\">← Back to the app</a></p>",
+         "<h1>NSI practitioner toolkit</h1>",
+         "<p class=\"lead\">Step-by-step guide to mapping a national system of innovation with the TEC/JRC approach. "
+         "Vocabulary marked <em>provisional</em> awaits JRC confirmation.</p>",
+         "<p class=\"noprint\">Use the browser print function to get a PDF or paper copies of the canvases.</p>",
+         "<ul class=\"toc noprint\">" + "".join(f"<li><a href=\"#stage-{s['id']}\">Stage {s['id']}: {e(s['name'])}</a></li>" for s in STAGES)
+         + "<li><a href=\"#canvases\">Printable canvases</a></li></ul>"]
     for s in STAGES:
-        b.append(f"<h2>Stage {s['id']}: {e(s['name'])}</h2><p><strong>Who:</strong> {e(s['who'])}</p><h3>Steps</h3><ol>")
+        b.append(f"<section class=\"stage\" id=\"stage-{s['id']}\"><h2>Stage {s['id']}: {e(s['name'])}</h2><p><strong>Who:</strong> {e(s['who'])}</p><h3>Steps</h3><ol>")
         b += [f"<li>{e(x)}</li>" for x in s["guide"]] + ["</ol>"]
         if s["agenda"]: b += ["<h3>Workshop agenda</h3><ul>"] + [f"<li>{e(x)}</li>" for x in s["agenda"]] + ["</ul>"]
-        b += ["<h3>Facilitation prompts</h3><ul>"] + [f"<li>{e(x)}</li>" for x in s["prompts"]] + ["</ul>"]
-    b.append("<h2>Canvas A: function scoring (one sheet per stakeholder group)</h2><p>Group: ________________</p>"
+        b += ["<h3>Facilitation prompts</h3><ul>"] + [f"<li>{e(x)}</li>" for x in s["prompts"]] + ["</ul></section>"]
+    b.append("<h2 id=\"canvases\">Canvas A: function scoring (one sheet per stakeholder group)</h2><p>Group: ________________</p>"
              "<table><tr><th>Function</th><th>Guiding questions (score 0 = no barrier … 3 = severe)</th><th>Priority H/M/L</th></tr>")
     for f, (n, qs) in FUNCTIONS.items():
         b.append(f"<tr><td>{f} {e(n)}</td><td>" + "<br>".join(f"☐0 ☐1 ☐2 ☐3 {e(q)}" for q in qs) + "</td><td></td></tr>")
