@@ -241,7 +241,7 @@ PRINT_CSS = ('@font-face{font-family:"Open Sans";src:url("/assets/fonts/OpenSans
              'h1::after,h2::after{content:"";display:block;width:56px;height:5px;border-radius:3px;background:#62D32F;margin-top:8px}'
              'h3{color:#003E51;font-size:21px;margin-bottom:.3em}a{color:#004494}li{margin:.25em 0}'
              'table{border-collapse:collapse;width:100%;margin:1em 0}th,td{border:1px solid #D5E0E4;padding:8px 10px;'
-             'text-align:left;vertical-align:top}th{background:#F3F6F7;color:#003E51;border-bottom:2px solid #003E51}'
+             'text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#F3F6F7;color:#003E51;border-bottom:2px solid #003E51}'
              'blockquote{border-left:6px solid #8A6D00;margin:1em 0;padding:.6em 1em;background:#FFF6CC;border-radius:8px}'
              'svg{max-width:100%;height:auto}'
              '.back{display:inline-block;padding:10px 18px;border:2px solid #003E51;border-radius:8px;color:#003E51;'

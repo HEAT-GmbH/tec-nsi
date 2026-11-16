@@ -231,7 +231,7 @@
 
  var table = '';
  if (showTable) {
- table += '<table class="nsi-radar-table" style="width:100%;border-collapse:collapse;margin-top:12px;font-size:14px;font-family:Open Sans,Arial,system-ui,sans-serif">';
+ table += '<table class="nsi-radar-table" style="width:100%;border-collapse:collapse;margin-top:12px;font-size:16px;font-family:Open Sans,Arial,system-ui,sans-serif">';
  table += '<caption style="text-align:left;font-weight:700;margin-bottom:6px;color:#1A1A1A">' + esc(title) + ': data table</caption>';
  table += '<thead><tr><th scope="col" style="text-align:left;border-bottom:1px solid #BABABA;padding:6px 8px">Function</th>';
  series.forEach(function (s) {

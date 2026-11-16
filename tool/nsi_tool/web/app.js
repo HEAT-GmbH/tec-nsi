@@ -166,7 +166,7 @@ function stageChecks(d) {
   const highs = FIDS().filter((f) => d.functions[f]?.priority === "High");
   const scoring = new Set(fs.flatMap((v) => Object.entries(v.group_scores || {}).filter(([, g]) => g.priority || (g.barriers || []).length).map(([k]) => k)));
   return [
-    [["Add at least one evidence excerpt", (d.evidence || []).length > 0, "Evidence pack"],
+    [["Add at least one evidence excerpt", (d.evidence || []).length > 0, "Evidence excerpts"],
       ["Score the barriers for all 7 functions", fs.every((v) => (v.barriers || []).length), "Draft scores"],
       ["Cite evidence for every function", fs.every((v) => (v.evidence || []).length), "Draft scores"]],
     [["Record scores from at least 2 stakeholder groups", scoring.size >= 2, "F"],
@@ -376,7 +376,7 @@ function stage0() {
   return [hero(P.meta.country),
     h("section", {}, h("h2", {}, `Sector: ${s.name}`), h("p", {}, h("strong", {}, `${P.meta.country}. Why this sector: `), s.why),
       h("label", {}, h("input", { type: "checkbox", checked: !!P.meta.illustrative, disabled: !!P.meta.example_data, onchange: (e) => { P.meta.illustrative = e.target.checked; changed(true); } }), " Example data (illustrative; not validated country data)")),
-    h("section", {}, h("h2", {}, "Evidence pack"), h("p", { class: "hint" }, "Excerpts from the NDC, LT-LEDS, TNA and BTR. Cite evidence IDs in the function scores."),
+    h("section", {}, h("h2", {}, "Evidence excerpts"), h("p", { class: "hint" }, "Excerpts from the NDC, LT-LEDS, TNA and BTR. Cite evidence IDs in the function scores."),
       P.evidence.length ? h("table", {}, h("tr", {}, ["ID", "Type", "Title", "Excerpt, source URL and access date", ""].map((x) => h("th", {}, x))),
         P.evidence.map((e, i) => h("tr", {}, h("td", {}, h("strong", {}, e.id)), h("td", {}, select(FW.evidence_types, e.type, (v) => { e.type = v; changed(); }, {"aria-label": "Type of " + e.id})),
           h("td", {}, input(e.title, (v) => { e.title = v; changed(); }, {"aria-label": "Title of " + e.id})), h("td", {}, textarea(e.excerpt, (v) => { e.excerpt = v; changed(); }, "Excerpt of " + e.id), input(e.url, (v) => { e.url = v; changed(); }, {placeholder: "Public source URL"}), input(e.accessed, (v) => { e.accessed = v; changed(); }, {placeholder: "Access date YYYY-MM-DD"}), e.locator || ""),

@@ -335,3 +335,5 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--paper); 
 }
 
 h1:focus, h2:focus { outline: none; }
+.nsi-radar-table { font-size: var(--fs-sm) !important; }
+.nsi-radar-table caption { font-size: var(--fs-sm); }
