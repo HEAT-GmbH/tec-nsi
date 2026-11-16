@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t d" viewBox="0 0 1180 360" width="1180" height="360" font-family="Open Sans, system-ui, sans-serif">
+ <title id="t">TEC NSI accelerator tool logic (horizontal)</title>
+ <desc id="d">Flow from Assessment through Catalyst Plan I, stress test, Catalyst Plan II, CTCN request, to follow-on finance. Example data. Unofficial prototype.</desc>
+ <rect width="100%" height="100%" fill="#FFFFFF"/>
+ <text x="20" y="26" fill="#8A6D00" font-size="12" font-weight="700">EXAMPLE DATA</text>
+ <text x="20" y="56" fill="#1A1A1A" font-size="18" font-weight="700">Tool logic - NSI accelerator (unofficial prototype)</text>
+ <text x="20" y="82" fill="#4A4A4A" font-size="13">Assessment to follow-on finance. Labels from JRC/TEC 33 guide and prototype brief.</text>
+
+ <!-- Right-pointing chevron; orient=auto rotates for path direction. Tip at (9,5). -->
+ <defs>
+ <marker id="arrH" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="12" markerHeight="12" orient="auto" markerUnits="userSpaceOnUse">
+ <path d="M0,0.5 L10,5 L0,9.5 Z" fill="#004494"/>
+ </marker>
+ </defs>
+
+ <g font-size="13" fill="#1A1A1A">
+ <rect x="20" y="110" width="160" height="96" rx="10" fill="#E6F2F3" stroke="#004494" stroke-width="2"/>
+ <text x="100" y="148" text-anchor="middle" font-weight="700" font-size="14">1. Assessment</text>
+ <text x="100" y="174" text-anchor="middle" fill="#4A4A4A" font-size="12">F1-F7 diagnostic</text>
+
+ <rect x="208" y="110" width="160" height="96" rx="10" fill="#FFFFFF" stroke="#004494" stroke-width="2"/>
+ <text x="288" y="142" text-anchor="middle" font-weight="700" font-size="14">2. Catalyst Plan I</text>
+ <text x="288" y="166" text-anchor="middle" fill="#4A4A4A" font-size="12">Gap list after</text>
+ <text x="288" y="186" text-anchor="middle" fill="#4A4A4A" font-size="12">assessment</text>
+
+ <rect x="396" y="110" width="160" height="96" rx="10" fill="#FFFFFF" stroke="#004494" stroke-width="2"/>
+ <text x="476" y="148" text-anchor="middle" font-weight="700" font-size="14">3. Stress test</text>
+ <text x="476" y="174" text-anchor="middle" fill="#4A4A4A" font-size="12">Enabling environment</text>
+
+ <rect x="584" y="110" width="160" height="96" rx="10" fill="#FFFFFF" stroke="#004494" stroke-width="2"/>
+ <text x="664" y="142" text-anchor="middle" font-weight="700" font-size="14">4. Catalyst Plan II</text>
+ <text x="664" y="166" text-anchor="middle" fill="#4A4A4A" font-size="12">Updated plan after</text>
+ <text x="664" y="186" text-anchor="middle" fill="#4A4A4A" font-size="12">stress test</text>
+
+ <rect x="772" y="110" width="160" height="96" rx="10" fill="#FFFFFF" stroke="#004494" stroke-width="2"/>
+ <text x="852" y="142" text-anchor="middle" font-weight="700" font-size="14">5. CTCN request</text>
+ <text x="852" y="166" text-anchor="middle" fill="#4A4A4A" font-size="12">Draft TA form</text>
+ <text x="852" y="186" text-anchor="middle" fill="#4A4A4A" font-size="12">(NDE to sign)</text>
+
+ <rect x="960" y="110" width="200" height="96" rx="10" fill="#E6F2F3" stroke="#004494" stroke-width="2"/>
+ <text x="1060" y="142" text-anchor="middle" font-weight="700" font-size="14" fill="#004494">6. Follow-on finance</text>
+ <text x="1060" y="166" text-anchor="middle" fill="#4A4A4A" font-size="12">EU Global Gateway</text>
+ <text x="1060" y="186" text-anchor="middle" fill="#4A4A4A" font-size="11">(example)</text>
+
+ <!-- connectors after boxes so arrowheads are not covered; tip at next box left centre -->
+ <line x1="180" y1="158" x2="208" y2="158" stroke="#004494" stroke-width="2" marker-end="url(#arrH)"/>
+ <line x1="368" y1="158" x2="396" y2="158" stroke="#004494" stroke-width="2" marker-end="url(#arrH)"/>
+ <line x1="556" y1="158" x2="584" y2="158" stroke="#004494" stroke-width="2" marker-end="url(#arrH)"/>
+ <line x1="744" y1="158" x2="772" y2="158" stroke="#004494" stroke-width="2" marker-end="url(#arrH)"/>
+ <line x1="932" y1="158" x2="960" y2="158" stroke="#004494" stroke-width="2" marker-end="url(#arrH)"/>
+ </g>
+
+ <!-- Footer: ink height ~17 for 12px; require >=6px between boxes => baselines 24px apart -->
+ <text x="20" y="248" fill="#4A4A4A" font-size="12">AI sits at steps 1->2 and 3->4 (JRC guide pp. 7-10). Workshops wrap the flow; the tool supplies inputs, not replacements.</text>
+ <text x="20" y="272" fill="#4A4A4A" font-size="12">Sources: guide-summary.md (Assessment, Catalyst Plan I/II, stress test, CTCN).</text>
+ <text x="20" y="296" fill="#4A4A4A" font-size="12">Finance label: EU Global Gateway (example), requested by Dietram 28.10.2026 01:17 CET via prj-nde-nsi.</text>
+ <text x="20" y="320" fill="#4A4A4A" font-size="12">Unofficial prototype for discussion.</text>
+</svg>

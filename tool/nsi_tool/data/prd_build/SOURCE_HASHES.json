@@ -1,0 +1,19 @@
+{
+  "ctcn-benchmark-seed.csv": "f3e94fef70be199927e5d79d9840624172b851ee9518b2fcd809e925ae65edb5",
+  "ctcn-open-data-export.csv": "0f83d269606b3742554567ef11f7885c7922324e75368cadae4c62227a0f70c1",
+  "evidence-pack.json": "5ed05c55dabbd428c8668784278f030625b4b97e97469b78d9fc045ee2dce978",
+  "stip-chl-mne-seed.csv": "17fbbb2901bc9850759728c285755ca9457ed75e0acd8fc6d53b3faa0a7db24f",
+  "wb/TX.VAL.ICTG.ZS.UN.json": "237b9176191f45cf99d093d3ef476def647656b037030dd43e9d710682b082c6",
+  "wb/FS.AST.PRVT.GD.ZS.json": "71b8037b390e95ad409454f66a22af2e05bde7cecb1a2cdd6f8c1cd3f35d9427",
+  "wb/IC.BUS.NDNS.ZS.json": "87b8d533fe8020d8b2e39b07055ede3fe20e239cab27c9d7bb92d34f0713dad7",
+  "wb/GB.XPD.RSDV.GD.ZS.json": "0c02229bacd009ffb9aed8fb71d3773afb4f2f03968c793b52dad33188c3d49e",
+  "wb/SE.TER.ENRR.json": "df6225bfb84196081e054fed99ee42b88bb9bc96598b47ffcf030cbf2922cf3b",
+  "wb/BX.KLT.DINV.WD.GD.ZS.json": "d2f09628f60d021ae4a55a0feec8df406619ff5ad44fe4d5b75a25c4cf6338cb",
+  "wb/IP.JRN.ARTC.SC.json": "22aadbd6c75284f60680b8000aaad98b1dd9c335c2c92078b615e30fa3c2126f",
+  "wb/IP.PAT.RESD.json": "ff7b97685c5fbfaed531449c37ca92c19eee7a4ebab6d84d9239c4f49080fd8b",
+  "wb/NV.IND.MANF.ZS.json": "a7988521204c438b338a70d3c02dae7dd20cc189bff0ecd9168bcac278953c16",
+  "wb/TX.VAL.TECH.MF.ZS.json": "1c018e26514a06b54fda79bb46b25eed1afd1adc16e63d3a47647a570eaa8a47",
+  "wb/SE.XPD.TOTL.GD.ZS.json": "81e2996684b379dc77f3d818d424ace3852dd2f8049a5d1dfb4b1cb609d878d8",
+  "wb/SP.POP.SCIE.RD.P6.json": "deaadc1f600f9fa491cfa87bbb17c0c7952a0c98fbbe0778202cd565883661fd",
+  "gii/rankings_2026.csv": "5235875bcbec3da78bc073d2af422884aa12d696d3ad2ce8353b5f38d626dd76"
+}

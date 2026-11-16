@@ -4,7 +4,7 @@ from xml.sax.saxutils import escape as esc
 from .framework import (FUNCTIONS, PORTFOLIO, SECTORS, PORTFOLIO_GRID, GRID_ROW, LEVELS, MATURITY,
                         SCENARIOS, STAGES, STAKEHOLDER_GROUPS)
 from .assess import plan_md
-from . import model
+from . import model, ai
 
 COLORS = {"landscape": "#E2E8F0", "regime": "#CBD5E0", "niche": "#C6F6D5"}
 
@@ -43,7 +43,7 @@ def svg_multilevel(d, x0, y0, w, h):
 
 
 def svg_radar(d, cx, cy, r):
-    out = [_text(cx, cy - r - 24, "F1–F7 barrier severity (0–3)", 14, "middle", "bold")]
+    out = [_text(cx, cy - r - 24, "F1-F7 barrier severity (0-3)", 14, "middle", "bold")]
     fs = list(FUNCTIONS)
     pt = lambda i, v: (cx + r * v / 3 * math.sin(2 * math.pi * i / 7), cy - r * v / 3 * math.cos(2 * math.pi * i / 7))
     for ring in (1, 2, 3):
@@ -108,8 +108,9 @@ def svg_map(d):
     title = f"NSI country map: {m['country']}, {SECTORS.get(m['sector'], (m['sector'],))[0]}"
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="820" viewBox="0 0 1000 820" font-family="Helvetica, Arial, sans-serif">',
              '<rect width="1000" height="820" fill="#FFFFFF"/>', _text(20, 28, title, 18, weight="bold")]
-    if m.get("illustrative"):
-        parts.append(_text(980, 28, "ILLUSTRATIVE – not country data", 12, "end", "bold", "#C53030"))
+    if m.get("illustrative") or m.get("example_data"):
+        parts.append(_text(980, 28, "Example data / ILLUSTRATIVE", 12, "end", "bold", "#C53030"))
+    parts.append(_text(20, 52, "Input to JRC Workshop 1 / Workshop 2; not a replacement for workshops", 11))
     parts += svg_multilevel(d, 20, 70, 460, 330) + svg_radar(d, 740, 240, 130)
     parts += svg_heatmap(d, 20, 440, 460, 360) + svg_timeline(d, 520, 440, 460, 360)
     return "\n".join(parts + ["</svg>"]) + "\n"
@@ -122,29 +123,31 @@ def cell(s):
 def report_md(d):
     m, fs = d["meta"], d["functions"]
     out = [f"# NSI country report: {m['country']}, {SECTORS[m['sector']][0]}", ""]
-    if m.get("illustrative"):
-        out += ["> **Illustrative example.** Not country data; not validated by the NDE.", ""]
+    if m.get("illustrative") or m.get("example_data"):
+        out += ["> **Example data · internal review only (not NDE sign-off).** Illustrative example; not validated country data.", ""]
+    from .references import WORKSHOP_INPUT
+    out += [WORKSHOP_INPUT, "", f"Geographic level: {d.get('geo_level', 'national')}; area: {d.get('geo_name', '')}; parent: {d.get('parent_project_id') or 'none'}", ""]
     out += [f"Status: **{m['status']}** · version {m.get('version', 1)}" +
-            (f" · signed off by {m['signed_off_by']}" if m.get("signed_off_by") else ""), "",
+            (f" · internally reviewed by {m['reviewed_by']} (not NDE sign-off)" if m.get("reviewed_by") else ""), "",
             f"*Why this sector:* {SECTORS[m['sector']][1]}", "",
-            "## 1. NSI functions", "", "| Function | Priority | Barrier severity (0–3) | Maturity | Evidence | Notes |", "|---|---|---|---|---|---|"]
+            "## 1. NSI functions", "", "| Function | Priority | Barrier severity (0-3) | Maturity | Evidence | Notes |", "|---|---|---|---|---|---|"]
     mat = d.get("maturity") or {}
     for f, v in fs.items():
         out.append(f"| {f} {FUNCTIONS[f][0]} | {v['priority']} | {round(severity(v), 2) if v.get('barriers') else 'n/a'} | "
-                   f"{(mat.get('functions') or {}).get(f) or '–'} | {', '.join(v.get('evidence', [])) or '–'} | {cell(v.get('notes', ''))} |")
+                   f"{(mat.get('functions') or {}).get(f) or '-'} | {', '.join(v.get('evidence', [])) or '-'} | {cell(v.get('notes', ''))} |")
     prov = " (provisional vocabulary)" if MATURITY["provisional"] else ""
     out += ["", f"System maturity phase: **{mat.get('system') or 'not agreed'}**{prov}", ""]
     div = model.divergence(d)
     if any(r["barrier_means"] or r["priorities"] for r in div):
         out += ["## 2. Stakeholder divergence", "", "| Function | Priorities by group | Mean barrier by group | Spread |", "|---|---|---|---|"]
         for r in div:
-            out.append(f"| {r['function']}{' ⚠' if r['flag'] else ''} | {', '.join(f'{g}: {p}' for g, p in r['priorities'].items()) or '–'} | "
-                       f"{', '.join(f'{g}: {b}' for g, b in r['barrier_means'].items()) or '–'} | {r['spread']} |")
+            out.append(f"| {r['function']}{' ⚠' if r['flag'] else ''} | {', '.join(f'{g}: {p}' for g, p in r['priorities'].items()) or '-'} | "
+                       f"{', '.join(f'{g}: {b}' for g, b in r['barrier_means'].items()) or '-'} | {r['spread']} |")
         out.append("")
     out += ["## 3. Multilevel perspective and foresight", ""]
     for lvl in LEVELS["values"]:
         out.append(f"**{lvl.capitalize()}**")
-        out += [f"- {cell(' · '.join(str(v) for k, v in e.items() if v not in ('', None)))}" for e in d["multilevel"].get(lvl, [])] or ["- –"]
+        out += [f"- {cell(' · '.join(str(v) for k, v in e.items() if v not in ('', None)))}" for e in d["multilevel"].get(lvl, [])] or ["- -"]
         out.append("")
     if d.get("foresight"):
         out.append("**Foresight & anticipation**")
@@ -162,7 +165,7 @@ def report_md(d):
     for r in d.get("stress_results", []):
         out.append(f"- **{r['check']}** [{r['severity']}]: {r['explanation']}")
     if not d.get("stress_results"): out.append("Not run yet.")
-    acc = [a for a in d.get("ai_drafts", []) if a["status"] == "accepted"]
+    acc = [a for a in d.get("ai_drafts", []) if ai.accepted_is_valid(d, a)]
     if acc:
         out += ["", "## 7. Accepted AI-assisted drafts (reviewed by a person)", ""]
         for a in acc: out += [f"*{a['id']} ({a.get('kind', 'challenge')}), accepted by {a.get('decided_by') or 'n/a'}*", "", a["text"], ""]
@@ -183,7 +186,7 @@ def report_md(d):
     for e in ws.get("log", []):
         out.append(f"- *{e.get('at', '')}* {e.get('what', '')}: {e.get('why', '')}")
     out += ["", "## 9. Evidence", ""]
-    out += [f"- **{e['id']}** ({e['type']}) {e.get('title', '')}: {e.get('excerpt', '')}" for e in d.get("evidence", [])] or ["None attached."]
+    out += [f"- **{e['id']}** ({e['type']}) {e.get('title', '')}: {e.get('excerpt', '')} Source: {e.get('url', 'not supplied')}; accessed {e.get('accessed', 'not supplied')}." for e in d.get("evidence", [])] or ["None attached."]
     return "\n".join(out) + "\n"
 
 
@@ -238,27 +241,8 @@ def report_html(d):
 
 
 def ctcn_md(d):
-    """Catalyst Action Plan (existing plan_md) extended with portfolio, pathways and CTCN TA request fields."""
-    out = [plan_md(model.to_legacy(d)).rstrip(), "", "## 6. Portfolio (mapped in the NSI workshops)", ""]
-    out += [f"- **{i['id']}** {i['element']} / {i['cell']} ({', '.join(i.get('functions', []))}; {i['status']}): "
-            f"{i.get('name') or i.get('source', '')}" for i in d["portfolio"]] or ["- none yet"]
-    out += ["", "## 7. Transition pathways", ""]
-    for p in d.get("pathways", []):
-        out.append(f"- **{p['id']} {p.get('name', '')}**: " + " → ".join(f"{ph.get('name', '')} ({', '.join(ph.get('items', []))})" for ph in p.get("phases", [])))
-    if not d.get("pathways"): out.append("- none yet")
-    m = d["meta"]
-    proposed = [f"{i['id']} ({i.get('name') or i['element']} – {i['cell']})" for i in d["portfolio"] if i.get("status") == "proposed"]
-    ev_links = [f"{e['id']} ({e['type']}: {cell(e.get('title') or e.get('excerpt', ''))})" for e in d.get("evidence", []) if e.get("type") != "other"]
-    out += ["", "## 8. CTCN technical-assistance request (editable draft)", "",
-            "> Field list is provisional until the CTCN confirms its template.", "",
-            f"- **Requesting country / NDE:** {m['country']} / {m.get('signed_off_by') or '[NDE name]'}",
-            f"- **Sector:** {SECTORS[m['sector']][0]}",
-            f"- **Problem statement:** binding constraints in " + (", ".join(f for f, v in d["functions"].items() if v["priority"] == "High") or "none marked High"),
-            f"- **Requested assistance:** {'; '.join(proposed) if proposed else '[select portfolio items from section 6 that need CTCN support]'}",
-            f"- **Expected outcomes and NDC link:** {'; '.join(ev_links) if ev_links else '[cite NDC / LT-LEDS / TNA targets from the evidence pack]'}",
-            "- **Stakeholders consulted:** " + ", ".join(model.groups(d)),
-            f"- **Status of NSI mapping:** {m['status']}"]
-    return "\n".join(out) + "\n"
+    from .ctcn import markdown
+    return markdown(d)
 
 
 def portfolio_csv(d):
@@ -307,3 +291,51 @@ def toolkit_html():
              "".join(f"<li><strong>{e(s['name'])}</strong>: {e(s['description'])}</li>" for s in SCENARIOS.values()) + "</ul>")
     b.append(f"<h2>Default stakeholder groups</h2><p>{e(', '.join(STAKEHOLDER_GROUPS))} (countries may add more, e.g. finance, subnational).</p>")
     return page("NSI practitioner toolkit", "\n".join(b))
+
+
+def catalyst(d, stage):
+    """Two deterministic workshop inputs, with separately accepted optional AI drafts."""
+    from . import references, stress, context, decisions
+    if stage not in ("I", "II"): raise ValueError("Catalyst stage must be I or II")
+    kind = "catalyst_i" if stage == "I" else "catalyst_ii"
+    return {"title": "Catalyst Plan (" + stage + ")", "stage": stage,
+            "basis": "Assessment" if stage == "I" else "Stress-test",
+            "workshop_input": references.WORKSHOP_INPUT,
+            "illustrative": d["meta"].get("illustrative", False),
+            "geo_level": d.get("geo_level", "national"), "geo_name": d.get("geo_name", ""),
+            "parent_project_id": d.get("parent_project_id"),
+            "structure": d.get("structure", {}), "functions": d["functions"],
+            "sump_stages": d.get("sump_stages", []), "sump_gaps": d.get("sump_gaps", []),
+            "assumptions": d.get("assumptions", []), "portfolio": d["portfolio"],
+            "stress_results": stress.run(d) if stage == "II" else [],
+            "accepted_ai": [a for a in d.get("ai_drafts", []) if a.get("kind") == kind and ai.accepted_is_valid(d, a)],
+            "methodology": references.METHODS, "follow_on_pathways": references.follow_on(d),
+            "blocking_mechanisms": decisions.mechanisms(d), "inducing_mechanisms": decisions.inducing_mechanisms(d), "decision_skeleton": decisions.skeleton(d), "climate_neutrality": context.green_pathway(d), "related_eu_jrc": context.related_work(d)}
+
+
+def catalyst_md(d, stage):
+    from . import references
+    result = catalyst(d, stage)
+    out = ["# " + result["title"] + ": " + result["basis"], "", references.WORKSHOP_INPUT, ""]
+    if result["illustrative"]: out += ["> **Example data**: illustrative assumptions and scores; not NDE-validated.", ""]
+    out += [f"Level: {result['geo_level']}; area: {result['geo_name']}; parent: {result['parent_project_id'] or 'none'}", "",
+            plan_md(model.to_legacy(d)), "## Structural context"]
+    for k, values in result["structure"].items(): out += ["- " + k + ": " + "; ".join(values)]
+    out += ["", "## " + ("SUMP" if d["meta"]["sector"] == "urban_mobility_sump" else "Industry") + " coverage gaps and editable assumptions"]
+    out += ["- " + x["text"] + " (" + ", ".join(x["functions"]) + ")" for x in result["sump_gaps"]]
+    out += ["- " + x for x in result["assumptions"]]
+    out += ["", "## Portfolio dimensions"]
+    out += ["- " + x["id"] + ": " + x.get("name", "") + "; tags: " + ", ".join(x.get("tags", [])) for x in result["portfolio"]]
+    if stage == "II":
+        out += ["", "## Fresh deterministic stress-test"]
+        out += ["- " + x["check"] + ": " + x["explanation"] for x in result["stress_results"]]
+    out += ["", "## Blocking mechanisms: hypotheses for workshop review"]
+    out += ["- " + b["title"] + ": " + b["status"] + "; sources: " + ", ".join(b["sources"]) for b in result["blocking_mechanisms"]]
+    if result["inducing_mechanisms"]:
+        out += ["", "## Inducing mechanisms: hypotheses for workshop review"]
+        out += ["- " + b["title"] + ": " + b["status"] + "; sources: " + ", ".join(b["sources"]) for b in result["inducing_mechanisms"]]
+    out += ["", "## CTCN decision focus", result["decision_skeleton"]["status"], result["decision_skeleton"]["review_note"]]
+    out += ["", "## Accepted AI contributions (human reviewed; not NDE sign-off)"]
+    out += [x["text"] for x in result["accepted_ai"]] or ["None. Deterministic output works with AI off."]
+    from . import context
+    return "\n".join(out) + references.follow_md(d) + context.green_md(d) + context.related_md(d)

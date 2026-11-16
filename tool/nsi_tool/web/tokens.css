@@ -1,0 +1,255 @@
+/* TEC NSI accelerator — single theme file (CSS variables only).
+   Source of truth: _design/cobrand/tokens.css (NDE Germany base + EC partner).
+   Stitch navy #0B3A45 and teal #1F6F7A are NOT used; aliases map to #004494.
+   Prepared/applied: 2026-10-28 Europe/Berlin (CET). Keep colours/fonts here only.
+*/
+
+/*
+  TEC NSI co-brand tokens (unofficial prototype for discussion).
+  Base: NDE Germany (/workspace/visualize/brand/nde/DESIGN.md).
+  Partner accents: European Commission ECL colours (ec.europa.eu component library).
+  UNFCCC: no published brand hex palette found on unfccc.int this session; logo only
+  (see DESIGN.md). Stitch navy #0B3A45 and teal #1F6F7A are NOT carried here.
+  Self-hosted Open Sans under ./fonts/ ; system Arial/system-ui fallbacks. No CDN.
+  Prepared: 2026-10-28 Europe/Berlin (CET).
+*/
+@font-face {
+  font-family: "Open Sans";
+  src: url("/assets/fonts/OpenSans-VariableFont_wdth_wght.ttf") format("truetype");
+  font-weight: 300 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Surfaces (NDE) */
+  --nsi-bg: #FFFFFF;
+  --nsi-bg-alt: #F5F5F5;
+  --nsi-surface: #FFFFFF;
+  --nsi-surface-muted: #F5F5F5;
+  --nsi-border: #BABABA;
+  --nsi-border-strong: #4A4A4A;
+
+  /* Text (NDE) */
+  --nsi-text: #1A1A1A;
+  --nsi-text-secondary: #4A4A4A;
+  --nsi-text-muted: #4A4A4A;
+  --nsi-text-on-primary: #FFFFFF;
+  --nsi-on-dark: #FFFFFF;
+
+  /* Structure / primary (NDE flag black + red) */
+  --nsi-structure: #000000;
+  --nsi-primary: #DD0000;
+  --nsi-primary-hover: #000000; /* NDE structure; no separate hover hex published */
+  --nsi-primary-soft: #F5F5F5; /* NDE bg-alt */
+
+  /* Partner structure (EC Blue 100 from ECL colours page) */
+  --nsi-partner: #004494;
+  --nsi-partner-soft: #F2F5F9; /* EC Blue 5 */
+  --nsi-partner-deep: #002F67; /* EC Blue 130 */
+
+  /* Accent (NDE / EU gold; same hex as EU emblem yellow and NDE accent) */
+  --nsi-accent: #FFCC00;
+  --nsi-accent-ink: #1A1A1A; /* gold is never text on white alone for body copy */
+
+  /* EC secondary (ECL notification colours; use sparingly) */
+  --nsi-ec-yellow: #FFD617; /* EC Yellow 100 - charts only with dark text */
+  --nsi-ec-grey: #404040;
+  --nsi-ec-green: #467A39;
+  --nsi-ec-orange: #F29527;
+  --nsi-ec-red: #DA2131;
+
+  /* Comparison series (colour-blind safer: black, blue, deep red, grey, gold-ink) */
+  --nsi-series-a: #000000;
+  --nsi-series-b: #9B1C2E;
+  --nsi-series-c: #004494;
+  --nsi-series-d: #4A4A4A;
+  --nsi-series-e: #8A6D00;
+
+  /* Semantic */
+  --nsi-risk: #9B1C2E;
+  --nsi-gap: #8A6D00;
+  --nsi-ok: #467A39;
+  --nsi-activity: #004494;
+  --nsi-actor: #000000;
+
+  /* Aliases so visualize remap stays readable */
+  --nsi-navy: var(--nsi-partner);   /* was Stitch navy; now EC Blue */
+  --nsi-teal: var(--nsi-partner);   /* teal dropped; maps to partner blue */
+
+  /* Scale */
+  --nsi-radius-sm: 4px;
+  --nsi-radius: 8px;
+  --nsi-radius-lg: 16px;
+  --nsi-space-1: 4px;
+  --nsi-space-2: 8px;
+  --nsi-space-3: 16px;
+  --nsi-space-4: 24px;
+  --nsi-space-5: 32px;
+  --nsi-space-6: 48px;
+
+  /* Type: Open Sans (NDE) + Arial (EC emblem rules recommend Arial) + system */
+  --nsi-font: "Open Sans", Arial, "Segoe UI", system-ui, sans-serif;
+  --nsi-fs-xs: 12px;
+  --nsi-fs-sm: 14px;
+  --nsi-fs-md: 16px;
+  --nsi-fs-lg: 20px;
+  --nsi-fs-xl: 28px;
+  --nsi-fs-2xl: 36px;
+  --nsi-lh: 1.5;
+  --nsi-stroke: 2px;
+
+  /* Stitch cobrand screen chrome (see _design/stitch/cobrand/screens/) */
+  --nsi-flag-black: #000000;
+  --nsi-flag-red: #DD0000;
+  --nsi-flag-gold: #FFCC00;
+  --nsi-example-fg: #8A6D00;
+  --nsi-example-bg: #FFF6CC;
+  --nsi-example-border: #E6D089;
+  --nsi-draft-bg: #FCE8E8;
+  --nsi-partner-chip-border: #B8C9E0;
+  --nsi-nav-active: rgba(255,255,255,0.14);
+}
+
+.nsi-example-banner {
+  display: inline-block;
+  font-family: var(--nsi-font);
+  font-size: var(--nsi-fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8A6D00;
+  background: #FFF6CC;
+  border: 1px solid #E6D089;
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+
+.nsi-unofficial {
+  font-family: var(--nsi-font);
+  font-size: var(--nsi-fs-sm);
+  font-weight: 600;
+  color: var(--nsi-text-secondary);
+  border: 1px solid var(--nsi-border);
+  border-radius: var(--nsi-radius);
+  padding: 6px 10px;
+  background: var(--nsi-bg-alt);
+}
+
+.nsi-vis {
+  font-family: var(--nsi-font);
+  color: var(--nsi-text);
+  line-height: var(--nsi-lh);
+  background: var(--nsi-surface);
+}
+
+.nsi-vis svg { max-width: 100%; height: auto; }
+
+.nsi-vis-caption {
+  font-size: var(--nsi-fs-sm);
+  color: var(--nsi-text-secondary);
+  margin-top: var(--nsi-space-2);
+}
+
+.nsi-footer {
+  font-family: var(--nsi-font);
+  font-size: var(--nsi-fs-xs);
+  color: var(--nsi-text-secondary);
+  border-top: 1px solid var(--nsi-border);
+  padding-top: var(--nsi-space-2);
+  line-height: 1.45;
+}
+
+.nsi-footer a {
+  color: var(--nsi-partner);
+  text-decoration: underline;
+}
+
+.nsi-flag-bar {
+  display: flex;
+  height: 4px;
+  width: 100%;
+}
+.nsi-flag-bar span:nth-child(1) { flex: 1; background: #000000; }
+.nsi-flag-bar span:nth-child(2) { flex: 1; background: #DD0000; }
+.nsi-flag-bar span:nth-child(3) { flex: 1; background: #FFCC00; }
+
+
+/* App compatibility aliases — navy/teal intentionally map to EC Blue #004494 (cobrand). */
+:root {
+  --font-body: var(--nsi-font);
+  --on-dark: var(--nsi-on-dark);
+  --ink: var(--nsi-text);
+  --ink-2: var(--nsi-text-secondary);
+  --ink-3: var(--nsi-text-muted);
+  --navy: var(--nsi-partner);
+  --navy-deep: var(--nsi-structure);
+  --teal: var(--nsi-partner);
+  --teal-soft: var(--nsi-partner-soft);
+  --teal-mid: var(--nsi-partner);
+  --paper: var(--nsi-bg-alt);
+  --paper-2: var(--nsi-bg-alt);
+  --surface: var(--nsi-surface);
+  --line: var(--nsi-border);
+  --line-strong: var(--nsi-border-strong);
+  --ok: var(--nsi-ok);
+  --ok-bg: #E6F3EB;
+  --warn: var(--nsi-gap);
+  --warn-bg: #FFF6CC;
+  --bad: var(--nsi-risk);
+  --bad-bg: var(--nsi-primary-soft);
+  --accent: var(--nsi-accent);
+  --accent-bg: #FFF6CC;
+  --focus: var(--nsi-partner);
+  --gray: var(--ink-3);
+  --blue: var(--nsi-partner);
+  --red: var(--nsi-risk);
+  --amber: var(--nsi-gap);
+  --green: var(--nsi-ok);
+  --nav-active: rgba(255,255,255,.14);
+
+  --fs-xs: var(--nsi-fs-xs);
+  --fs-sm: var(--nsi-fs-sm);
+  --fs-md: var(--nsi-fs-md);
+  --fs-lg: var(--nsi-fs-lg);
+  --fs-xl: var(--nsi-fs-xl);
+  --fs-2xl: var(--nsi-fs-2xl);
+  --lh-tight: 1.25;
+  --lh-body: var(--nsi-lh);
+  --fw-reg: 400;
+  --fw-med: 600;
+  --fw-bold: 700;
+
+  --s1: var(--nsi-space-1);
+  --s2: var(--nsi-space-2);
+  --s3: 12px;
+  --s4: var(--nsi-space-3);
+  --s5: var(--nsi-space-4);
+  --s6: var(--nsi-space-5);
+
+  --r-sm: var(--nsi-radius-sm);
+  --r-md: var(--nsi-radius);
+  --r-lg: var(--nsi-radius-lg);
+
+  --visual-1: var(--nsi-structure);
+  --visual-2: var(--nsi-text);
+  --visual-3: var(--nsi-partner-soft);
+  --visual-4: var(--nsi-partner);
+  --visual-5: var(--nsi-risk);
+  --visual-6: var(--nsi-gap);
+  --visual-7: var(--nsi-partner);
+  --visual-8: var(--nsi-text-secondary);
+  --visual-9: var(--nsi-text-muted);
+}
+
+/* Document base — keep font-family out of app.css (single theme file rule). */
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--nsi-font);
+  font-size: var(--nsi-fs-md);
+  line-height: var(--nsi-lh);
+  color: var(--nsi-text);
+  background: var(--nsi-bg-alt);
+  -webkit-font-smoothing: antialiased;
+}

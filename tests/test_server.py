@@ -22,27 +22,61 @@ class ServerTest(unittest.TestCase):
         shutil.rmtree(self.tmp)
         self.env.stop()
 
-    def call(self, method, path, body=None, raw=False):
+    def call(self, method, path, body=None, raw=False, headers=None):
         data = json.dumps(body).encode() if body is not None else None
-        req = urllib.request.Request(self.base + path, data, {"Content-Type": "application/json"}, method=method)
+        req = urllib.request.Request(self.base + path, data, {"Content-Type": "application/json", **(headers or {})}, method=method)
         try:
             with urllib.request.urlopen(req) as r:
                 text = r.read().decode()
                 return r.status, (text if raw else json.loads(text))
         except urllib.error.HTTPError as e:
             with e:
-                return e.code, json.loads(e.read().decode())
+                text = e.read().decode()
+                if raw:
+                    return e.code, text
+                try:
+                    return e.code, json.loads(text)
+                except json.JSONDecodeError:
+                    return e.code, {"errors": [text]}
 
     def test_seeded_fixtures_and_static(self):
         st, projects = self.call("GET", "/api/projects")
         self.assertEqual(st, 200)
-        self.assertEqual({p["id"] for p in projects}, {"the-gambia-energy_storage", "chile-energy_storage"})
+        self.assertEqual({p["id"] for p in projects}, {"montenegro-urban_mobility_sump", "montenegro-urban_mobility_sump-city-podgorica", "chile-industry-regional-antofagasta"})
         self.assertIn("<script", self.call("GET", "/", raw=True)[1])
         self.assertIn("function", self.call("GET", "/app.js", raw=True)[1])
         self.assertIn("Canvas A", self.call("GET", "/toolkit", raw=True)[1])
         st, fw = self.call("GET", "/api/framework")
         self.assertFalse(fw["ai_enabled"])
         self.assertEqual(self.call("GET", "/api/projects/..%2Fsecret")[0], 404)
+
+    def test_local_design_assets(self):
+        status, html = self.call("GET", "/", raw=True)
+        self.assertEqual(status, 200)
+        self.assertIn('href="/tokens.css"', html)
+        self.assertNotIn("cdn.tailwindcss.com", html)
+        self.assertNotIn("fonts.googleapis.com", html)
+        for path in ("/tokens.css", "/app.css"):
+            status, css = self.call("GET", path, raw=True)
+            self.assertEqual(status, 200)
+            self.assertNotIn("@import", css)
+        css = self.call("GET", "/tokens.css", raw=True)[1]
+        self.assertIn("--nsi-partner: #004494", css)
+        self.assertIn("--navy: var(--nsi-partner)", css)
+        self.assertNotIn("--navy: #0B3A45", css)
+
+        logos = self.call("GET", "/assets/logos/partner-logos.json", raw=True)[1]
+        self.assertIn("variant", logos)
+        self.assertIn("src_by_variant", logos)
+        self.assertIn("placeholder", logos)
+        self.assertIn("tec", logos)
+        self.assertIn("unfccc-mark-placeholder.svg", logos)
+        code, body = self.call("GET", "/assets/logos/unfccc-mark-placeholder.svg", raw=True)
+        self.assertEqual(code, 200)
+        self.assertIn("UNFCCC", body)
+        self.assertIn("Official mark pending", body)
+        # Active slot must not be the TEC lockup filename
+        self.assertEqual(self.call("GET", "/assets/logos/unfccc-logo.png", raw=True)[0], 404)
 
     def test_full_workflow_with_ai_off(self):
         st, r = self.call("POST", "/api/projects", {"country": "Uruguay", "sector": "energy_storage"})
@@ -83,18 +117,18 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(st, 200)
         self.assertIsNotNone(d["workshops"]["ws1"])
         self.assertEqual(len(d["workshops"]["log"]), 1)
-        self.assertEqual(self.call("POST", f"/api/projects/{pid}/finalize", {"by": "NDE"})[0], 409)
+        self.assertEqual(self.call("POST", f"/api/projects/{pid}/internal_review", {"by": "NDE"})[0], 409)
         self.call("POST", f"/api/projects/{pid}/snapshot/ws2")
         st, df = self.call("GET", f"/api/projects/{pid}/diff")
         self.assertEqual(df["portfolio"]["added"], ["P3"])
         self.assertEqual(df["pathways"]["added"], ["PW1"])
         # Stage 4: validation and exports
-        self.assertEqual(self.call("POST", f"/api/projects/{pid}/finalize", {})[0], 400)
-        st, d = self.call("POST", f"/api/projects/{pid}/finalize", {"by": "NDE Uruguay"})
-        self.assertEqual(d["meta"]["status"], "final")
+        self.assertEqual(self.call("POST", f"/api/projects/{pid}/internal_review", {})[0], 400)
+        st, d = self.call("POST", f"/api/projects/{pid}/internal_review", {"by": "NDE Uruguay"})
+        self.assertEqual(d["meta"]["status"], "reviewed")
         ET.fromstring(self.call("GET", f"/api/projects/{pid}/export/map.svg", raw=True)[1])
         for kind, needle in [("report.md", "P3"), ("report.html", "P3"), ("ctcn.md", "CTCN"), ("csv", "P3"),
-                             ("functions.csv", "F7"), ("json", '"final"')]:
+                             ("functions.csv", "F7"), ("json", '"reviewed"')]:
             st, text = self.call("GET", f"/api/projects/{pid}/export/{kind}", raw=True)
             self.assertEqual(st, 200, kind)
             self.assertIn(needle, text, kind)
@@ -111,13 +145,49 @@ class ServerTest(unittest.TestCase):
 
     def test_ai_stub_through_api(self):
         os.environ["NSI_AI_URL"] = "stub"
-        with mock.patch.object(ai, "get_provider", return_value=ai.Stub("F3 lacks items. [Source: functions.F3]")):
-            st, draft = self.call("POST", "/api/projects/chile-energy_storage/ai")
+        with mock.patch.object(ai, "get_provider", return_value=ai.Stub("Market formation lacks items. [Source: functions.F3.barriers]")):
+            st, draft = self.call("POST", "/api/projects/chile-industry-regional-antofagasta/ai")
             self.assertEqual(draft["status"], "pending")
-            st, d = self.call("POST", f"/api/projects/chile-energy_storage/ai/{draft['id']}/accept", {"by": "NDE"})
+            st, d = self.call("POST", f"/api/projects/chile-industry-regional-antofagasta/ai/{draft['id']}/accept", {"by": "NDE"})
             self.assertEqual(d["status"], "accepted")
-            self.assertEqual(self.call("POST", f"/api/projects/chile-energy_storage/ai/{draft['id']}/reject")[0], 409)
+            self.assertEqual(self.call("POST", f"/api/projects/chile-industry-regional-antofagasta/ai/{draft['id']}/reject")[0], 409)
         self.assertTrue(self.call("GET", "/api/framework")[1]["ai_enabled"])
+
+    def test_local_origin_host_and_json_guards(self):
+        path = '/api/projects/chile-industry-regional-antofagasta'
+        for method in ('PUT', 'POST'):
+            self.assertEqual(self.call(method, path, {}, headers={'Origin': 'https://foreign.example'})[0], 403)
+            self.assertEqual(self.call(method, path, {}, headers={'Origin': self.base + '.evil.example'})[0], 403)
+            self.assertEqual(self.call(method, path, {}, headers={'Host': 'foreign.example'})[0], 403)
+            self.assertEqual(self.call(method, path, {}, headers={'Content-Type': 'text/plain'})[0], 415)
+        self.assertEqual(self.call('PUT', path, {})[0], 200)  # curl: missing Origin
+        for origin in (self.base, self.base.replace('127.0.0.1', 'localhost')):
+            self.assertEqual(self.call('PUT', path, {}, headers={'Origin': origin})[0], 200)
+        self.assertEqual(self.call('GET', path, headers={'Host': 'foreign.example'})[0], 403)
+        self.assertEqual(self.call('PUT', path, {}, headers={'Content-Type': 'application/json; charset=utf-8'})[0], 200)
+
+    def test_example_internal_review_is_never_nde_signoff(self):
+        path = '/api/projects/chile-industry-regional-antofagasta'
+        self.call('POST', path + '/snapshot/ws1')
+        self.call('POST', path + '/snapshot/ws2')
+        for name in ('', None):
+            status, result = self.call('POST', path + '/internal_review', {'by': name})
+            self.assertEqual(status, 400)
+            self.assertIn('reviewer name is required', str(result))
+        status, result = self.call('POST', path + '/internal_review', {'by': 'Example reviewer'})
+        self.assertEqual(status, 200)
+        self.assertEqual(result['meta']['status'], 'reviewed')
+        self.assertEqual(result['meta']['reviewed_by'], 'Example reviewer')
+        self.assertNotIn('signed_off_by', result['meta'])
+        self.assertEqual(result['audit'][-1]['action'], 'internal review (not NDE sign-off)')
+        report = self.call('GET', path + '/export/report.md', raw=True)[1]
+        self.assertIn('Example data · internal review only (not NDE sign-off)', report)
+
+    def test_plain_logo_and_placeholder_serve(self):
+        logos = self.call('GET', '/assets/logos/partner-logos.json')[1]
+        self.assertEqual(logos['partners']['unfccc']['variant'], 'plain')
+        for filename in ('unfccc-logo-on-light.svg', 'unfccc-mark-placeholder.svg'):
+            self.assertEqual(self.call('GET', '/assets/logos/' + filename, raw=True)[0], 200)
 
 
 if __name__ == "__main__":

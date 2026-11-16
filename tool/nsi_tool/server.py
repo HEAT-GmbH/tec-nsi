@@ -1,20 +1,21 @@
 """Local JSON API + static web UI. Run: python -m nsi_tool serve [--port 8765] [--data DIR].
 Binds to localhost only; one JSON file per project in the data directory."""
-import json, os, re, shutil, threading
+import json, os, re, threading
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse
-from . import framework, model, stress, render, ai
+from . import copy_text, public_evidence, decisions, framework, model, stress, render, ai, ctcn, references, context
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(HERE, "web")
 REPO = os.path.dirname(os.path.dirname(HERE))
 DEFAULT_DATA = os.path.join(REPO, "data", "projects")
-SEEDS = [os.path.join(REPO, "examples", n) for n in ("gambia_energy_storage_v2.json", "chile_energy_storage.json")]
-STATIC = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/app.css": ("app.css", "text/css")}
+SEEDS = [os.path.join(REPO, "examples", n) for n in ("montenegro_sump.json", "montenegro_podgorica_sump.json", "chile_antofagasta_industry.json")]
+LEGACY_SEED_IDS = {"chile-energy_storage", "the-gambia-energy_storage"}
+STATIC = {"/radar.js": ("radar.js", "text/javascript"), "/tokens.css": ("tokens.css", "text/css"), "/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/app.css": ("app.css", "text/css")}
 # Fields a client may edit with PUT. Snapshots, stress results, AI drafts, audit and status are server-managed.
-EDITABLE = ["functions", "multilevel", "maturity", "portfolio", "pathways", "foresight", "evidence"]
+EDITABLE = ["functions", "multilevel", "maturity", "portfolio", "pathways", "foresight", "evidence", "ctcn", "geo_level", "geo_name", "parent_project_id", "structure", "sump_stages", "sump_gaps", "assumptions", "follow_on_pathways", "climate_neutrality_enabled", "ctcn_decisions"]
 EXPORTS = {"json": "application/json", "csv": "text/csv", "functions.csv": "text/csv", "report.md": "text/markdown",
-           "report.html": "text/html", "map.svg": "image/svg+xml", "ctcn.md": "text/markdown"}
+           "report.html": "text/html", "map.svg": "image/svg+xml", "ctcn.md": "text/markdown", "ctcn-audit.json": "application/json", "catalyst-i.md": "text/markdown", "catalyst-ii.md": "text/markdown", "catalyst-i.json": "application/json", "catalyst-ii.json": "application/json"}
 ID = re.compile(r"[a-z0-9][a-z0-9_-]*")
 MAX_BODY = 5_000_000
 LOCK = threading.Lock()  # ponytail: one global lock, fine for a single-laptop workshop
@@ -32,6 +33,7 @@ def framework_json():
             "scenarios": framework.SCENARIOS, "stakeholder_groups": framework.STAKEHOLDER_GROUPS,
             "statuses": framework.STATUSES, "evidence_types": framework.EVIDENCE_TYPES, "stances": framework.STANCES,
             "item_statuses": framework.ITEM_STATUSES, "candidate_countries": framework.CANDIDATE_COUNTRIES,
+            "portfolio_tags": framework.PORTFOLIO_TAGS, "methods": references.METHODS, "follow_on_routes": references.ui_routes(), "workshop_input": references.WORKSHOP_INPUT,
             "max_high": framework.MAX_HIGH, "stages": framework.STAGES, "ai_enabled": ai.enabled()}
 
 
@@ -56,29 +58,49 @@ class Store:
         out = []
         for n in sorted(os.listdir(self.root)):
             if n.endswith(".json"):
-                m = self.get(n[:-5])["meta"]
-                out.append({"id": n[:-5], **{k: m.get(k) for k in ("country", "sector", "status", "illustrative")}})
-        return out
+                d = self.get(n[:-5])
+                m = d["meta"]
+                # Older stores predate the explicit flag; hide only their illustrative seed cases.
+                if d.get("legacy") or (n[:-5] in LEGACY_SEED_IDS and m.get("illustrative")): continue
+                out.append({"id": n[:-5], "geo_level": d["geo_level"], "geo_name": d.get("geo_name", ""), "parent_project_id": d.get("parent_project_id"), **{k: m.get(k) for k in ("country", "sector", "status", "illustrative")}})
+        return sorted(out, key=lambda p: (p["country"] != "Montenegro", p["country"], {"national":0,"regional":1,"city":2}[p["geo_level"]], p["id"]))
 
     def get(self, pid):
         p = self.path(pid)
         if not os.path.exists(p): raise Err(404, "no such project")
-        with open(p, encoding="utf-8") as f: return json.load(f)
+        with open(p, encoding="utf-8") as f:
+            d = copy_text.clean(json.load(f))
+        return model.migrate(d) if model.is_legacy(d) else model.migrate_functions(d)
 
     def put(self, pid, d):
         check_valid(d)
+        # Validate the whole local hierarchy before writing, including existing children.
+        docs = {n[:-5]: self.get(n[:-5]) for n in os.listdir(self.root) if n.endswith(".json") and n[:-5] != pid}
+        docs[pid] = d
+        ranks = {"national": 0, "regional": 1, "city": 2}
+        for child_id, child in docs.items():
+            parent_id = child.get("parent_project_id")
+            if not parent_id: continue
+            parent = docs.get(parent_id)
+            if not parent or parent_id == child_id: raise Err(400, "parent_project_id must reference another existing project")
+            if ranks[parent.get("geo_level", "national")] >= ranks[child.get("geo_level", "national")]:
+                raise Err(400, "parent must have a broader geographic level")
+            if any(parent["meta"][k] != child["meta"][k] for k in ("country", "sector")):
+                raise Err(400, "parent must have the same country and sector")
         tmp = self.path(pid) + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f: json.dump(d, f, indent=1, ensure_ascii=False)
         os.replace(tmp, self.path(pid))  # atomic: never leaves a half-written project
 
 
 def seed(store):
-    """Empty data dir: copy the illustrative fixtures so the app has something to open."""
-    if not store.list():
-        for s in SEEDS:
-            if os.path.exists(s):
-                with open(s, encoding="utf-8") as f: d = json.load(f)
-                shutil.copy(s, store.path(model.project_id(d["meta"]["country"], d["meta"]["sector"])))
+    """Add missing current examples to any store; never overwrite user work."""
+    for source in SEEDS:
+        if not os.path.exists(source): continue
+        with open(source, encoding="utf-8") as f: d = json.load(f)
+        pid = model.project_id(d["meta"]["country"], d["meta"]["sector"], d.get("geo_level", "national"), d.get("geo_name", ""))
+        if not os.path.exists(store.path(pid)):
+            if d["meta"].get("illustrative"): d["meta"]["example_data"] = True
+            store.put(pid, model.migrate_functions(d))
 
 
 def route(store, method, path, body):
@@ -87,9 +109,17 @@ def route(store, method, path, body):
     if method == "GET" and path in STATIC:
         name, ctype = STATIC[path]
         with open(os.path.join(WEB, name), encoding="utf-8") as f: return 200, ctype, f.read()
+    if method == "GET" and path.startswith("/assets/"):
+        import mimetypes
+        from pathlib import Path
+        root = Path(WEB).resolve()
+        target = (root / path.lstrip("/")).resolve()
+        if root / "assets" not in target.parents or not target.is_file(): raise Err(404, "asset not found")
+        return 200, mimetypes.guess_type(str(target))[0] or "application/octet-stream", target.read_bytes()
     if method == "GET" and path == "/toolkit": return 200, "text/html", render.toolkit_html()
     if parts[:1] != ["api"]: raise Err(404, "not found")
     parts = parts[1:]
+    if method == "GET" and parts == ["evidence-citations"]: return 200, "text/plain", (public_evidence.DATA / "CITATIONS.md").read_text()
     if parts == ["framework"] and method == "GET": return 200, None, framework_json()
     if parts == ["projects"]:
         if method == "GET": return 200, None, store.list()
@@ -98,6 +128,8 @@ def route(store, method, path, body):
             elif "meta" in body:
                 m = body["meta"] if isinstance(body["meta"], dict) else {}
                 base = model.new_project(str(m.get("country", "")), m.get("sector"))
+                check_valid({**base, **body})
+                body = model.migrate_functions(body)
                 d = {**base, **body}
                 for sub in ("meta", "multilevel", "maturity", "workshops"):
                     if isinstance(body.get(sub), dict):
@@ -105,9 +137,9 @@ def route(store, method, path, body):
             else:
                 if body.get("sector") not in framework.SECTORS or not str(body.get("country", "")).strip():
                     raise Err(400, "country and a valid sector are required")
-                d = model.new_project(body["country"].strip(), body["sector"])
+                d = model.new_project(body["country"].strip(), body["sector"], geo_level=body.get("geo_level", "national"), geo_name=body.get("geo_name", ""), parent_project_id=body.get("parent_project_id"))
             check_valid(d)
-            pid = model.project_id(d["meta"]["country"], d["meta"]["sector"])
+            pid = model.project_id(d["meta"]["country"], d["meta"]["sector"], d.get("geo_level", "national"), d.get("geo_name", ""))
             if os.path.exists(store.path(pid)): raise Err(409, f"project {pid} already exists")
             d["audit"].append({"at": model.now(), "action": "created"})
             store.put(pid, d)
@@ -118,6 +150,8 @@ def route(store, method, path, body):
     if not rest:
         if method == "GET": return 200, None, d
         if method == "PUT":
+            if d["meta"].get("example_data") and isinstance(body.get("meta"), dict) and body["meta"].get("illustrative") is False:
+                raise Err(400, "Example data must remain illustrative")
             for k in EDITABLE:
                 if k in body: d[k] = body[k]
             if isinstance(body.get("meta"), dict):
@@ -127,6 +161,9 @@ def route(store, method, path, body):
             d["meta"]["version"] = d["meta"].get("version", 1) + 1
             store.put(pid, d)
             return 200, None, d
+    if method == "GET" and rest == ["public-evidence"]: return 200, None, public_evidence.pack(d)
+    if method == "GET" and rest == ["context"]: return 200, None, {"climate_neutrality": context.green_pathway(d), "related_eu_jrc": context.related_work(d), "blocking_mechanisms": decisions.mechanisms(d), "inducing_mechanisms": decisions.inducing_mechanisms(d)}
+    if method == "GET" and rest == ["ctcn"]: return 200, None, ctcn.generate(d)
     if method == "GET" and rest == ["divergence"]: return 200, None, model.divergence(d)
     if method == "GET" and rest == ["validate"]: return 200, None, {"errors": model.validate(d)}
     if method == "GET" and rest == ["diff"]:
@@ -138,6 +175,11 @@ def route(store, method, path, body):
         text = {"json": lambda: json.dumps(d, indent=1, ensure_ascii=False), "csv": lambda: render.portfolio_csv(d),
                 "functions.csv": lambda: render.functions_csv(d), "report.md": lambda: render.report_md(d),
                 "report.html": lambda: render.report_html(d), "map.svg": lambda: render.svg_map(d),
+                "ctcn-audit.json": lambda: json.dumps(ctcn.generate(d), indent=2, ensure_ascii=False),
+                "catalyst-i.md": lambda: render.catalyst_md(d, "I"),
+                "catalyst-ii.md": lambda: render.catalyst_md(d, "II"),
+                "catalyst-i.json": lambda: json.dumps(render.catalyst(d, "I"), indent=2),
+                "catalyst-ii.json": lambda: json.dumps(render.catalyst(d, "II"), indent=2),
                 "ctcn.md": lambda: render.ctcn_md(d)}[kind]()
         return 200, EXPORTS[kind], text
     if method == "POST" and len(rest) == 2 and rest[0] == "snapshot":
@@ -153,7 +195,8 @@ def route(store, method, path, body):
     if method == "POST" and rest == ["ai"]:
         provider = ai.get_provider()
         if provider is None: raise Err(404, "AI layer is off (set NSI_AI_URL)")
-        try: item = ai.draft(d, provider, body.get("kind", "challenge"))
+        if body.get("kind", "catalyst_i") not in ai.KINDS: raise Err(400, "AI is available only for catalyst_i or catalyst_ii")
+        try: item = ai.draft(d, provider, body.get("kind", "catalyst_i"))
         except OSError as e: raise Err(502, f"AI provider error: {e}")
         store.put(pid, d)
         return 200, None, item
@@ -163,12 +206,13 @@ def route(store, method, path, body):
         except ValueError as e: raise Err(409, str(e))
         store.put(pid, d)
         return 200, None, item
-    if method == "POST" and rest == ["finalize"]:
-        by = str(body.get("by", "")).strip()
-        if not by: raise Err(400, "NDE sign-off name is required")
+    if method == "POST" and rest == ["internal_review"]:
+        by = body.get("by", "")
+        by = by.strip() if isinstance(by, str) else ""
+        if not by: raise Err(400, "reviewer name is required")
         if not d["workshops"].get("ws2"): raise Err(409, "freeze ws2 before validation")
-        d["meta"].update(status="final", signed_off_by=by)
-        d["audit"].append({"at": model.now(), "action": "final sign-off", "by": by})
+        d["meta"].update(status="reviewed", reviewed_by=by)
+        d["audit"].append({"at": model.now(), "action": "internal review (not NDE sign-off)", "by": by})
         store.put(pid, d)
         return 200, None, d
     raise Err(404, "not found")
@@ -178,6 +222,16 @@ def make_handler(store):
     class H(BaseHTTPRequestHandler):
         def _go(self, method):
             try:
+                port = self.server.server_address[1]
+                hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
+                if self.headers.get("Host", "").lower() not in hosts:
+                    raise Err(403, "Host is not an allowed local address")
+                if method in ("PUT", "POST"):
+                    origin = self.headers.get("Origin")
+                    if origin is not None and origin not in {"http://" + h for h in hosts}:
+                        raise Err(403, "Origin is not an allowed local origin")
+                    if self.headers.get_content_type() != "application/json":
+                        raise Err(415, "Content-Type must be application/json")
                 n = int(self.headers.get("Content-Length") or 0)
                 if n > MAX_BODY: raise Err(413, "request too large")
                 body = {}
@@ -191,7 +245,7 @@ def make_handler(store):
                 code, ctype, payload = e.code, None, {"error": e.msg, **e.extra}
             except Exception as e:  # never drop the connection without a response
                 code, ctype, payload = 500, None, {"error": f"{type(e).__name__}: {e}"}
-            data = (payload if isinstance(payload, str) else json.dumps(payload, ensure_ascii=False)).encode()
+            data = payload if isinstance(payload, bytes) else (payload if isinstance(payload, str) else json.dumps(payload, ensure_ascii=False)).encode()
             self.send_response(code)
             self.send_header("Content-Type", (ctype or "application/json") + "; charset=utf-8")
             self.send_header("Content-Length", str(len(data)))

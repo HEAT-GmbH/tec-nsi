@@ -1,4 +1,4 @@
-FUNCTIONS = {
+LEGACY_FUNCTIONS = {
  "F1": ("Knowledge development", ["Public R&D or testing capacity exists for the technology",
         "Local data on resource/performance is available", "Universities run relevant programmes"]),
  "F2": ("Knowledge diffusion & networks", ["Industry-research-government platforms exist",
@@ -25,11 +25,32 @@ INSTRUMENTS = {"F1":"Programme: applied R&D and data collection","F2":"Service: 
  "F3":"Instrument: tariff, auction or procurement scheme + standards","F4":"Project: pilot / regulatory sandbox",
  "F5":"Strategy: sector technology roadmap linked to NDC","F6":"Investment: blended-finance facility + skills programme",
  "F7":"Process: stakeholder dialogue & champion network"}
+# TEC SPM (2023): identifiers are semantic, not interchangeable with v1/v2.
+FUNCTION_FRAMEWORK = "tec-spm-2023"
+FUNCTIONS = {
+ "F1": ("Knowledge development and diffusion", LEGACY_FUNCTIONS["F1"][1]),
+ "F2": ("Entrepreneurial experimentation", LEGACY_FUNCTIONS["F4"][1]),
+ "F3": LEGACY_FUNCTIONS["F3"],
+ "F4": ("Influence on the direction of search", LEGACY_FUNCTIONS["F5"][1]),
+ "F5": ("Resource mobilization", LEGACY_FUNCTIONS["F6"][1]),
+ "F6": ("Legitimation", LEGACY_FUNCTIONS["F7"][1]),
+ "F7": ("Development of positive externalities", ["Shared infrastructure benefits multiple innovators",
+        "Supplier and service clusters support new entrants", "Learning spillovers benefit actors beyond individual projects"]),
+}
+LEGACY_FUNCTION_MAP = {"F1": "F1", "F2": "F1", "F3": "F3", "F4": "F2", "F5": "F4", "F6": "F5", "F7": "F6"}
+_old_levers, _old_instruments = LEVERS.copy(), INSTRUMENTS.copy()
+for old, new in LEGACY_FUNCTION_MAP.items():
+    if old != "F2":
+        LEVERS[new], INSTRUMENTS[new] = _old_levers[old], _old_instruments[old]
+LEVERS["F1"] += ["Intermediation"]
+LEVERS["F7"] = ["Cross-fertilisation", "Synergies", "Intermediation"]
+INSTRUMENTS["F7"] = "Programme: shared infrastructure and supplier learning networks"
 SECTORS = {
+ "urban_mobility_sump":("Municipal SUMP / sustainable urban mobility", "Links municipal mobility planning, public transport, walking and cycling to climate objectives."),
  "energy_storage":("Energy storage (solar PV & battery)","Enables variable renewables and access; high replication in LDCs/SIDS."),
  "agri_water":("Agriculture & water","Core to adaptation and food security; large share of NDC adaptation needs."),
  "buildings":("Buildings & infrastructure","Long-lived assets; lock-in avoidance; resilience co-benefits."),
- "industry":("Cement/steel/chemicals","Hard-to-abate emissions; needs innovation beyond deployment."),
+ "industry":("Low-carbon industry / mining","Hard-to-abate industry and mining value chains; clean energy, hydrogen, water-energy nexus and just transition: Example framing only."),
  "ews":("Early warning systems","Early Warnings for All; high benefit-cost for vulnerable countries."),
  "transport":("Transport","Fast-growing emissions; e-mobility and public transport leapfrogging."),
 }
@@ -39,9 +60,10 @@ MAX_HIGH = 2
 # until the JRC confirms it (see docs/design-debate/05-AGREED-SPEC.md, "Still open" #2).
 SCHEMA_VERSION = 2
 PRIORITIES = ["High", "Medium", "Low"]
-STATUSES = ["draft", "ws1", "ws2", "final"]
+STATUSES = ["draft", "ws1", "ws2", "reviewed"]
 CANDIDATE_COUNTRIES = ["Chile", "Uruguay", "South Africa", "North Macedonia", "Montenegro"]
-EVIDENCE_TYPES = ["NDC", "LT-LEDS", "TNA", "BTR", "other"]
+PORTFOLIO_TAGS = ["Directionality", "Governance", "Resources", "Activities", "SUMP"]
+EVIDENCE_TYPES = ["actor", "activity", "risk", "gap", "NDC", "LT-LEDS", "TNA", "BTR", "other"]
 STAKEHOLDER_GROUPS = ["government", "industry", "academia", "civil_society"]  # custom keys allowed
 # 3x3 portfolio composition grid (JRC TEC33 slide 14). Rows are unlabelled in the deck.
 PORTFOLIO_GRID = {"provisional": True, "row_labels": None,
@@ -116,7 +138,7 @@ STAGES = [
   "prompts": ["What is the first step that is feasible within 12 months?",
               "Which shock would break this pathway, and what is the fallback?"]},
  {"id": 4, "name": "Validation", "who": "NDE",
-  "guide": ["Check that the validation list is empty.", "NDE signs off; status moves to final.",
+  "guide": ["Check that the validation list is empty.", "Record internal review; status moves to reviewed. This is not NDE sign-off.",
             "Export the country report, NSI map and the editable CTCN technical-assistance draft."],
   "agenda": [], "prompts": ["Does the plan reflect national priorities rather than external advice?"]},
 ]

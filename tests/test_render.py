@@ -35,9 +35,12 @@ class RenderTest(unittest.TestCase):
         for i in self.d["portfolio"]:
             self.assertIn(f"<td>{i['id']}</td>", h)
 
-    def test_ctcn_draft_extends_plan(self):
+    def test_ctcn_form_is_separate_from_catalyst(self):
+        self.d["ctcn_decisions"] = {"portfolio_ids": ["P1"], "objective": "Example draft objective", "gap_indexes": []}
         t = render.ctcn_md(self.d)
-        self.assertIn("Catalyst Action Plan", t)
+        for heading in ("Catalyst Action Plan", "Catalyst Plan (I)", "Catalyst Plan (II)", "Optional follow-on pathways", "Related EU / JRC work"):
+            self.assertNotIn(heading, t)
+        self.assertIn("Optional follow-on pathways", render.catalyst_md(self.d, "I"))
         self.assertIn("CTCN technical-assistance request", t)
         self.assertIn("PW1", t)
         self.assertIn("E1 (NDC:", t)

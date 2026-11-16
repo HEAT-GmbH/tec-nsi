@@ -1,69 +1,468 @@
 {
- "schema_version": 2,
- "meta": {"country": "Chile", "sector": "energy_storage", "version": 1, "status": "draft", "illustrative": true},
- "functions": {
-  "F1": {"priority": "Medium", "barriers": [1, 1, 1], "evidence": ["E3"], "notes": "Illustrative.",
-         "group_scores": {"government": {"priority": "Medium", "barriers": [1, 1, 1]},
-                          "industry": {"priority": "Low", "barriers": [1, 0, 1]},
-                          "academia": {"priority": "High", "barriers": [2, 2, 1]},
-                          "civil_society": {"priority": "Medium", "barriers": [1, 1, 2]}}},
-  "F2": {"priority": "Medium", "barriers": [1, 1, 2], "evidence": [], "notes": "",
-         "group_scores": {"government": {"priority": "Medium", "barriers": [1, 1, 1]},
-                          "industry": {"priority": "Medium", "barriers": [1, 1, 2]}}},
-  "F3": {"priority": "High", "barriers": [2, 1, 3], "evidence": ["E1", "E2"], "notes": "Market rules for storage remuneration (illustrative).",
-         "group_scores": {"government": {"priority": "High", "barriers": [2, 1, 2]},
-                          "industry": {"priority": "High", "barriers": [3, 1, 3]},
-                          "academia": {"priority": "Medium", "barriers": [2, 1, 2]},
-                          "civil_society": {"priority": "Medium", "barriers": [1, 1, 1]}}},
-  "F4": {"priority": "Medium", "barriers": [1, 1, 2], "evidence": [], "notes": "", "group_scores": {}},
-  "F5": {"priority": "Low", "barriers": [0, 1, 1], "evidence": ["E1"], "notes": "", "group_scores": {}},
-  "F6": {"priority": "Medium", "barriers": [1, 2, 2], "evidence": [], "notes": "", "group_scores": {}},
-  "F7": {"priority": "High", "barriers": [1, 2, 1], "evidence": ["E4"], "notes": "Local acceptance of transmission and mining (illustrative).",
-         "group_scores": {"government": {"priority": "Medium", "barriers": [1, 1, 1]},
-                          "industry": {"priority": "Medium", "barriers": [1, 2, 1]},
-                          "academia": {"priority": "High", "barriers": [2, 2, 1]},
-                          "civil_society": {"priority": "High", "barriers": [3, 2, 2]}}}
- },
- "multilevel": {
-  "landscape": [{"trend": "Global battery cost decline", "direction": "falling", "horizon": "2030"},
-                {"trend": "Critical-minerals demand (lithium)", "direction": "rising", "horizon": "2035"},
-                {"trend": "Drought reducing hydro output", "direction": "rising", "horizon": "2040"}],
-  "regime": [{"actor": "Grid operator", "role": "System dispatch and market rules", "stance": "supportive"},
-             {"actor": "Thermal generators", "role": "Incumbent capacity providers", "stance": "resistant"},
-             {"actor": "Energy ministry", "role": "Policy and coal phase-out", "stance": "supportive"}],
-  "niche": [{"initiative": "Solar-plus-storage plants in the north", "function": "F4"},
-            {"initiative": "University battery and lithium research centre", "function": "F1"}]
- },
- "maturity": {"system": "acceleration", "functions": {"F1": "acceleration", "F3": "emergence", "F7": "emergence"}},
- "portfolio": [
-  {"id": "P1", "name": "Storage remuneration in market rules", "element": "Coordination", "cell": "Instruments",
-   "functions": ["F3"], "level": "regime", "owner": "Energy ministry / regulator", "status": "proposed", "source": "illustrative", "shocks": []},
-  {"id": "P2", "name": "Storage capacity auctions", "element": "Funding & resources", "cell": "Investment",
-   "functions": ["F3", "F6"], "level": "regime", "owner": "Energy ministry", "status": "existing", "source": "illustrative", "shocks": []},
-  {"id": "P3", "name": "Long-duration storage demonstration projects", "element": "Experimentation", "cell": "Projects",
-   "functions": ["F4", "F1"], "level": "niche", "owner": "Development agency", "status": "proposed", "source": "illustrative", "shocks": []},
-  {"id": "P4", "name": "Community benefit-sharing process", "element": "Collective agency", "cell": "Processes",
-   "functions": ["F7"], "level": "regime", "owner": "Regional governments", "status": "proposed", "source": "illustrative", "shocks": []},
-  {"id": "P5", "name": "Storage technician training", "element": "Skills & training", "cell": "Programmes",
-   "functions": ["F6"], "level": "niche", "owner": "Technical colleges", "status": "proposed", "source": "illustrative", "shocks": []},
-  {"id": "P6", "name": "Energy transition strategy update", "element": "Synergies", "cell": "Strategies",
-   "functions": ["F5", "F7"], "level": "landscape", "owner": "Energy ministry", "status": "existing", "source": "illustrative", "shocks": []},
-  {"id": "P7", "name": "Industry-research storage platform", "element": "Intermediation", "cell": "Services",
-   "functions": ["F2"], "level": "niche", "owner": "Innovation agency", "status": "proposed", "source": "illustrative", "shocks": []}
- ],
- "pathways": [
-  {"id": "PW1", "name": "Market-led scale-up", "phases": [
-    {"name": "Rules", "items": ["P1"]}, {"name": "Auctions", "items": ["P2", "P5"]}, {"name": "Scale", "items": ["P3"]}]},
-  {"id": "PW2", "name": "Acceptance first", "phases": [
-    {"name": "Dialogue", "items": ["P4", "P6"]}, {"name": "Demonstrate", "items": ["P3", "P7"]}]}
- ],
- "foresight": [{"driver": "Battery cost halves by 2030", "horizon": "2030", "implication": "Auction ceilings need revision"}],
- "evidence": [
-  {"id": "E1", "type": "NDC", "title": "NDC mitigation target (illustrative)", "excerpt": "Illustrative excerpt: economy-wide emissions budget and coal phase-out commitment."},
-  {"id": "E2", "type": "LT-LEDS", "title": "Long-term strategy (illustrative)", "excerpt": "Illustrative excerpt: storage named as an enabler of high renewable shares."},
-  {"id": "E3", "type": "TNA", "title": "Technology needs (illustrative)", "excerpt": "Illustrative excerpt: research capacity in batteries and lithium processing."},
-  {"id": "E4", "type": "BTR", "title": "Transparency report (illustrative)", "excerpt": "Illustrative excerpt: social conflict around energy infrastructure siting."}
- ],
- "workshops": {"ws1": null, "ws2": null, "log": []},
- "stress_results": [], "ai_drafts": [], "audit": []
+  "schema_version": 2,
+  "meta": {
+    "country": "Chile",
+    "sector": "energy_storage",
+    "version": 1,
+    "status": "draft",
+    "illustrative": true
+  },
+  "functions": {
+    "F1": {
+      "priority": "Medium",
+      "barriers": [
+        1,
+        1,
+        1
+      ],
+      "evidence": [
+        "E3"
+      ],
+      "notes": "Illustrative.",
+      "group_scores": {
+        "government": {
+          "priority": "Medium",
+          "barriers": [
+            1,
+            1,
+            1
+          ]
+        },
+        "industry": {
+          "priority": "Low",
+          "barriers": [
+            1,
+            0,
+            1
+          ]
+        },
+        "academia": {
+          "priority": "High",
+          "barriers": [
+            2,
+            2,
+            1
+          ]
+        },
+        "civil_society": {
+          "priority": "Medium",
+          "barriers": [
+            1,
+            1,
+            2
+          ]
+        }
+      }
+    },
+    "F2": {
+      "priority": "Medium",
+      "barriers": [
+        1,
+        1,
+        2
+      ],
+      "evidence": [],
+      "notes": "",
+      "group_scores": {
+        "government": {
+          "priority": "Medium",
+          "barriers": [
+            1,
+            1,
+            1
+          ]
+        },
+        "industry": {
+          "priority": "Medium",
+          "barriers": [
+            1,
+            1,
+            2
+          ]
+        }
+      }
+    },
+    "F3": {
+      "priority": "High",
+      "barriers": [
+        2,
+        1,
+        3
+      ],
+      "evidence": [
+        "E1",
+        "E2"
+      ],
+      "notes": "Market rules for storage remuneration (illustrative).",
+      "group_scores": {
+        "government": {
+          "priority": "High",
+          "barriers": [
+            2,
+            1,
+            2
+          ]
+        },
+        "industry": {
+          "priority": "High",
+          "barriers": [
+            3,
+            1,
+            3
+          ]
+        },
+        "academia": {
+          "priority": "Medium",
+          "barriers": [
+            2,
+            1,
+            2
+          ]
+        },
+        "civil_society": {
+          "priority": "Medium",
+          "barriers": [
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    "F4": {
+      "priority": "Medium",
+      "barriers": [
+        1,
+        1,
+        2
+      ],
+      "evidence": [],
+      "notes": "",
+      "group_scores": {}
+    },
+    "F5": {
+      "priority": "Low",
+      "barriers": [
+        0,
+        1,
+        1
+      ],
+      "evidence": [
+        "E1"
+      ],
+      "notes": "",
+      "group_scores": {}
+    },
+    "F6": {
+      "priority": "Medium",
+      "barriers": [
+        1,
+        2,
+        2
+      ],
+      "evidence": [],
+      "notes": "",
+      "group_scores": {}
+    },
+    "F7": {
+      "priority": "High",
+      "barriers": [
+        1,
+        2,
+        1
+      ],
+      "evidence": [
+        "E4"
+      ],
+      "notes": "Local acceptance of transmission and mining (illustrative).",
+      "group_scores": {
+        "government": {
+          "priority": "Medium",
+          "barriers": [
+            1,
+            1,
+            1
+          ]
+        },
+        "industry": {
+          "priority": "Medium",
+          "barriers": [
+            1,
+            2,
+            1
+          ]
+        },
+        "academia": {
+          "priority": "High",
+          "barriers": [
+            2,
+            2,
+            1
+          ]
+        },
+        "civil_society": {
+          "priority": "High",
+          "barriers": [
+            3,
+            2,
+            2
+          ]
+        }
+      }
+    }
+  },
+  "multilevel": {
+    "landscape": [
+      {
+        "trend": "Global battery cost decline",
+        "direction": "falling",
+        "horizon": "2030"
+      },
+      {
+        "trend": "Critical-minerals demand (lithium)",
+        "direction": "rising",
+        "horizon": "2035"
+      },
+      {
+        "trend": "Drought reducing hydro output",
+        "direction": "rising",
+        "horizon": "2040"
+      }
+    ],
+    "regime": [
+      {
+        "actor": "Grid operator",
+        "role": "System dispatch and market rules",
+        "stance": "supportive"
+      },
+      {
+        "actor": "Thermal generators",
+        "role": "Incumbent capacity providers",
+        "stance": "resistant"
+      },
+      {
+        "actor": "Energy ministry",
+        "role": "Policy and coal phase-out",
+        "stance": "supportive"
+      }
+    ],
+    "niche": [
+      {
+        "initiative": "Solar-plus-storage plants in the north",
+        "function": "F4"
+      },
+      {
+        "initiative": "University battery and lithium research centre",
+        "function": "F1"
+      }
+    ]
+  },
+  "maturity": {
+    "system": "acceleration",
+    "functions": {
+      "F1": "acceleration",
+      "F3": "emergence",
+      "F7": "emergence"
+    }
+  },
+  "portfolio": [
+    {
+      "id": "P1",
+      "name": "Storage remuneration in market rules",
+      "element": "Coordination",
+      "cell": "Instruments",
+      "functions": [
+        "F3"
+      ],
+      "level": "regime",
+      "owner": "Energy ministry / regulator",
+      "status": "proposed",
+      "source": "illustrative",
+      "shocks": []
+    },
+    {
+      "id": "P2",
+      "name": "Storage capacity auctions",
+      "element": "Funding & resources",
+      "cell": "Investment",
+      "functions": [
+        "F3",
+        "F6"
+      ],
+      "level": "regime",
+      "owner": "Energy ministry",
+      "status": "existing",
+      "source": "illustrative",
+      "shocks": []
+    },
+    {
+      "id": "P3",
+      "name": "Long-duration storage demonstration projects",
+      "element": "Experimentation",
+      "cell": "Projects",
+      "functions": [
+        "F4",
+        "F1"
+      ],
+      "level": "niche",
+      "owner": "Development agency",
+      "status": "proposed",
+      "source": "illustrative",
+      "shocks": []
+    },
+    {
+      "id": "P4",
+      "name": "Community benefit-sharing process",
+      "element": "Collective agency",
+      "cell": "Processes",
+      "functions": [
+        "F7"
+      ],
+      "level": "regime",
+      "owner": "Regional governments",
+      "status": "proposed",
+      "source": "illustrative",
+      "shocks": []
+    },
+    {
+      "id": "P5",
+      "name": "Storage technician training",
+      "element": "Skills & training",
+      "cell": "Programmes",
+      "functions": [
+        "F6"
+      ],
+      "level": "niche",
+      "owner": "Technical colleges",
+      "status": "proposed",
+      "source": "illustrative",
+      "shocks": []
+    },
+    {
+      "id": "P6",
+      "name": "Energy transition strategy update",
+      "element": "Synergies",
+      "cell": "Strategies",
+      "functions": [
+        "F5",
+        "F7"
+      ],
+      "level": "landscape",
+      "owner": "Energy ministry",
+      "status": "existing",
+      "source": "illustrative",
+      "shocks": []
+    },
+    {
+      "id": "P7",
+      "name": "Industry-research storage platform",
+      "element": "Intermediation",
+      "cell": "Services",
+      "functions": [
+        "F2"
+      ],
+      "level": "niche",
+      "owner": "Innovation agency",
+      "status": "proposed",
+      "source": "illustrative",
+      "shocks": []
+    }
+  ],
+  "pathways": [
+    {
+      "id": "PW1",
+      "name": "Market-led scale-up",
+      "phases": [
+        {
+          "name": "Rules",
+          "items": [
+            "P1"
+          ]
+        },
+        {
+          "name": "Auctions",
+          "items": [
+            "P2",
+            "P5"
+          ]
+        },
+        {
+          "name": "Scale",
+          "items": [
+            "P3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PW2",
+      "name": "Acceptance first",
+      "phases": [
+        {
+          "name": "Dialogue",
+          "items": [
+            "P4",
+            "P6"
+          ]
+        },
+        {
+          "name": "Demonstrate",
+          "items": [
+            "P3",
+            "P7"
+          ]
+        }
+      ]
+    }
+  ],
+  "foresight": [
+    {
+      "driver": "Battery cost halves by 2030",
+      "horizon": "2030",
+      "implication": "Auction ceilings need revision"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "type": "NDC",
+      "title": "NDC mitigation target (illustrative)",
+      "excerpt": "Example data: source required to assess this diagnostic hypothesis; no factual finding or quantified target asserted.",
+      "url": "[URL required]",
+      "accessed": "[date required]"
+    },
+    {
+      "id": "E2",
+      "type": "LT-LEDS",
+      "title": "Long-term strategy (illustrative)",
+      "excerpt": "Example data: source required to assess this diagnostic hypothesis; no factual finding or quantified target asserted.",
+      "url": "[URL required]",
+      "accessed": "[date required]"
+    },
+    {
+      "id": "E3",
+      "type": "TNA",
+      "title": "Technology Needs Assessment (TNA) and Technology Action Plan (TAP) for Chile`s NDC implementation",
+      "excerpt": "Public CTCN/UNEP metadata identifies a Chile technology needs assessment and technology action plan for NDC implementation. This does not establish storage performance or NSI scores.",
+      "url": "https://www.ctc-n.org/technical-assistance/projects/technology-needs-assessment-tna-and-technology-action-plan-tap-chiles",
+      "accessed": "2026-10-28"
+    },
+    {
+      "id": "E4",
+      "type": "BTR",
+      "title": "Transparency report (illustrative)",
+      "excerpt": "Example data: source required to assess this diagnostic hypothesis; no factual finding or quantified target asserted.",
+      "url": "[URL required]",
+      "accessed": "[date required]"
+    }
+  ],
+  "workshops": {
+    "ws1": null,
+    "ws2": null,
+    "log": []
+  },
+  "stress_results": [],
+  "ai_drafts": [],
+  "audit": [],
+  "legacy": true
 }

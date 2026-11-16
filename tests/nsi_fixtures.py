@@ -9,7 +9,8 @@ EXAMPLES = os.path.join(ROOT, "examples")
 
 def load(name):
     with open(os.path.join(EXAMPLES, name), encoding="utf-8") as f:
-        return json.load(f)
+        d = json.load(f)
+    return model.migrate_functions(d) if "meta" in d else d
 
 
 def item(pid, element="Knowledge", cell="Services", functions=("F1",), level="niche", shocks=()):

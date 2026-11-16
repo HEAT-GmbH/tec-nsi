@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Activity" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>Activity</title>
+  <circle cx="12" cy="12" r="3"/>
+      <path d="M12 5v2.2M12 16.8V19M5 12h2.2M16.8 12H19"/>
+      <path d="M7.05 7.05l1.55 1.55M15.4 15.4l1.55 1.55M7.05 16.95l1.55-1.55M15.4 8.6l1.55-1.55"/>
+</svg>

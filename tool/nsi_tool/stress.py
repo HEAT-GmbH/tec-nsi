@@ -48,18 +48,18 @@ def check_maturity(d):
     mat = d.get("maturity") or {}
     mfs = mat.get("functions") or {}
     sys_early = mat.get("system") == early
-    fn_early = [f for f in ("F1", "F3", "F4") if mfs.get(f) == early]
+    fn_early = [f for f in ("F1", "F3", "F2") if mfs.get(f) == early]
     if not sys_early and not fn_early:
         return []
     fs = d["functions"]
-    weak = [f for f in ("F1", "F4") if max(fs[f].get("barriers") or [0]) >= 2]
+    weak = [f for f in ("F1", "F2") if max(fs[f].get("barriers") or [0]) >= 2]
     f3 = [i["id"] for i in d["portfolio"] if "F3" in i.get("functions", [])]
-    f14 = [i["id"] for i in d["portfolio"] if {"F1", "F4"} & set(i.get("functions", []))]
-    if weak and len(f3) > len(f14):
+    f12 = [i["id"] for i in d["portfolio"] if {"F1", "F2"} & set(i.get("functions", []))]
+    if weak and len(f3) > len(f12):
         scope = f"System is in '{early}'" if sys_early else f"{', '.join(fn_early)} in '{early}'"
         return [R("maturity_mismatch", "medium", weak + f3,
                   f"{scope} with barriers >=2 in {', '.join(weak)}, but the portfolio leans on "
-                  f"F3 market formation ({len(f3)} items vs {len(f14)} for F1/F4). Build knowledge and "
+                  f"F3 market formation ({len(f3)} items vs {len(f12)} for F1/F2). Build knowledge and "
                   "experimentation before scaling markets.")]
     return []
 

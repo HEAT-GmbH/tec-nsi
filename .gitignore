@@ -2,3 +2,10 @@ __pycache__/
 *.pyc
 .DS_Store
 data/projects/
+
+# local design refs (not for commit)
+_design/
+_design_stitch_bundle.tgz
+
+_design_visualize_bundle.tgz
+_design_stitch_bundle.tgz

@@ -87,10 +87,11 @@ class LegacyAndFixturesTest(unittest.TestCase):
         d = model.migrate(legacy)
         self.assertEqual(model.validate(d), [])
         self.assertEqual(d["functions"]["F3"]["barriers"], [2, 3, 2])
-        self.assertEqual(model.to_legacy(d)["priorities"], legacy["priorities"])
+        self.assertEqual(d["functions"]["F2"]["priority"], legacy["priorities"]["F4"])
+        self.assertEqual(d["legacy_function_archive"]["document"]["functions"]["F7"]["priority"], legacy["priorities"]["F7"])
 
     def test_fixtures_validate_and_are_illustrative(self):
-        for name in ("gambia_energy_storage_v2.json", "chile_energy_storage.json"):
+        for name in ("gambia_energy_storage_v2.json", "chile_energy_storage.json", "montenegro_sump.json"):
             d = load(name)
             self.assertEqual(model.validate(d), [], name)
             self.assertTrue(d["meta"]["illustrative"], name)
@@ -121,8 +122,8 @@ class SnapshotDiffTest(unittest.TestCase):
     def test_divergence(self):
         d = clone(load("chile_energy_storage.json"))
         rows = {r["function"]: r for r in model.divergence(d)}
-        self.assertTrue(rows["F7"]["flag"])
-        self.assertEqual(rows["F7"]["spread"], round(7 / 3 - 1, 2))
+        self.assertTrue(rows["F6"]["flag"])
+        self.assertEqual(rows["F6"]["spread"], round(7 / 3 - 1, 2))
         self.assertFalse(rows["F4"]["flag"])
 
 
