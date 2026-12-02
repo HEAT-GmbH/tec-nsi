@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tool"))
-from nsi_tool import server, render, stress, model, ctcn, context, public_evidence, decisions  # noqa: E402
+from nsi_tool import server, render, stress, model, ctcn, context, public_evidence, decisions, good_practices, progression_qa  # noqa: E402
 
 DIST = ROOT / "dist-pages"
 WORKER = ROOT / "worker"
@@ -46,6 +46,8 @@ def build():
             projects[pid] = doc
             computed[pid] = {
                 "public_evidence": public_evidence.pack(doc),
+                "good_practices": good_practices.for_project(doc),
+                "progression_qa": progression_qa.run(doc),
                 "context": {
                     "climate_neutrality": context.green_pathway(doc),
                     "related_eu_jrc": context.related_work(doc),

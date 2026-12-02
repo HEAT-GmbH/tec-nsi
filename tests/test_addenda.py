@@ -94,7 +94,7 @@ class AddendaTest(unittest.TestCase):
                 self.assertEqual(obj['accepted_ai'],[])
 
     def test_ai_only_two_kinds_and_human_acceptance(self):
-        self.assertEqual(set(ai.KINDS),{'catalyst_i','catalyst_ii'})
+        self.assertEqual(set(ai.KINDS),{'catalyst_i','catalyst_ii','progression_qa'})
         with self.assertRaises(ValueError): ai.draft(self.d,ai.Stub('x'),kind='narrative')
         seen=[]
         draft=ai.draft(self.d,lambda msgs: seen.append(json.loads(msgs[1]['content'])) or 'Capacity gap. [Source: functions.F5.barriers]\n',kind='catalyst_i')

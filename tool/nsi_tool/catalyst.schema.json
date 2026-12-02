@@ -11,7 +11,8 @@
     "kind": {
       "enum": [
         "catalyst_i",
-        "catalyst_ii"
+        "catalyst_ii",
+        "progression_qa"
       ]
     },
     "claims": {

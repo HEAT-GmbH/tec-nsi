@@ -6,7 +6,7 @@ import json, os, re, urllib.request
 from pathlib import Path
 SCHEMA = json.loads(Path(__file__).with_name("catalyst.schema.json").read_text())
 from .model import now
-from . import stress
+from . import stress, progression_qa
 
 PRESETS = {
     "ollama": {"url": "http://localhost:11434/v1/chat/completions", "model": "llama3.1"},
@@ -14,8 +14,9 @@ PRESETS = {
     "gemini": {"url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", "model": "gemini-2.5-flash"},
 }
 KINDS = {
-    "catalyst_i": "Assessment → Catalyst Plan (I), input to JRC Workshop 1. Use structure, functions, evidence and coverage gaps.",
-    "catalyst_ii": "Stress-test → Catalyst Plan (II), input to JRC Workshop 2. Use fresh deterministic stress results to refine the portfolio.",
+    "catalyst_i": "Assessment -> Catalyst Plan (I), input to JRC Workshop 1. Use structure, functions, evidence and coverage gaps.",
+    "catalyst_ii": "Stress-test -> Catalyst Plan (II), input to JRC Workshop 2. Use fresh deterministic stress results to refine the portfolio.",
+    "progression_qa": "Stage 1 -> Stage 2 -> Stage 3 semantic QA. Check whether Stage 2 portfolio items truly address Stage 1 severe barriers and resistant actors, whether international suggestions are adapted locally, and whether Stage 3 pathways respect maturity sequencing.",
 }
 SYSTEM = ("You review a National System of Innovation (NSI) mapping for a UNFCCC TEC pilot. Use ONLY the "
           "project JSON, stress-test results and evidence given; you have no web access. Challenge assumptions, "
@@ -59,13 +60,15 @@ def get_provider():
     return OpenAICompatible(p["url"], os.environ.get("NSI_AI_MODEL") or p["model"], os.environ.get("NSI_AI_KEY"))
 
 
-def messages(d, stress_results, kind="catalyst_i"):
+def messages(d, stress_results, kind="catalyst_i", qa_report=None):
     ctx = {k: d[k] for k in ("meta", "functions", "multilevel", "maturity", "portfolio", "pathways", "foresight")}
     task = KINDS[kind]
     ctx.update({k: d.get(k) for k in ("geo_level", "geo_name", "parent_project_id", "structure", "sump_stages", "sump_gaps", "assumptions")})
+    payload = {"task": kind, "project": ctx, "stress_results": stress_results, "evidence": d.get("evidence", [])}
+    if qa_report is not None:
+        payload["progression_qa"] = qa_report
     return [{"role": "system", "content": f"{SYSTEM} Task ({kind}): {task}. Return ONLY JSON matching this schema; use sources arrays instead of inline citations: {json.dumps(SCHEMA)}"},
-            {"role": "user", "content": json.dumps({"task": kind, "project": ctx, "stress_results": stress_results,
-                                                    "evidence": d.get("evidence", [])}, ensure_ascii=False)}]
+            {"role": "user", "content": json.dumps(payload, ensure_ascii=False)}]
 
 
 def evidence_record(d, ref):
@@ -81,6 +84,11 @@ def resolves(d, ref):
     if re.fullmatch(r"P\d+", ref): ref = "portfolio." + ref
     if re.fullmatch(r"portfolio\.P\d+", ref):
         return any(p.get("id") == ref.split(".")[1] for p in d.get("portfolio", []))
+    if re.fullmatch(r"pathways\.PW\d+", ref):
+        return any(p.get("id") == ref.split(".")[1] for p in d.get("pathways", []))
+    if re.fullmatch(r"progression_qa\.QA-\d{2}", ref):
+        cid = ref.split(".")[1]
+        return any(c.get("id") == cid for c in progression_qa.run(d).get("checks", []))
     if re.fullmatch(r"sump_gaps\.\d+", ref):
         return int(ref.split(".")[1]) < len(d.get("sump_gaps", []))
     if re.fullmatch(r"stress_results\.[a-z_]+", ref):
@@ -157,8 +165,10 @@ def validate_output(d, obj, kind):
 
 def draft(d, provider, kind="catalyst_i"):
     """Ask the provider for a draft and append it to d['ai_drafts'] (pending, or rejected if uncited)."""
-    if kind not in KINDS: raise ValueError("AI is available only at the two Catalyst points")
-    text = provider(messages(d, stress.run(d) if kind == "catalyst_ii" else [], kind))
+    if kind not in KINDS: raise ValueError("AI is available only for catalyst_i, catalyst_ii, or progression_qa")
+    sr = stress.run(d) if kind in ("catalyst_ii", "progression_qa") else []
+    qa = progression_qa.run(d) if kind == "progression_qa" else None
+    text = provider(messages(d, sr, kind, qa_report=qa))
     obj = None
     schema_errors = []
     if getattr(provider, "structured_output", False) or text.lstrip().startswith("{"):

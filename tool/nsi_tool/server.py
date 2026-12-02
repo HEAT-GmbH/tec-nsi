@@ -4,7 +4,7 @@ import hmac, json, os, re, threading
 from http.cookies import SimpleCookie
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import parse_qs, urlparse
-from . import copy_text, public_evidence, decisions, framework, model, stress, render, ai, ctcn, references, context
+from . import copy_text, public_evidence, decisions, framework, model, stress, render, ai, ctcn, references, context, good_practices, progression_qa
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(HERE, "web")
@@ -164,6 +164,8 @@ def route(store, method, path, body):
             store.put(pid, d)
             return 200, None, d
     if method == "GET" and rest == ["public-evidence"]: return 200, None, public_evidence.pack(d)
+    if method == "GET" and rest == ["good-practices"]: return 200, None, good_practices.for_project(d)
+    if method == "GET" and rest == ["progression-qa"]: return 200, None, progression_qa.run(d)
     if method == "GET" and rest == ["context"]: return 200, None, {"climate_neutrality": context.green_pathway(d), "related_eu_jrc": context.related_work(d), "blocking_mechanisms": decisions.mechanisms(d), "inducing_mechanisms": decisions.inducing_mechanisms(d)}
     if method == "GET" and rest == ["ctcn"]: return 200, None, ctcn.generate(d)
     if method == "GET" and rest == ["divergence"]: return 200, None, model.divergence(d)
@@ -197,7 +199,7 @@ def route(store, method, path, body):
     if method == "POST" and rest == ["ai"]:
         provider = ai.get_provider()
         if provider is None: raise Err(404, "AI layer is off (set NSI_AI_URL)")
-        if body.get("kind", "catalyst_i") not in ai.KINDS: raise Err(400, "AI is available only for catalyst_i or catalyst_ii")
+        if body.get("kind", "catalyst_i") not in ai.KINDS: raise Err(400, "AI is available only for catalyst_i, catalyst_ii, or progression_qa")
         try: item = ai.draft(d, provider, body.get("kind", "catalyst_i"))
         except OSError as e: raise Err(502, f"AI provider error: {e}")
         store.put(pid, d)

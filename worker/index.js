@@ -79,6 +79,8 @@ async function handleApi(request, parts) {
   }
   if (method === "GET" && rest.length === 1) {
     if (rest[0] === "public-evidence") return j(comp.public_evidence);
+    if (rest[0] === "good-practices") return j(comp.good_practices);
+    if (rest[0] === "progression-qa") return j(comp.progression_qa);
     if (rest[0] === "context") return j(comp.context);
     if (rest[0] === "ctcn") return j(comp.ctcn);
     if (rest[0] === "divergence") return j(computeDivergence(doc));
