@@ -25,15 +25,15 @@ python -m nsi_tool framework          # print functions, portfolio elements, sec
 ```
 You only need Python 3.9 or later; the tool has no other dependencies.
 
-## Web app (MVP of `docs/design-debate/05-AGREED-SPEC.md`)
+## Web app (UX redesign + CLIMTEC Water Resilience)
 ```bash
 cd tool
-python -m nsi_tool serve              # http://127.0.0.1:8765  (--port N, --data DIR)
+python -m nsi_tool serve              # http://127.0.0.1:8765  (--port N, --host H, --data DIR)
 ```
-It runs offline on one laptop, binds to localhost only, and keeps one JSON file per project in `data/projects/`.
-The app adds missing **Example data** fixtures without overwriting user work: Montenegro national SUMP, Podgorica city SUMP, and `examples/chile_antofagasta_industry.json` (Chile national context → Antofagasta regional low-carbon industry). Chile energy-storage and Gambia files remain legacy fixtures, hidden from the picker. Earlier illustrative copies in existing stores are also hidden without rewriting them.
+It runs offline on one laptop by default, binds to `127.0.0.1` unless `--host` / `NSI_HOST` is set, and keeps one JSON file per project in `data/projects/`. For gated preview hosting behind Cloudflare Access Email OTP or an access code, see `docs/STAGING_DEPLOY.md` and `Dockerfile`.
+The app adds missing **Example data** fixtures without overwriting user work: Montenegro national SUMP, Podgorica city SUMP, `examples/chile_water_resilience.json` (CLIMTEC Water Resilience entry point with JRC 15 STEEP Horizon Scanning factors and multi-group scores), and `examples/chile_antofagasta_industry.json` (Chile national context to Antofagasta regional low-carbon industry). Chile energy-storage and Gambia files remain legacy fixtures, hidden from the picker.
 
-The tabs follow the workflow:
+The unified sticky stepper guides users through the full workflow (with **Projector mode** via shortcut `P` and a **Text-only header** toggle / `?logos=text` for external calls while partner logo clearance is pending):
 - **0 Evidence pack:** sector rationale, evidence excerpts (NDC, LT-LEDS, TNA, BTR) and draft F1–F7 scores.
 - **1 Workshop 1:** projector mode with one function per screen, a score for each stakeholder group, the divergence view, the multilevel map and the maturity phase, then freeze WS1.
 - **2 Portfolio and stress-test:** the 9-element × 3×3 grid editor, Layer A checks with 6 shock scenarios, and optional AI drafts.

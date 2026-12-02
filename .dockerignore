@@ -1,0 +1,11 @@
+.git
+_ux
+_briefs
+_design
+_ctcn-chile-antofagasta
+*.tgz
+output
+data/projects
+__pycache__
+*.pyc
+.DS_Store

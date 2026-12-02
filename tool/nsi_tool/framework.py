@@ -46,6 +46,7 @@ LEVERS["F1"] += ["Intermediation"]
 LEVERS["F7"] = ["Cross-fertilisation", "Synergies", "Intermediation"]
 INSTRUMENTS["F7"] = "Programme: shared infrastructure and supplier learning networks"
 SECTORS = {
+ "water_resilience":("Water resilience (CLIMTEC entry point)","Links climate adaptation with industry, economic development, water-energy-food nexus and infrastructure; anchoring topic for UNFCCC TEC and EC JRC CLIMTEC pilots."),
  "urban_mobility_sump":("Municipal SUMP / sustainable urban mobility", "Links municipal mobility planning, public transport, walking and cycling to climate objectives."),
  "energy_storage":("Energy storage (solar PV & battery)","Enables variable renewables and access; high replication in LDCs/SIDS."),
  "agri_water":("Agriculture & water","Core to adaptation and food security; large share of NDC adaptation needs."),
@@ -53,6 +54,32 @@ SECTORS = {
  "industry":("Low-carbon industry / mining","Hard-to-abate industry and mining value chains; clean energy, hydrogen, water-energy nexus and just transition: Example framing only."),
  "ews":("Early warning systems","Early Warnings for All; high benefit-cost for vulnerable countries."),
  "transport":("Transport","Fast-growing emissions; e-mobility and public transport leapfrogging."),
+}
+# JRC Horizon Scanning Water Resilience poster (doi:10.2760/2797889, 2026) mapped to TEC SPM 2023 F1-F7.
+WATER_RESILIENCE_STEEP = {
+ "source": "EC JRC Horizon Scanning poster 1/3: Water Resilience (Matti et al., 2026, doi:10.2760/2797889)",
+ "factors": [
+  {"dim": "Social", "name": "Digital-water skills deficit", "functions": ["F5", "F1"], "note": "Targeted upskilling is a prerequisite for uptake of resilient digital water tools."},
+  {"dim": "Social", "name": "Uneven awareness and knowledge diffusion", "functions": ["F1", "F6"], "note": "Local actors often lack visibility on integrated approaches and available funding."},
+  {"dim": "Social", "name": "Local utility and municipal coordination", "functions": ["F4", "F7"], "note": "Overlapping mandates between municipalities and utilities slow scaling of pilots."},
+  {"dim": "Technological", "name": "Integrated data platforms", "functions": ["F1", "F7"], "note": "Federated data spaces and satellite observations require shared standards and trust."},
+  {"dim": "Technological", "name": "Pollution-control and resource-recovery tech", "functions": ["F2", "F3"], "note": "Biotechnologies and recovery tools face maturity and regulatory hurdles."},
+  {"dim": "Technological", "name": "Innovation hubs and water-energy-food nexus", "functions": ["F2", "F7"], "note": "Existing hubs accelerate proof-of-concept but struggle to cross into commercial deployment."},
+  {"dim": "Environmental", "name": "Water resources and climate stressors", "functions": ["F4"], "note": "Declining groundwater, sea-level rise and extreme events create compound cross-sector risks."},
+  {"dim": "Environmental", "name": "Nature-based solutions (NbS)", "functions": ["F2", "F6"], "note": "Multiple co-benefits exist, but site specificity, land fragmentation and uncertain long-term funding limit scaling."},
+  {"dim": "Environmental", "name": "Micro- and nano-plastics pollution", "functions": ["F1", "F4"], "note": "Growing detection raises public health and monitoring requirements."},
+  {"dim": "Economic", "name": "Financing gaps and valley of death", "functions": ["F5", "F3"], "note": "Mid-TRL innovations remain stranded between research and market without de-risking instruments."},
+  {"dim": "Economic", "name": "Ageing infrastructure and tariff costs", "functions": ["F5", "F3"], "note": "Legacy O&M costs divert budgets from smart upgrades while tariffs lag scarcity costs."},
+  {"dim": "Economic", "name": "Emerging business models and market fragmentation", "functions": ["F3", "F2"], "note": "Outcome-based models show promise, but fragmented markets raise transaction costs."},
+  {"dim": "Political", "name": "Regulatory lag", "functions": ["F4", "F6"], "note": "Technological change outpaces policy frameworks, deterring private investment."},
+  {"dim": "Political", "name": "Cross-border and basin governance", "functions": ["F4", "F7"], "note": "Fragmented basin governance impedes coordinated resilience targets."},
+  {"dim": "Political", "name": "Data governance and cybersecurity", "functions": ["F6", "F1"], "note": "Unaligned rules on data ownership, privacy and cyber risk reduce trust in shared platforms."},
+ ],
+ "narratives": [
+  "Human centricity: embed equity, affordability and citizen participation alongside efficiency.",
+  "Sustainability: pair nature-based solutions and circularity with governance and awareness.",
+  "Resilience: combine adaptive governance, digital monitoring and long-term operational capacity.",
+ ],
 }
 MAX_HIGH = 2
 

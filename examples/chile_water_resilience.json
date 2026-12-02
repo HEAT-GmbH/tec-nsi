@@ -1,0 +1,760 @@
+{
+  "schema_version": 2,
+  "geo_level": "national",
+  "geo_name": "",
+  "parent_project_id": null,
+  "structure": {
+    "actors": [
+      "Example data: Ministry of Science, Technology, Knowledge and Innovation (MinCiencia), Agency for Sustainability and Climate Change (ASCC / NDE Chile), water and environment agencies, regional governments, utilities, mining and agri-food associations, universities and start-ups (scoping pending 10 Dec kickoff)"
+    ],
+    "institutions": [
+      "Example data: review Chile NDC, NAP, BTR, TNA/TAP (CTCN 2021000010), basin governance frameworks and science-innovation programmes; legal alignment requires Chilean verification"
+    ],
+    "networks": [
+      "Example data: Consejo CTCI, Universidad de Chile, FAO Chile Green Cities network, regional innovation hubs and public-private clean-technology intermediaries"
+    ],
+    "technologies": [
+      "Example data: digital water monitoring and federated basin data platforms, industrial water reuse and desalination-energy interfaces, nature-based urban water solutions, precision irrigation and resource recovery"
+    ]
+  },
+  "sump_stages": [],
+  "sump_gaps": [
+    {
+      "text": "Example data: Fragmented basin and sector data platforms limit cross-sector monitoring across urban utilities, agriculture and mining water users.",
+      "functions": [
+        "F1",
+        "F7"
+      ]
+    },
+    {
+      "text": "Example data: Mid-TRL water-reuse, smart-metering and nature-based solution pilots face valley-of-death financing gaps between demonstration and scale.",
+      "functions": [
+        "F2",
+        "F5"
+      ]
+    },
+    {
+      "text": "Example data: Market fragmentation and tariff/procurement rules slow uptake of outcome-based water-efficiency services for municipalities and SMEs.",
+      "functions": [
+        "F3",
+        "F4"
+      ]
+    },
+    {
+      "text": "Example data: Local utility and municipal coordination plus inclusive community participation need strengthening around water-energy-food trade-offs.",
+      "functions": [
+        "F4",
+        "F6"
+      ]
+    }
+  ],
+  "assumptions": [
+    "Example data: all priorities, barrier scores and stakeholder group scores are editable Phase 0 workshop test hypotheses, not Chilean government positions or measurements.",
+    "Example data: water resilience is the anchoring entry point agreed for the UNFCCC TEC and EC JRC CLIMTEC pilot process (25 Nov 2026 methodology deck).",
+    "Example data: scope boundary (national vs basin/regional, mining water-energy nexus, urban Green Cities) will be confirmed with MinCiencia and ASCC during the 10 December 2026 bilateral kickoff.",
+    "Example data: no stakeholder validation, NDE sign-off, official CTCN submission or funding commitment is claimed."
+  ],
+  "follow_on_pathways": [
+    "global_gateway"
+  ],
+  "meta": {
+    "country": "Chile",
+    "sector": "water_resilience",
+    "version": 1,
+    "status": "draft",
+    "illustrative": true,
+    "function_framework": "tec-spm-2023",
+    "example_data": true
+  },
+  "functions": {
+    "F1": {
+      "priority": "High",
+      "barriers": [
+        2,
+        2,
+        2
+      ],
+      "evidence": [
+        "E1",
+        "E2",
+        "E5"
+      ],
+      "notes": "Example data: Test hypothesis: national R&D base exists, but federated basin data interoperability and diffusion to municipalities and SMEs remain uneven.",
+      "group_scores": {
+        "government": {
+          "priority": "High",
+          "barriers": [
+            1,
+            2,
+            2
+          ]
+        },
+        "industry": {
+          "priority": "Medium",
+          "barriers": [
+            2,
+            2,
+            1
+          ]
+        },
+        "academia": {
+          "priority": "High",
+          "barriers": [
+            2,
+            3,
+            2
+          ]
+        },
+        "civil_society": {
+          "priority": "High",
+          "barriers": [
+            3,
+            3,
+            2
+          ]
+        }
+      },
+      "label": "Knowledge development and diffusion"
+    },
+    "F2": {
+      "priority": "Medium",
+      "barriers": [
+        2,
+        1,
+        2
+      ],
+      "evidence": [
+        "E3",
+        "E5"
+      ],
+      "notes": "Example data: Test hypothesis: innovation hubs and university pilots exist, but scaling water-energy-food experiments to commercial deployment faces bottlenecks.",
+      "group_scores": {
+        "government": {
+          "priority": "Medium",
+          "barriers": [
+            1,
+            1,
+            2
+          ]
+        },
+        "industry": {
+          "priority": "Medium",
+          "barriers": [
+            2,
+            2,
+            2
+          ]
+        },
+        "academia": {
+          "priority": "Medium",
+          "barriers": [
+            2,
+            1,
+            2
+          ]
+        },
+        "civil_society": {
+          "priority": "Low",
+          "barriers": [
+            2,
+            2,
+            1
+          ]
+        }
+      },
+      "label": "Entrepreneurial experimentation"
+    },
+    "F3": {
+      "priority": "Medium",
+      "barriers": [
+        2,
+        2,
+        2
+      ],
+      "evidence": [
+        "E4",
+        "E5"
+      ],
+      "notes": "Example data: Test hypothesis: procurement standards and outcome-based water-efficiency tariffs are fragmented across utilities and industrial buyers.",
+      "group_scores": {
+        "government": {
+          "priority": "Medium",
+          "barriers": [
+            2,
+            2,
+            1
+          ]
+        },
+        "industry": {
+          "priority": "High",
+          "barriers": [
+            3,
+            2,
+            3
+          ]
+        },
+        "academia": {
+          "priority": "Medium",
+          "barriers": [
+            2,
+            2,
+            2
+          ]
+        },
+        "civil_society": {
+          "priority": "Medium",
+          "barriers": [
+            2,
+            2,
+            2
+          ]
+        }
+      },
+      "label": "Market formation"
+    },
+    "F4": {
+      "priority": "Medium",
+      "barriers": [
+        2,
+        1,
+        2
+      ],
+      "evidence": [
+        "E3",
+        "E6"
+      ],
+      "notes": "Example data: Test hypothesis: climate and TNA/TAP priorities set broad direction, but regulatory lag and basin-to-municipal alignment need operational clarity.",
+      "group_scores": {
+        "government": {
+          "priority": "Medium",
+          "barriers": [
+            1,
+            1,
+            1
+          ]
+        },
+        "industry": {
+          "priority": "Medium",
+          "barriers": [
+            2,
+            2,
+            3
+          ]
+        },
+        "academia": {
+          "priority": "Medium",
+          "barriers": [
+            2,
+            1,
+            2
+          ]
+        },
+        "civil_society": {
+          "priority": "Medium",
+          "barriers": [
+            3,
+            2,
+            3
+          ]
+        }
+      },
+      "label": "Influence on the direction of search"
+    },
+    "F5": {
+      "priority": "High",
+      "barriers": [
+        3,
+        2,
+        2
+      ],
+      "evidence": [
+        "E1",
+        "E5",
+        "E6"
+      ],
+      "notes": "Example data: Test hypothesis: mid-TRL financing valley of death, ageing utility O&M costs and digital-water skills shortages constrain deployment at scale.",
+      "group_scores": {
+        "government": {
+          "priority": "High",
+          "barriers": [
+            2,
+            2,
+            2
+          ]
+        },
+        "industry": {
+          "priority": "High",
+          "barriers": [
+            3,
+            2,
+            2
+          ]
+        },
+        "academia": {
+          "priority": "High",
+          "barriers": [
+            3,
+            2,
+            3
+          ]
+        },
+        "civil_society": {
+          "priority": "Medium",
+          "barriers": [
+            3,
+            3,
+            2
+          ]
+        }
+      },
+      "label": "Resource mobilization"
+    },
+    "F6": {
+      "priority": "Medium",
+      "barriers": [
+        2,
+        2,
+        1
+      ],
+      "evidence": [
+        "E5",
+        "E6"
+      ],
+      "notes": "Example data: Test hypothesis: human-centric equity, affordability and transparent community dialogue around industrial vs municipal water use are critical for legitimacy.",
+      "group_scores": {
+        "government": {
+          "priority": "Medium",
+          "barriers": [
+            1,
+            1,
+            1
+          ]
+        },
+        "industry": {
+          "priority": "Low",
+          "barriers": [
+            1,
+            2,
+            1
+          ]
+        },
+        "academia": {
+          "priority": "Medium",
+          "barriers": [
+            2,
+            2,
+            1
+          ]
+        },
+        "civil_society": {
+          "priority": "High",
+          "barriers": [
+            3,
+            3,
+            2
+          ]
+        }
+      },
+      "label": "Legitimation"
+    },
+    "F7": {
+      "priority": "Medium",
+      "barriers": [
+        2,
+        2,
+        2
+      ],
+      "evidence": [
+        "E2",
+        "E4",
+        "E5"
+      ],
+      "notes": "Example data: Test hypothesis: shared basin data standards and cross-sector supplier learning across mining, agriculture and urban utilities can unlock positive externalities.",
+      "group_scores": {
+        "government": {
+          "priority": "Medium",
+          "barriers": [
+            2,
+            2,
+            2
+          ]
+        },
+        "industry": {
+          "priority": "Medium",
+          "barriers": [
+            2,
+            1,
+            2
+          ]
+        },
+        "academia": {
+          "priority": "Medium",
+          "barriers": [
+            2,
+            2,
+            2
+          ]
+        },
+        "civil_society": {
+          "priority": "Medium",
+          "barriers": [
+            2,
+            3,
+            2
+          ]
+        }
+      },
+      "label": "Development of positive externalities"
+    }
+  },
+  "multilevel": {
+    "landscape": [
+      {
+        "trend": "Example data: Prolonged drought and water-stress pressures across Chilean river basins increasing compound risks for cities, agriculture and industry",
+        "horizon": "2026-2040"
+      },
+      {
+        "trend": "Example data: Global clean-tech supply chains and climate-adaptation finance linking industrial water stewardship to export competitiveness",
+        "horizon": "2026-2035"
+      }
+    ],
+    "regime": [
+      {
+        "actor": "Example data: Ministry of Science (MinCiencia) and ASCC (Chile NDE)",
+        "role": "National policy coordination, science-innovation alignment and UNFCCC Technology Mechanism link",
+        "stance": "supportive"
+      },
+      {
+        "actor": "Example data: Basin authorities, municipal governments and water utilities",
+        "role": "Water allocation, service delivery, tariff structures and local infrastructure operations",
+        "stance": "neutral"
+      },
+      {
+        "actor": "Example data: Mining, energy and agri-food industry incumbents",
+        "role": "Major water users and technology buyers across desalination, reuse and irrigation",
+        "stance": "neutral"
+      },
+      {
+        "actor": "Example data: Consejo CTCI, Universidad de Chile and FAO Green Cities partners",
+        "role": "Foresight, scientific advisory and place-based urban-nature intermediation",
+        "stance": "supportive"
+      }
+    ],
+    "niche": [
+      {
+        "initiative": "Example data: Federated digital water monitoring and satellite-assisted basin analytics pilots",
+        "function": "F1"
+      },
+      {
+        "initiative": "Example data: Industrial water-reuse and clean-energy desalination sandboxes",
+        "function": "F2"
+      },
+      {
+        "initiative": "Example data: Urban nature-based solutions and green-city stormwater corridors",
+        "function": "F6"
+      }
+    ]
+  },
+  "maturity": {
+    "system": "acceleration",
+    "functions": {
+      "F1": "acceleration",
+      "F2": "emergence",
+      "F5": "emergence"
+    }
+  },
+  "portfolio": [
+    {
+      "id": "P1",
+      "name": "Example data: Federated basin and municipal water data interoperability platform",
+      "element": "Knowledge",
+      "cell": "Services",
+      "functions": [
+        "F1",
+        "F7"
+      ],
+      "level": "regime",
+      "owner": "Example data: MinCiencia / national water data working group (to be confirmed)",
+      "status": "proposed",
+      "source": "Example data: JRC Water Resilience STEEP factor (Integrated data platforms) and E1, E5",
+      "shocks": [
+        "champion_loss"
+      ],
+      "tags": [
+        "Activities",
+        "Governance"
+      ]
+    },
+    {
+      "id": "P2",
+      "name": "Example data: Digital-water and adaptive-governance upskilling programme for utilities and municipalities",
+      "element": "Skills & training",
+      "cell": "Programmes",
+      "functions": [
+        "F1",
+        "F5"
+      ],
+      "level": "regime",
+      "owner": "Example data: Universities and municipal associations (to be confirmed)",
+      "status": "proposed",
+      "source": "Example data: JRC Water Resilience STEEP factor (Digital-water skills deficit) and E5",
+      "shocks": [
+        "finance_shock"
+      ],
+      "tags": [
+        "Resources"
+      ]
+    },
+    {
+      "id": "P3",
+      "name": "Example data: Water-energy-food nexus living labs and mid-TRL demonstration sandboxes",
+      "element": "Experimentation",
+      "cell": "Projects",
+      "functions": [
+        "F2",
+        "F7"
+      ],
+      "level": "niche",
+      "owner": "Example data: Regional innovation hubs and Universidad de Chile (to be confirmed)",
+      "status": "proposed",
+      "source": "Example data: JRC Water Resilience STEEP factor (Innovation hubs and WEF nexus) and E3, E5",
+      "shocks": [
+        "supply_chain",
+        "climate_extreme"
+      ],
+      "tags": [
+        "Activities"
+      ]
+    },
+    {
+      "id": "P4",
+      "name": "Example data: Outcome-based water-efficiency procurement standards and de-risked municipal finance facility",
+      "element": "Funding & resources",
+      "cell": "Investment",
+      "functions": [
+        "F3",
+        "F5"
+      ],
+      "level": "regime",
+      "owner": "Example data: Public development finance and ASCC / NDE coordination (to be confirmed)",
+      "status": "proposed",
+      "source": "Example data: JRC Water Resilience STEEP factor (Financing gaps and valley of death) and E4, E5",
+      "shocks": [
+        "finance_shock",
+        "policy_reversal"
+      ],
+      "tags": [
+        "Resources",
+        "Directionality"
+      ]
+    },
+    {
+      "id": "P5",
+      "name": "Example data: Basin-level regulatory alignment and multi-stakeholder water stewardship compacts",
+      "element": "Coordination",
+      "cell": "Strategies",
+      "functions": [
+        "F4",
+        "F6"
+      ],
+      "level": "regime",
+      "owner": "Example data: Basin councils, regional governments and line ministries (to be confirmed)",
+      "status": "proposed",
+      "source": "Example data: JRC Water Resilience STEEP factor (Regulatory lag and basin governance) and E5, E6",
+      "shocks": [
+        "policy_reversal",
+        "champion_loss"
+      ],
+      "tags": [
+        "Governance",
+        "Directionality"
+      ]
+    },
+    {
+      "id": "P6",
+      "name": "Example data: Urban nature-based solutions (NbS) green-city intermediation desk",
+      "element": "Intermediation",
+      "cell": "Processes",
+      "functions": [
+        "F6",
+        "F7"
+      ],
+      "level": "niche",
+      "owner": "Example data: Municipal network and FAO Chile Green Cities partners (to be confirmed)",
+      "status": "proposed",
+      "source": "Example data: JRC Water Resilience STEEP factor (Nature-based solutions) and E5",
+      "shocks": [
+        "climate_extreme"
+      ],
+      "tags": [
+        "Governance",
+        "Activities"
+      ]
+    }
+  ],
+  "pathways": [
+    {
+      "id": "PW1",
+      "name": "Example data: Chile Water Resilience Innovation Pathway (Phase 0 to CTCN-ready portfolio)",
+      "phases": [
+        {
+          "name": "Phase 1: Shared basin evidence and governance alignment (2027)",
+          "items": [
+            "P1",
+            "P5"
+          ]
+        },
+        {
+          "name": "Phase 2: WEF nexus sandboxes, municipal skills and urban NbS (2027-2028)",
+          "items": [
+            "P2",
+            "P3",
+            "P6"
+          ]
+        },
+        {
+          "name": "Phase 3: De-risked finance and scaled outcome-based procurement (2028-2030)",
+          "items": [
+            "P4"
+          ]
+        }
+      ]
+    }
+  ],
+  "foresight": [
+    {
+      "horizon": "2030",
+      "signal": "Example data: Satellite-linked decentralized water monitoring and digital twins cut utility leakage and support drought early warning.",
+      "implication": "Requires open data standards (P1) and local utility digital skills (P2) before proprietary lock-in."
+    },
+    {
+      "horizon": "2035",
+      "signal": "Example data: Compound drought and energy-water competition tighten industrial operating licences and municipal affordability.",
+      "implication": "Elevates multi-stakeholder basin legitimacy (P5), NbS co-benefits (P6) and blended finance de-risking (P4)."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "type": "activity",
+      "title": "Example data context: Chile national R&D expenditure (% of GDP)",
+      "excerpt": "Supplied public snapshot: Chile national Research and development expenditure (% of GDP) = 0.39205 (2022). National context only; not a sector barrier score.",
+      "url": "https://data.worldbank.org/indicator/GB.XPD.RSDV.GD.ZS",
+      "accessed": "2026-10-28",
+      "locator": "World Bank WDI; country CHL; GB.XPD.RSDV.GD.ZS",
+      "document_type": "other",
+      "observation_year": 2022,
+      "scope": "national",
+      "retrieval_status": "supplied public snapshot/reference"
+    },
+    {
+      "id": "E2",
+      "type": "activity",
+      "title": "Example data context: WIPO Global Innovation Index 2026 rank for Chile",
+      "excerpt": "Supplied public snapshot: Chile overall GII 2026 rank included in local public evidence snapshot; national context only, not a water resilience score.",
+      "url": "https://www.wipo.int/gii-ranking/data/rankings_2026.csv",
+      "accessed": "2026-10-28",
+      "locator": "WIPO GII 2026; Economy=Chile",
+      "document_type": "other",
+      "observation_year": 2026,
+      "scope": "national",
+      "retrieval_status": "supplied public snapshot/reference"
+    },
+    {
+      "id": "E3",
+      "type": "TNA",
+      "title": "Example data context: CTCN peer 2021000010 (Chile TNA and TAP for NDC implementation)",
+      "excerpt": "CTCN/UNEP public export record 2021000010: Technology Needs Assessment (TNA) and Technology Action Plan (TAP) for Chile NDC implementation. Context for aligning water resilience priorities with existing TAP processes.",
+      "url": "https://www.ctc-n.org/technical-assistance/projects/technology-needs-assessment-tna-and-technology-action-plan-tap-chiles",
+      "accessed": "2026-10-28",
+      "locator": "ctcn-open-data-export.csv; Reference number 2021000010",
+      "document_type": "TNA",
+      "scope": "Chile TA history",
+      "retrieval_status": "supplied public snapshot/reference"
+    },
+    {
+      "id": "E4",
+      "type": "activity",
+      "title": "Example data context: CTCN peer 2022000046 (Circular economy SMEs, Los Lagos, Chile)",
+      "excerpt": "CTCN/UNEP public export record 2022000046: Decision-making tools and SME circular-economy support in Los Lagos, Chile. Precedent for sub-national decision-support TA only.",
+      "url": "https://www.ctc-n.org/technical-assistance/projects/evaluaci-n-de-la-contribuci-n-actual-y-del-potencial-de-las-pymes-la",
+      "accessed": "2026-10-28",
+      "locator": "ctcn-open-data-export.csv; Reference number 2022000046",
+      "document_type": "other",
+      "scope": "Chile TA history",
+      "retrieval_status": "supplied public snapshot/reference"
+    },
+    {
+      "id": "E5",
+      "type": "other",
+      "title": "Example data methodology: EC JRC Horizon Scanning Poster 1/3 - Water Resilience",
+      "excerpt": "Matti et al. (2026), Envisioning a European Industrial transformation: Water Resilience (15 STEEP contextual factors covering digital-water skills, federated data platforms, WEF innovation hubs, NbS, valley-of-death finance, regulatory lag and basin governance).",
+      "url": "https://doi.org/10.2760/2797889",
+      "accessed": "2026-12-02",
+      "locator": "EC JRC Horizon Scanning poster 1/3; ISBN 978-92-68-44326-2",
+      "document_type": "other",
+      "observation_year": 2026,
+      "scope": "methodological reference",
+      "retrieval_status": "retrieved from JRC CLIMTEC workshop pack (16 Oct 2026)"
+    },
+    {
+      "id": "E6",
+      "type": "NDC",
+      "title": "Example data methodology: UNFCCC TEC NSI products and TEC SPM (2023)",
+      "excerpt": "Primary 7-function Technology Innovation System framework for mapping national systems of innovation and linking country diagnostics to NDC, NAP, BTR and TNA/TAP processes.",
+      "url": "https://unfccc.int/ttclear/tec/NSI.html",
+      "accessed": "2026-12-02",
+      "locator": "UNFCCC TT:CLEAR TEC NSI workstream; TEC SPM 2023 Table 1",
+      "document_type": "NDC",
+      "observation_year": 2023,
+      "scope": "methodological reference",
+      "retrieval_status": "retrieved"
+    }
+  ],
+  "workshops": {
+    "ws1": null,
+    "ws2": null,
+    "log": []
+  },
+  "stress_results": [],
+  "ai_drafts": [],
+  "audit": [],
+  "climate_neutrality_enabled": true,
+  "ctcn": {
+    "request_title": "Example data: Strengthening Chile's National System of Innovation for Water Resilience across Urban, Agricultural and Industrial Nexus",
+    "climate_objective": "Example data: Adaptation and mitigation co-benefits through stronger water-resilience innovation ecosystems linking digital water management, nature-based solutions and water-energy efficiency across basins and cities.",
+    "geographical_scope": "Example data: National (Chile), with priority river basins and urban/industrial nodes to be agreed with MinCiencia and ASCC (Chile NDE) during Phase 0 scoping.",
+    "problem_statement": "Example data: Preliminary desk synthesis suggests fragmented basin data platforms, mid-TRL financing gaps, municipal-utility coordination bottlenecks and uneven digital-water skills slow deployment of climate-resilient water technologies. This illustrative draft supports technical assistance scoping and requires Chilean validation.",
+    "past_ongoing_efforts": "Example data: Builds on Chile TNA/TAP for NDC implementation (CTCN 2021000010, E3), sub-national circular-economy SME decision support (CTCN 2022000046, E4), MinCiencia foresight collaboration with JRC/UNEP, and FAO Chile Green Cities work. Complementarity to be confirmed with ASCC and line ministries.",
+    "technology_barriers": "Example data: Workshop test hypotheses grounded in JRC Water Resilience STEEP factors (E5) and TEC 7 functions (E6): fragmented water data interoperability (F1/F7), mid-TRL valley-of-death finance and utility skills shortages (F5), fragmented procurement/tariff signals (F3), and regulatory lag across basin and municipal mandates (F4/F6).",
+    "pow_contribution": "Example data: Proposed alignment with CTCN Programme of Work enablers on National Systems of Innovation and Water-Energy-Food resilience; NDE and CTCN to verify fit.",
+    "sectors": "Example data: Water resilience (transversal anchor linking adaptation, water-energy-food nexus, urban green cities and industrial water stewardship).",
+    "assistance.activities": "Example data: Co-validate Phase 0 baseline with MinCiencia and ASCC; run Workshop 1 system mapping and Workshop 2 portfolio stress-testing; develop basin data interoperability blueprint (P1), municipal digital-water skills modules (P2), WEF nexus pilot concepts (P3), outcome-based finance design (P4), basin governance compacts (P5) and urban NbS intermediation (P6).",
+    "assistance.deliverables": "Example data: Validated Chile NSI Country Map on Water Resilience; evidence-linked Innovation Portfolio and transition pathway; editable CTCN technical-assistance concept note; and practitioner lessons feeding the TEC/JRC toolkit.",
+    "timeframe": "Example data: Aligned with CLIMTEC 2026-2028 cycle (Phase 0 Dec 2026-Jan 2027, WS1 Feb-Mar 2027, WS2 May-Jul 2027, validation Sep-Dec 2027); CTCN TA schedule subject to NDE agreement.",
+    "gender_cobenefits": "Example data: Embed human-centric equity, water affordability, smallholder/SME access and inclusive participation of women and local communities across basin and urban water decisions.",
+    "follow_up": "Example data: MinCiencia, ASCC (NDE), Consejo CTCI and participating regional agencies review and validate outputs prior to any publication or subsequent CTCN/investment proposal.",
+    "national_priority_alignment": "Example data: Designed to connect directly to Chile's NDC, NAP, BTR and TNA/TAP processes; formal alignment to be verified by ASCC and MinCiencia.",
+    "development_process": "Example data: Phase 0 illustrative starter assembled ahead of the 10 December 2026 bilateral kickoff call; zero national validation or submission claimed.",
+    "incubator_support": "Example data: No CTCN Request Incubator support claimed.",
+    "gcf_readiness": "Example data: No readiness linkage, NDA engagement, funding or eligibility claimed.",
+    "monitoring_impact": "Example data: Track stakeholder validation milestones, portfolio stress-test resolution and NDE-approved follow-up requests; no unverified quantitative impact claimed."
+  },
+  "ctcn_decisions": {
+    "objective": "Example data: Recommended CTCN assistance concept: strengthen Chile's water-resilience innovation ecosystem via federated basin data standards, municipal digital-water capacity, WEF nexus sandboxes and de-risked outcome-based financing.",
+    "portfolio_ids": [
+      "P1",
+      "P2",
+      "P3",
+      "P4",
+      "P5",
+      "P6"
+    ],
+    "gap_indexes": [
+      0,
+      1,
+      2,
+      3
+    ]
+  }
+}

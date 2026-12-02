@@ -1,15 +1,16 @@
 """Local JSON API + static web UI. Run: python -m nsi_tool serve [--port 8765] [--data DIR].
-Binds to localhost only; one JSON file per project in the data directory."""
-import json, os, re, threading
+Binds to localhost by default; optional NSI_PUBLIC_HOST / NSI_ACCESS_ALLOWLIST / NSI_ACCESS_CODE enable gated staging preview."""
+import hmac, json, os, re, threading
+from http.cookies import SimpleCookie
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 from . import copy_text, public_evidence, decisions, framework, model, stress, render, ai, ctcn, references, context
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(HERE, "web")
 REPO = os.path.dirname(os.path.dirname(HERE))
 DEFAULT_DATA = os.path.join(REPO, "data", "projects")
-SEEDS = [os.path.join(REPO, "examples", n) for n in ("montenegro_sump.json", "montenegro_podgorica_sump.json", "chile_antofagasta_industry.json")]
+SEEDS = [os.path.join(REPO, "examples", n) for n in ("montenegro_sump.json", "montenegro_podgorica_sump.json", "chile_water_resilience.json", "chile_antofagasta_industry.json")]
 LEGACY_SEED_IDS = {"chile-energy_storage", "the-gambia-energy_storage"}
 STATIC = {"/radar.js": ("radar.js", "text/javascript"), "/tokens.css": ("tokens.css", "text/css"), "/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/app.css": ("app.css", "text/css")}
 # Fields a client may edit with PUT. Snapshots, stress results, AI drafts, audit and status are server-managed.
@@ -34,6 +35,7 @@ def framework_json():
             "statuses": framework.STATUSES, "evidence_types": framework.EVIDENCE_TYPES, "stances": framework.STANCES,
             "item_statuses": framework.ITEM_STATUSES, "candidate_countries": framework.CANDIDATE_COUNTRIES,
             "portfolio_tags": framework.PORTFOLIO_TAGS, "methods": references.METHODS, "follow_on_routes": references.ui_routes(), "workshop_input": references.WORKSHOP_INPUT,
+            "water_resilience_steep": framework.WATER_RESILIENCE_STEEP,
             "max_high": framework.MAX_HIGH, "stages": framework.STAGES, "ai_enabled": ai.enabled()}
 
 
@@ -218,17 +220,102 @@ def route(store, method, path, body):
     raise Err(404, "not found")
 
 
+LOGIN_HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TEC NSI Accelerator Preview Login</title><style>body{font-family:system-ui,sans-serif;background:#f3f6f7;color:#17313c;display:grid;place-items:center;min-height:100vh;margin:0}main{background:#fff;border:1px solid #d5e0e4;border-radius:10px;padding:28px;max-width:420px;width:92%;box-shadow:0 6px 24px rgba(0,62,81,.08)}h1{margin:0 0 8px;font-size:20px;color:#003e51}p{margin:0 0 16px;font-size:14px;color:#4a4f5a}label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}input{width:100%;box-sizing:border-box;padding:10px;font-size:16px;border:1px solid #4a4f5a;border-radius:6px;margin-bottom:14px}button{background:#003e51;color:#fff;border:0;border-radius:6px;padding:10px 18px;font-size:15px;font-weight:700;cursor:pointer}.err{color:#b42318;font-weight:700;margin-bottom:10px}</style></head><body><main><h1>TEC NSI Accelerator Preview</h1><p>Gated prototype for UNFCCC TEC, EC JRC and NDE review. Enter the shared access code provided separately.</p>%ERR%<form method="post" action="/login"><label for="code">Access code</label><input id="code" name="code" type="password" required autofocus><button type="submit">Enter preview</button></form></main></body></html>"""
+
+
+def _allowed_hosts(port):
+    hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
+    raw = os.environ.get("NSI_PUBLIC_HOST", "")
+    for item in raw.split(","):
+        h = item.strip().lower()
+        if h:
+            hosts.add(h)
+            hosts.add(f"{h}:{port}")
+    return hosts
+
+
+def _allowed_origins(hosts):
+    origins = set()
+    for h in hosts:
+        origins.add("http://" + h)
+        origins.add("https://" + h)
+    return origins
+
+
+def _check_access(headers):
+    allow = [e.strip().lower() for e in os.environ.get("NSI_ACCESS_ALLOWLIST", "").split(",") if e.strip()]
+    if allow:
+        email = (headers.get("Cf-Access-Authenticated-User-Email") or "").strip().lower()
+        if not email or email not in allow:
+            raise Err(403, "Access restricted to allowlisted review emails")
+    code = os.environ.get("NSI_ACCESS_CODE", "").strip()
+    if code:
+        hdr = (headers.get("X-NSI-Access") or "").strip()
+        if hdr and hmac.compare_digest(hdr, code):
+            return
+        cookie_hdr = headers.get("Cookie") or ""
+        jar = SimpleCookie()
+        try:
+            jar.load(cookie_hdr)
+        except Exception:
+            pass
+        val = jar["nsi_access"].value if "nsi_access" in jar else ""
+        if val and hmac.compare_digest(val, code):
+            return
+        raise Err(401, "Access code required")
+
+
 def make_handler(store):
     class H(BaseHTTPRequestHandler):
+        def _send(self, code, ctype, payload, extra_headers=None):
+            data = payload if isinstance(payload, bytes) else (payload if isinstance(payload, str) else json.dumps(payload, ensure_ascii=False)).encode()
+            self.send_response(code)
+            self.send_header("Content-Type", (ctype or "application/json") + "; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            for k, v in (extra_headers or {}).items():
+                self.send_header(k, v)
+            self.end_headers()
+            self.wfile.write(data)
+
         def _go(self, method):
+            req_path = urlparse(self.path).path
+            if method == "GET" and req_path == "/healthz":
+                return self._send(200, "application/json", {"ok": True})
             try:
                 port = self.server.server_address[1]
-                hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
+                hosts = _allowed_hosts(port)
                 if self.headers.get("Host", "").lower() not in hosts:
                     raise Err(403, "Host is not an allowed local address")
+                if req_path == "/login" and os.environ.get("NSI_ACCESS_CODE", "").strip():
+                    if method == "GET":
+                        return self._send(200, "text/html", LOGIN_HTML.replace("%ERR%", ""))
+                    if method == "POST":
+                        n = int(self.headers.get("Content-Length") or 0)
+                        raw = self.rfile.read(min(n, 4096)).decode("utf-8", "replace") if n else ""
+                        ctype = self.headers.get_content_type()
+                        supplied = ""
+                        if ctype == "application/json":
+                            try: supplied = str(json.loads(raw).get("code", "")).strip()
+                            except ValueError: supplied = ""
+                        else:
+                            supplied = (parse_qs(raw).get("code") or [""])[0].strip()
+                        expected = os.environ.get("NSI_ACCESS_CODE", "").strip()
+                        if supplied and hmac.compare_digest(supplied, expected):
+                            secure = "; Secure" if os.environ.get("NSI_PUBLIC_HOST", "").strip() else ""
+                            cookie = f"nsi_access={expected}; HttpOnly; SameSite=Lax; Path=/{secure}"
+                            if ctype == "application/json":
+                                return self._send(200, "application/json", {"ok": True}, {"Set-Cookie": cookie})
+                            return self._send(302, "text/plain", "Redirecting", {"Location": "/", "Set-Cookie": cookie})
+                        return self._send(401, "text/html", LOGIN_HTML.replace("%ERR%", '<p class="err">Invalid access code.</p>'))
+                try:
+                    _check_access(self.headers)
+                except Err as auth_err:
+                    if auth_err.code == 401 and method == "GET" and not req_path.startswith("/api/"):
+                        return self._send(302, "text/plain", "Login required", {"Location": "/login"})
+                    raise
                 if method in ("PUT", "POST"):
                     origin = self.headers.get("Origin")
-                    if origin is not None and origin not in {"http://" + h for h in hosts}:
+                    if origin is not None and origin not in _allowed_origins(hosts):
                         raise Err(403, "Origin is not an allowed local origin")
                     if self.headers.get_content_type() != "application/json":
                         raise Err(415, "Content-Type must be application/json")
@@ -240,17 +327,12 @@ def make_handler(store):
                     except ValueError: raise Err(400, "body must be JSON")
                     if not isinstance(body, dict): raise Err(400, "body must be a JSON object")
                 with LOCK:
-                    code, ctype, payload = route(store, method, urlparse(self.path).path, body)
+                    code, ctype, payload = route(store, method, req_path, body)
             except Err as e:
                 code, ctype, payload = e.code, None, {"error": e.msg, **e.extra}
             except Exception as e:  # never drop the connection without a response
                 code, ctype, payload = 500, None, {"error": f"{type(e).__name__}: {e}"}
-            data = payload if isinstance(payload, bytes) else (payload if isinstance(payload, str) else json.dumps(payload, ensure_ascii=False)).encode()
-            self.send_response(code)
-            self.send_header("Content-Type", (ctype or "application/json") + "; charset=utf-8")
-            self.send_header("Content-Length", str(len(data)))
-            self.end_headers()
-            self.wfile.write(data)
+            self._send(code, ctype, payload)
 
         def do_GET(self): self._go("GET")
         def do_PUT(self): self._go("PUT")
@@ -266,8 +348,8 @@ def make_server(port=8765, data=None, host="127.0.0.1"):
     return ThreadingHTTPServer((host, port), make_handler(store))
 
 
-def serve(port=8765, data=None):
-    srv = make_server(port, data)
-    print(f"NSI app on http://127.0.0.1:{srv.server_address[1]}  (AI layer {'on' if ai.enabled() else 'off'}; Ctrl+C to stop)")
+def serve(port=8765, data=None, host="127.0.0.1"):
+    srv = make_server(port, data, host=host)
+    print(f"NSI app on http://{host}:{srv.server_address[1]}  (AI layer {'on' if ai.enabled() else 'off'}; Ctrl+C to stop)")
     try: srv.serve_forever()
     except KeyboardInterrupt: pass

@@ -1,7 +1,7 @@
 // NSI mapping web UI: vanilla ES6, no build step. Talks to the JSON API in server.py.
 "use strict";
 let PROJECTS = [], FW = null, P = null, PID = null, TAB = -1, FOCUS_F = 0, SEL_ITEM = null, timer = null, saveTask = null;
-let PROJECTOR = false, LAST_VIEW = "", toastTimer = null;
+let PROJECTOR = false, NEUTRAL_HEADER = false, LAST_VIEW = "", toastTimer = null;
 const DONE = {};  // per project: guide steps ticked at the last render, so only new ticks animate
 const $ = (s) => document.querySelector(s);
 const FIDS = () => Object.keys(FW.functions);
@@ -204,10 +204,19 @@ function setProjector(on) {
   try { localStorage.setItem("nsi-projector", PROJECTOR ? "1" : ""); } catch (e) { /* private mode: not remembered */ }
   render();
 }
+function setNeutralHeader(on) {
+  NEUTRAL_HEADER = !!on;
+  try { localStorage.setItem("nsi-neutral-header", NEUTRAL_HEADER ? "1" : ""); } catch (e) {}
+  const stripHost = $("#partner-header");
+  if (stripHost) stripHost.replaceChildren(partnerStrip());
+  renderNav();
+}
 function renderNav() {
   $("#primary-nav").replaceChildren(
     h("button", { id: "nav-home", class: TAB === -1 ? "on" : "", "aria-current": TAB === -1 ? "page" : null, onclick: () => go(-1) }, "All cases"),
     h("a", { href: "/toolkit", target: "_blank", rel: "noopener" }, "Practitioner toolkit"),
+    h("button", { id: "nav-logos", "aria-pressed": String(NEUTRAL_HEADER), title: "Hide partner logos for external calls until official clearance is confirmed", onclick: () => setNeutralHeader(!NEUTRAL_HEADER) },
+      NEUTRAL_HEADER ? "Show partner logos" : "Text-only header"),
     h("button", { id: "nav-projector", "aria-pressed": String(PROJECTOR), title: "Bigger type and less clutter for the room. Shortcut: P", onclick: () => setProjector(!PROJECTOR) },
       PROJECTOR ? "Exit projector mode" : "Projector mode"));
 }
@@ -370,12 +379,27 @@ function followOnSection() {
     available.map(([k, r]) => h("p", {}, h("label", {}, h("input", {type:"checkbox", checked:["global_gateway"].includes(k) || P.follow_on_pathways.includes(k), disabled:false, onchange:(e) => { P.follow_on_pathways = e.target.checked ? [...new Set([...P.follow_on_pathways,k])] : P.follow_on_pathways.filter((x) => x!==k); changed(); }}), " Example: ", h("a", {href:r[1], target:"_blank", rel:"noopener"}, r[0])), ": ", r[2], " Accessed 2026-10-28.")));
 }
 
+function waterSteepSection() {
+  if (P.meta.sector !== "water_resilience" || !FW.water_resilience_steep) return "";
+  const w = FW.water_resilience_steep;
+  return h("section", {},
+    h("h2", {}, "JRC Water Resilience Horizon Scanning (15 STEEP factors)"),
+    h("p", { class: "hint" }, w.source, ". Mapped to TEC SPM 2023 functions F1-F7 as discussion prompts for Phase 0 and Workshop 1."),
+    h("details", { open: true },
+      h("summary", {}, "View 15 contextual factors and 3 transformative narratives"),
+      h("table", {},
+        h("tr", {}, ["Dimension", "Contextual factor", "TEC functions", "Implication"].map((x) => h("th", {}, x))),
+        w.factors.map((f) => h("tr", {}, h("td", {}, h("strong", {}, f.dim)), h("td", {}, f.name), h("td", {}, f.functions.join(", ")), h("td", {}, f.note)))),
+      h("ul", {}, w.narratives.map((n) => h("li", {}, n)))));
+}
+
 function stage0() {
   const s = FW.sectors[P.meta.sector];
   // Main tasks first (evidence, then scores); context and comparisons follow.
   return [hero(P.meta.country),
     h("section", {}, h("h2", {}, `Sector: ${s.name}`), h("p", {}, h("strong", {}, `${P.meta.country}. Why this sector: `), s.why),
       h("label", {}, h("input", { type: "checkbox", checked: !!P.meta.illustrative, disabled: !!P.meta.example_data, onchange: (e) => { P.meta.illustrative = e.target.checked; changed(true); } }), " Example data (illustrative; not validated country data)")),
+    waterSteepSection(),
     h("section", {}, h("h2", {}, "Evidence excerpts"), h("p", { class: "hint" }, "Excerpts from the NDC, LT-LEDS, TNA and BTR. Cite evidence IDs in the function scores."),
       P.evidence.length ? h("table", {}, h("tr", {}, ["ID", "Type", "Title", "Excerpt, source URL and access date", ""].map((x) => h("th", {}, x))),
         P.evidence.map((e, i) => h("tr", {}, h("td", {}, h("strong", {}, e.id)), h("td", {}, select(FW.evidence_types, e.type, (v) => { e.type = v; changed(); }, {"aria-label": "Type of " + e.id})),
@@ -632,6 +656,10 @@ async function loadProjects(select_id) {
   if (PID) { $("#project").value = PID; await reload(); } else { P = null; TAB = -1; render(); }
 }
 async function boot() {
+  try {
+    const qp = new URLSearchParams(location.search);
+    NEUTRAL_HEADER = qp.get("logos") === "text" || localStorage.getItem("nsi-neutral-header") === "1";
+  } catch (e) {}
   await loadPartnerLogos();
   const stripHost = $("#partner-header");
   if (stripHost) stripHost.replaceChildren(partnerStrip());
@@ -734,11 +762,16 @@ function unfcccSlot(u) {
 }
 function partnerStrip() {
   const cfg = PARTNER_LOGOS || {};
+  const note = cfg.unofficial_note || "Unofficial prototype for discussion";
+  if (NEUTRAL_HEADER) {
+    return h("div", { class: "partner-strip partner-strip-text" },
+      h("span", {}, h("strong", {}, "UNFCCC TEC"), " · ", h("strong", {}, "EC Joint Research Centre (CLIMTEC)"), " · ", h("strong", {}, "NDE Germany")),
+      h("div", { class: "nsi-unofficial-inline" }, note, " (logos hidden pending partner clearance)"));
+  }
   const Ptn = cfg.partners || {};
   const u = unfcccSlot(Ptn.unfccc || {});
   const ec = Ptn.ec || { caption: "EU JRC / European Commission", alt: "European Commission", src: "/assets/logos/ec-commission-logo-en.svg" };
   const nde = Ptn.nde || { caption: "NDE Germany", alt: "NDE Germany", src: "/assets/logos/nde-germany.png" };
-  const note = cfg.unofficial_note || "Unofficial prototype for discussion";
   return h("div", { class: "partner-strip" },
     h("figure", {},
       h("img", { class: "unfccc-logo", src: u.src, alt: u.alt, onerror: (e) => { e.target.onerror = null; e.target.src = u.fallback; } }),

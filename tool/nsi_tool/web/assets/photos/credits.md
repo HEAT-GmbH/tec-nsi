@@ -107,13 +107,11 @@ Saved in `/workspace/tec-nsi/design/photos/candidates/round2/`. Contact sheet: `
 
 Round 1 offered files and all round-2 offered files checked on pixels (not EXIF alone) on 28.10.2026: landscape, upright. #09 Chuquicamata sharp at 100% crop. #13 Cerro Dominador slightly soft from atmospheric haze (noted; still jev 9). #28 Kotor ferry upright, mild grain/softness on water at 100%. #29 Lutovo train sharp and upright.
 
-## OneDrive / library (offered only)
+## Archive reference (offered Wikimedia Commons photos only)
 
-| file | box library | OneDrive URL |
-|---|---|---|
-| CHL_chuquicamata-panorama_jev8.jpg | `/workspace/linkedin/photo-library/CHL/` | https://heat365-my.sharepoint.com/personal/dietram_oppelt_heat-international_de/Documents/HEAT-Photo-Library/CHL/CHL_chuquicamata-panorama_jev8.jpg |
-| CHL_cerro-dominador-plant_jev9.jpg | `/workspace/linkedin/photo-library/CHL/` | https://heat365-my.sharepoint.com/personal/dietram_oppelt_heat-international_de/Documents/HEAT-Photo-Library/CHL/CHL_cerro-dominador-plant_jev9.jpg |
-| MNE_kotor-ferry_jev8.jpg | `/workspace/linkedin/photo-library/MNE/` | https://heat365-my.sharepoint.com/personal/dietram_oppelt_heat-international_de/Documents/HEAT-Photo-Library/MNE/MNE_kotor-ferry_jev8.jpg |
-| MNE_train-lutovo_jev9.jpg | `/workspace/linkedin/photo-library/MNE/` | https://heat365-my.sharepoint.com/personal/dietram_oppelt_heat-international_de/Documents/HEAT-Photo-Library/MNE/MNE_train-lutovo_jev9.jpg |
-
-Library indexes: `/workspace/linkedin/photo-library/CHL-photos.md`, `/workspace/linkedin/photo-library/MNE-photos.md`. Shared KB not edited. Nothing published.
+| file | archive note |
+|---|---|
+| CHL_chuquicamata-panorama_jev8.jpg | Wikimedia Commons CC-licensed public photo (archived internally) |
+| CHL_cerro-dominador-plant_jev9.jpg | Wikimedia Commons CC-licensed public photo (archived internally) |
+| MNE_kotor-ferry_jev8.jpg | Wikimedia Commons CC-licensed public photo (archived internally) |
+| MNE_train-lutovo_jev9.jpg | Wikimedia Commons CC-licensed public photo (archived internally) |

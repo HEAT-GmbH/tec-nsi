@@ -12,9 +12,11 @@ BLOCKS = {
  'industry': ('Clean industry', ['https://commission.europa.eu/topics/competitiveness/clean-industrial-deal_en'], ['F2','F3','F4','F5'], 'Discuss industrial innovation and investment preparation.'),
  'circular': ('Circular economy', ['https://environment.ec.europa.eu/strategy/circular-economy_en'], ['F1','F2','F3','F7'], 'Discuss resource efficiency, shared learning and circular value chains.'),
  'hydrogen': ('Clean energy / hydrogen', ['https://energy.ec.europa.eu/topics/eus-energy-system/hydrogen_en'], ['F1','F2','F3','F5'], 'Assess technology and infrastructure needs; hydrogen suitability is not assumed.'),
+ 'water_resilience': ('Water resilience and climate adaptation', ['https://climate.ec.europa.eu/eu-action/adaptation-climate-change_en', 'https://environment.ec.europa.eu/topics/water_en'], ['F1','F2','F3','F4','F5','F6','F7'], 'Use basin, urban and industrial water-energy-food nexus gaps to discuss resilience, nature-based solutions, digital monitoring and governance.'),
  'just_transition': ('Just Transition idea', ['https://commission.europa.eu/topics/regional-and-urban-policy/just-transition-mechanism_en'], ['F4','F5','F6'], 'Discuss skills, participation and distributional effects; no EU funding eligibility implied.'),
 }
 SECTOR_BLOCKS = {
+ 'water_resilience':['overview','water_resilience','circular','just_transition'],
  'urban_mobility_sump':['overview','mobility'], 'urban_mobility':['overview','mobility'],
  **{k:['overview','industry','circular','hydrogen','just_transition'] for k in ('industry','hydrogen','crm','critical_raw_materials')},
 }

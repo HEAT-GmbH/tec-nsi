@@ -88,7 +88,7 @@ class AntofagastaTest(unittest.TestCase):
                 store.put('archived-'+str(i), d)
             self.assertEqual(store.list(), [])
             server.seed(store)
-            self.assertEqual(len(store.list()), 3)
+            self.assertEqual(len(store.list()), 4)
             self.assertEqual(server.route(store, 'GET', '/api/projects', {})[2], store.list())
 
     def test_inducing_requires_complete_low_scores(self):
