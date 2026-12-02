@@ -88,6 +88,126 @@ MAX_HIGH = 2
 SCHEMA_VERSION = 2
 PRIORITIES = ["High", "Medium", "Low"]
 STATUSES = ["draft", "ws1", "ws2", "reviewed"]
+GOAL_PROFILES = {
+    "balanced": {
+        "name": "Balanced NSI & CLIMTEC Roadmap (default)",
+        "description": "Balances severe barrier closure, shock resilience, multi-function leverage and workshop readiness.",
+        "weights": {"barrier": 3.5, "resilience": 2.5, "leverage": 2.0, "readiness": 2.0},
+        "boost_functions": [],
+    },
+    "ctcn_ta": {
+        "name": "CTCN Technical Assistance Request",
+        "description": "Prioritizes severe-barrier proposed levers with clear national owners, evidence links and Annex 3 bankability.",
+        "weights": {"barrier": 4.0, "resilience": 1.5, "leverage": 1.5, "readiness": 3.0},
+        "boost_functions": ["F1", "F2", "F4"],
+    },
+    "ndc_investment": {
+        "name": "NDC 3.0 / NAP Blended Finance Pipeline",
+        "description": "Prioritizes shock-resilient investment, market formation (F3) and resource mobilization (F5) levers.",
+        "weights": {"barrier": 3.0, "resilience": 3.5, "leverage": 2.0, "readiness": 1.5},
+        "boost_functions": ["F3", "F5"],
+    },
+    "basin_governance": {
+        "name": "Basin / Sector Governance & Institutional Reform",
+        "description": "Prioritizes direction of search (F4), legitimation (F6), coordination and resistant-actor alignment.",
+        "weights": {"barrier": 3.5, "resilience": 2.0, "leverage": 3.0, "readiness": 1.5},
+        "boost_functions": ["F4", "F6", "F7"],
+    },
+}
+BENCHMARK_LEVELS = [
+    ("not_started", "0 - Not started (gap)"),
+    ("early", "1 - Early / ad-hoc (needs structure)"),
+    ("developing", "2 - In place (needs scaling or enforcement)"),
+    ("established", "3 - Established (meets global benchmark)"),
+]
+METHODOLOGY_BENCHMARKS = {
+    "urban_mobility_sump": {
+        "title": "Global SUMP Methodology Benchmark (ELTIS 2nd Ed. & MobiliseYourCity)",
+        "source": "ELTIS Guidelines for Developing and Implementing a Sustainable Urban Mobility Plan (2nd Ed.) & MobiliseYourCity Global SUMP Framework",
+        "url": "https://urban-mobility-observatory.transport.ec.europa.eu/sustainable-urban-mobility-plans/sump-guidelines-and-topic-guides_en",
+        "explainer": "Benchmark your city or national mobility system directly against the 8 globally accepted SUMP principles and 4 cycle phases before scoring TIS barriers.",
+        "criteria": [
+            {"id": "SUMP-1", "phase": "Phase 1: Preparation & Analysis", "name": "Functional urban area & institutional governance", "plain": "Do city, metropolitan and national transport bodies coordinate across commuter boundaries rather than isolated jurisdictions?", "functions": ["F4", "F7"]},
+            {"id": "SUMP-2", "phase": "Phase 1: Preparation & Analysis", "name": "Evidence-based mobility & emissions baseline", "plain": "Are modal split, congestion, road safety and GHG data measured reliably enough to guide investment?", "functions": ["F1"]},
+            {"id": "SUMP-3", "phase": "Phase 2: Strategy Development", "name": "Long-term vision & measurable modal-shift targets", "plain": "Does a shared 10-15 year vision set concrete targets for public transport, walking, cycling and zero-emission fleets?", "functions": ["F4"]},
+            {"id": "SUMP-4", "phase": "Phase 2: Strategy Development", "name": "Citizen & stakeholder co-creation", "plain": "Are residents, operators, businesses and vulnerable groups actively involved early so measures gain public legitimacy?", "functions": ["F6"]},
+            {"id": "SUMP-5", "phase": "Phase 3: Measure Planning", "name": "Integrated multimodal measure package (push + pull)", "plain": "Does the plan pair better public transit and cycling ('pull') with parking, pricing or low-emission rules ('push')?", "functions": ["F2", "F3"]},
+            {"id": "SUMP-6", "phase": "Phase 3: Measure Planning", "name": "Dedicated financing, procurement & institutional owners", "plain": "Are budgets, green procurement standards and responsible delivery agencies assigned for every priority action?", "functions": ["F5", "F3"]},
+            {"id": "SUMP-7", "phase": "Phase 4: Implementation & Monitoring", "name": "KPI monitoring, evaluation & adaptive learning", "plain": "Are implementation indicators tracked annually so the municipality adjusts measures when results lag?", "functions": ["F1", "F7"]},
+        ],
+    },
+    "water_resilience": {
+        "title": "Global Water Resilience Benchmark (UN-Water IWRM SDG 6.5.1 & EC JRC Water Resilience)",
+        "source": "UN-Water Integrated Water Resources Management (SDG 6.5.1), OECD Water Governance Principles & EC JRC Water Resilience Horizon Scanning (doi:10.2760/2797889)",
+        "url": "https://doi.org/10.2760/2797889",
+        "explainer": "Benchmark your national or basin water system against the 4 global IWRM pillars plus JRC digital, nature-based and tariff resilience standards.",
+        "criteria": [
+            {"id": "WR-1", "phase": "Pillar 1: Enabling Environment", "name": "Climate-resilient water law & basin adaptation plan", "plain": "Do national water laws and climate plans legally mandate drought, flood and ecological-flow targets across basins?", "functions": ["F4"]},
+            {"id": "WR-2", "phase": "Pillar 2: Institutions & Governance", "name": "Coordinated basin councils & municipal utilities", "plain": "Do national regulators, basin councils and local utilities share clear roles without overlapping mandates?", "functions": ["F4", "F6", "F7"]},
+            {"id": "WR-3", "phase": "Pillar 3: Data & Digital Tools", "name": "Integrated hydrological monitoring & open data platform", "plain": "Are groundwater, river flows and utility leakage monitored digitally with shared standards and cybersecurity?", "functions": ["F1", "F7"]},
+            {"id": "WR-4", "phase": "Pillar 3: Technology & Pilots", "name": "Utility testbeds for leak reduction, reuse & NbS", "plain": "Can local utilities and startups test AI leak detection, water reuse and nature-based solutions in real basins?", "functions": ["F2"]},
+            {"id": "WR-5", "phase": "Pillar 4: Markets & Tariffs", "name": "Scarcity-aligned tariffs & outcome-based procurement", "plain": "Do water tariffs and procurement rules reward leakage reduction and efficiency while protecting vulnerable households?", "functions": ["F3", "F6"]},
+            {"id": "WR-6", "phase": "Pillar 4: Financing & Skills", "name": "Blended de-risking finance & digital-water workforce", "plain": "Is affordable mid-TRL capital available alongside trained municipal engineers to operate resilient water systems?", "functions": ["F5"]},
+        ],
+    },
+    "energy_storage": {
+        "title": "Global Grid & Energy Storage Readiness Benchmark (IEA / IRENA)",
+        "source": "IEA Grid-Scale Storage & IRENA Electricity Storage Valuation Framework",
+        "url": "https://www.irena.org/Publications",
+        "explainer": "Benchmark national storage readiness across grid rules, tariff signals, safety codes and domestic O&M capacity.",
+        "criteria": [
+            {"id": "ES-1", "phase": "Planning", "name": "Integrated grid & flexibility roadmap", "plain": "Does the national energy plan quantify storage capacity needed for variable renewables?", "functions": ["F4", "F1"]},
+            {"id": "ES-2", "phase": "Market Rules", "name": "Ancillary-service tariffs & double-charging removal", "plain": "Can storage earn revenue for grid stability without paying double grid fees?", "functions": ["F3"]},
+            {"id": "ES-3", "phase": "Pilots & Safety", "name": "Standards, fire-safety codes & local demonstration", "plain": "Are technical standards and local utility/commercial pilots operating safely?", "functions": ["F2", "F6"]},
+            {"id": "ES-4", "phase": "Finance & Skills", "name": "Concessional finance & certified installers", "plain": "Are long-tenor loans and trained local technicians available for deployment?", "functions": ["F5", "F7"]},
+        ],
+    },
+    "industry": {
+        "title": "Global Low-Carbon Industry & Mining Transition Benchmark (UNIDO / JRC POINT)",
+        "source": "EC JRC POINT Guidelines (JRC135826) & UNIDO Industrial Decarbonization Framework",
+        "url": "https://publications.jrc.ec.europa.eu/repository/bitstream/JRC135826/JRC135826_01.pdf",
+        "explainer": "Benchmark industrial value-chain readiness on clean energy/water supply, demonstration pilots, standards and just transition.",
+        "criteria": [
+            {"id": "IND-1", "phase": "Direction", "name": "Sector decarbonization roadmap & green standards", "plain": "Do clear benchmarks and procurement rules reward low-carbon industrial products?", "functions": ["F4", "F3"]},
+            {"id": "IND-2", "phase": "Experimentation", "name": "Industrial demonstration & shared cluster hubs", "plain": "Are clean heat, hydrogen, water reuse or circular pilots running with local suppliers?", "functions": ["F2", "F7"]},
+            {"id": "IND-3", "phase": "Resources & Just Transition", "name": "De-risking capital & regional workforce transition", "plain": "Are capital grants/loans and community skills programmes in place for affected regions?", "functions": ["F5", "F6"]},
+        ],
+    },
+    "ews": {
+        "title": "Global Early Warning Systems Benchmark (WMO / UNDRR EW4All 4 Pillars)",
+        "source": "WMO & UNDRR Early Warnings for All (EW4All) Executive Action Plan",
+        "url": "https://www.undrr.org/early-warnings-for-all",
+        "explainer": "Benchmark national EWS against the 4 official UN EW4All pillars.",
+        "criteria": [
+            {"id": "EWS-1", "phase": "Pillar 1", "name": "Disaster risk knowledge & hazard mapping", "plain": "Are hazard, exposure and vulnerability maps updated and shared locally?", "functions": ["F1"]},
+            {"id": "EWS-2", "phase": "Pillar 2", "name": "Detection, observation & forecasting systems", "plain": "Do meteorological and hydrological agencies run reliable real-time forecasting?", "functions": ["F1", "F2"]},
+            {"id": "EWS-3", "phase": "Pillar 3", "name": "Warning dissemination & multi-channel reach", "plain": "Do actionable alerts reach last-mile communities clearly and on time?", "functions": ["F3", "F7"]},
+            {"id": "EWS-4", "phase": "Pillar 4", "name": "Preparedness & local response capability", "plain": "Are local authorities and communities trained and funded to act before impact?", "functions": ["F5", "F6"]},
+        ],
+    },
+}
+FIELD_EXPLAINERS = {
+    "goal_profile": "Pick the primary national outcome you want from this exercise. The tool adjusts its 1-10 selection weights to match your mandate while keeping final choices strictly with you.",
+    "benchmark": "Compare your current local, regional or national system against a recognized global methodology (0 = gap, 3 = benchmark met). Any item scored 0 or 1 highlights a clear entry point for Stage 1 and Stage 2.",
+    "priority_rule": "Why max 2 High priorities? Forcing every group to pick at most two High functions prevents 'everything is urgent' lists and focuses workshop energy on the biggest bottlenecks.",
+    "barrier_scale": "Plain-English barrier scale: 0 = working well (no barrier); 1 = minor friction; 2 = significant barrier slowing adoption; 3 = severe blocker stopping progress.",
+    "mlp_levels": "Multilevel Perspective in plain English: Landscape = big outside forces you cannot control directly (mega-drought, global prices); Regime = today's main laws, ministries and utilities; Niche = promising new pilots, startups or local experiments.",
+    "maturity": "Maturity phase tells you what to build first: in Emergence, invest in data, skills and pilots (F1/F2) before scaling markets (F3); in Acceleration, focus on standards, tariffs and finance (F3/F5); in Stabilisation, lock in regulation and phase out legacy practices (F4/F6).",
+    "portfolio_grid": "The 3x3 grid checks whether your action mix is balanced: Row 1 = Rules, Strategies & Programmes; Row 2 = Money, Action Plans & Concrete Projects; Row 3 = Dialogue Processes, Matchmaking & Support Services.",
+    "selection_score": "1-10 Selection Score is a transparent calculation (Barrier fit + Local/regional context + Portfolio gap closure + Evidence strength) to spark discussion. It is never an automated vote.",
+    "cff_drawer": "Why is the suggestion box collapsed? So national participants voice their own priorities FIRST without being anchored by outside templates. Every picked item starts as 'Suggested' until the room validates or adapts it.",
+    "pathways": "A transition pathway puts your best Stage 2 actions in realistic time order: Phase 1 (0-18 months) builds foundations (data, skills, pilots, governance) so Phase 2 (18-36 months) can scale finance and markets safely.",
+    "ctcn_rubric": "0-100 CTCN Readiness checks whether your draft request has clear barriers, named national owners, sequenced phases and workshop validation. Only the country's NDE can formally sign and submit.",
+    "functions": {
+        "F1": "Do universities, agencies and firms have the data, R&D and open sharing needed to understand and improve the technology locally?",
+        "F2": "Are local firms, utilities or startups running real-world pilots, testbeds and sandboxes to prove what works?",
+        "F3": "Do tariffs, procurement rules, standards and market access create steady demand for the climate technology?",
+        "F4": "Do national laws, NDCs, water/sector plans and roadmaps give a clear, predictable long-term signal?",
+        "F5": "Are affordable finance, skilled technical staff and enabling infrastructure actually accessible?",
+        "F6": "Do citizens, municipalities and incumbent actors trust and accept the transition, or is there resistance?",
+        "F7": "Do shared platforms, supplier clusters and cross-region networks help innovators learn from each other?",
+    },
+}
 CANDIDATE_COUNTRIES = ["Chile", "Uruguay", "South Africa", "North Macedonia", "Montenegro"]
 PORTFOLIO_TAGS = ["Directionality", "Governance", "Resources", "Activities", "SUMP"]
 EVIDENCE_TYPES = ["actor", "activity", "risk", "gap", "NDC", "LT-LEDS", "TNA", "BTR", "other"]

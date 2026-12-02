@@ -1,6 +1,6 @@
 """v2 project schema: one JSON document per country and sector. Legacy v1 (flat CLI input) still validates."""
 import copy, datetime, re
-from .framework import (FUNCTIONS, PORTFOLIO, SECTORS, MAX_HIGH, SCHEMA_VERSION, PRIORITIES, STATUSES,
+from .framework import (FUNCTIONS, PORTFOLIO, SECTORS, MAX_HIGH, SCHEMA_VERSION, PRIORITIES, STATUSES, GOAL_PROFILES,
                         STAKEHOLDER_GROUPS, GRID_CELLS, LEVELS, STANCES, ITEM_STATUSES, MATURITY, SCENARIOS,
                         EVIDENCE_TYPES, FUNCTION_FRAMEWORK, LEGACY_FUNCTION_MAP, LEGACY_FUNCTIONS)
 from . import assess
@@ -25,7 +25,7 @@ def project_id(country, sector, geo_level="national", geo_name=""):
 
 def new_project(country, sector, illustrative=False, geo_level="national", geo_name="", parent_project_id=None):
     return {"schema_version": SCHEMA_VERSION, "geo_level": geo_level, "geo_name": geo_name,
-            "parent_project_id": parent_project_id, "structure": {k: [] for k in ("actors", "institutions", "networks", "technologies")},
+            "parent_project_id": parent_project_id, "goal_profile": "balanced", "benchmark_scores": {}, "structure": {k: [] for k in ("actors", "institutions", "networks", "technologies")},
             "sump_stages": [], "sump_gaps": [], "assumptions": [], "follow_on_pathways": [],
             "meta": {"country": country, "sector": sector, "version": 1, "status": "draft",
                      "illustrative": illustrative, "function_framework": FUNCTION_FRAMEWORK},
@@ -138,6 +138,8 @@ def validate(d):
     errs.extend(decisions.validate(d))
     if "climate_neutrality_enabled" in d and type(d["climate_neutrality_enabled"]) is not bool:
         errs.append("climate_neutrality_enabled must be boolean")
+    if "goal_profile" in d and d["goal_profile"] not in GOAL_PROFILES:
+        errs.append(f"goal_profile must be one of {list(GOAL_PROFILES)}")
     level = d.get("geo_level", "national")
     if level not in ("national", "regional", "city"): errs.append("geo_level must be national, regional or city")
     if level != "national" and not isinstance(d.get("geo_name"), str): errs.append("geo_name is required")

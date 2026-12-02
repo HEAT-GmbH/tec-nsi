@@ -376,8 +376,8 @@ def _filter_curated(items, country, sector):
     return out
 
 
-def _score_candidate(it, high_fns, severe_fns, empty_rows, has_resistant, existing_names):
-    """Transparent 1.0-10.0 intermediate selection score for workshop ranking."""
+def _score_candidate(it, high_fns, severe_fns, empty_rows, has_resistant, existing_names, boost_fns=()):
+    """Transparent 1.0-10.0 intermediate selection score adapted to the Stage 0 goal_profile."""
     from .framework import GRID_ROW
     fns = set(it.get("functions") or [])
     barrier_fit = 4.0 if (fns & high_fns) else (3.0 if (fns & severe_fns) else 1.2)
@@ -388,8 +388,10 @@ def _score_candidate(it, high_fns, severe_fns, empty_rows, has_resistant, existi
         gap_bonus += 1.2
     if has_resistant and (it.get("level") == "regime" or "F6" in fns or it.get("element") == "Coordination"):
         gap_bonus += 0.8
+    if fns & set(boost_fns):
+        gap_bonus += 0.6
     if not it.get("cell"):  # Stage 1 / Stage 3 item
-        gap_bonus = 1.4 if (fns & high_fns) else 0.8
+        gap_bonus = min(2.0, (1.4 if (fns & high_fns) else 0.8) + (0.5 if (fns & set(boost_fns)) else 0.0))
     gap_bonus = min(2.0, gap_bonus)
     ev_fit = 1.5 if str(it.get("source_url") or "").startswith("https://") else 0.8
     dup_pen = -1.5 if (it.get("name") or it.get("driver") or it.get("trend") or "").strip().lower() in existing_names else 0.0
@@ -403,10 +405,13 @@ def _score_candidate(it, high_fns, severe_fns, empty_rows, has_resistant, existi
 
 
 def for_project(d):
-    """Return Stage 1, Stage 2, and Stage 3 good-practice dropdown catalogs with 1-10 selection scores."""
-    from .framework import GRID_ROW
+    """Return Stage 1, Stage 2, and Stage 3 good-practice dropdown catalogs with 1-10 selection scores & What-If delta."""
+    from .framework import GRID_ROW, GOAL_PROFILES
+    from . import progression_qa
     country = (d.get("meta") or {}).get("country", "")
     sector = (d.get("meta") or {}).get("sector", "")
+    gp_key = d.get("goal_profile") if d.get("goal_profile") in GOAL_PROFILES else "balanced"
+    boost_fns = GOAL_PROFILES[gp_key].get("boost_functions") or []
     fs = d.get("functions", {})
     high_fns = {f for f, v in fs.items() if v.get("priority") == "High"}
     severe_fns = {f for f, v in fs.items() if any(isinstance(b, (int, float)) and b >= 2 for b in v.get("barriers", []))}
@@ -416,12 +421,14 @@ def for_project(d):
     has_resistant = any(isinstance(r, dict) and r.get("stance") == "resistant" for r in (d.get("multilevel") or {}).get("regime", []))
     existing_names = {(p.get("name") or "").strip().lower() for p in d.get("portfolio", [])}
 
-    def enrich(items):
+    def enrich(items, with_what_if=False):
         for it in items:
-            sc, br = _score_candidate(it, high_fns, severe_fns, empty_rows, has_resistant, existing_names)
+            sc, br = _score_candidate(it, high_fns, severe_fns, empty_rows, has_resistant, existing_names, boost_fns=boost_fns)
             it["selection_score"] = sc
             it["score_breakdown"] = br
             it["matches_priority"] = bool(set(it.get("functions") or []) & priority_fns)
+            if with_what_if:
+                it["what_if"] = progression_qa.preview_delta(d, it)
         items.sort(key=lambda x: (-x["selection_score"], x.get("id", "")))
         return items
 
@@ -464,7 +471,7 @@ def for_project(d):
 
     # Stage 2 portfolio catalog: curated + local STIP Compass + CTCN Open Data TAs
     s2_all = _filter_curated(STAGE2_CURATED, country, sector) + _stip_portfolio_suggestions(country, sector, priority_fns) + _ctcn_portfolio_suggestions(country, sector, priority_fns)
-    enrich(s2_all)
+    enrich(s2_all, with_what_if=True)
 
     # Stage 3 pathway templates
     s3_pathways = enrich(_filter_curated(STAGE3_TEMPLATES, country, sector))

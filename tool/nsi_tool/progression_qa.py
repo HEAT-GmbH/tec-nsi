@@ -4,8 +4,9 @@ Runs completely offline with zero AI and zero hallucination. Checks logical
 coherence across workshop stages and blocks premature sign-off on unvalidated
 pre-filled suggestions.
 """
-from .framework import FUNCTIONS, MATURITY
+from .framework import FUNCTIONS, MATURITY, GOAL_PROFILES, GRID_ROW, PORTFOLIO_GRID
 from . import model, stress
+import copy
 
 
 def _check(cid, transition, title, severity, status, items, explanation, fix_hint):
@@ -230,7 +231,9 @@ def run(d):
     overall = "action_required" if fails else ("review_warnings" if warns else "coherent")
     portfolio_scores = score_portfolio_items(d)
     guidance = goal_guidance(d, checks, portfolio_scores)
+    ctcn_rubric = ctcn_readiness(d, checks)
     return {
+        "goal_profile": d.get("goal_profile") if d.get("goal_profile") in GOAL_PROFILES else "balanced",
         "summary": {
             "overall": overall,
             "passed": passes,
@@ -241,40 +244,49 @@ def run(d):
             "stage2_to_3_ready": s23_fails == 0,
             "unvalidated_suggestions": len(unval),
             "readiness_score": guidance["readiness_score"],
+            "ctcn_readiness_score": ctcn_rubric["score"],
         },
         "checks": checks,
         "goal_guidance": guidance,
         "portfolio_scores": portfolio_scores,
+        "ctcn_readiness": ctcn_rubric,
     }
 
 
 def score_portfolio_items(d):
-    """Score Stage 2 portfolio items (1.0-10.0) for intermediate workshop selection & sequencing."""
+    """Score Stage 2 portfolio items (1.0-10.0) weighted by the project's Stage 0 goal_profile."""
     fs = d.get("functions", {})
     high_fns = {f for f, v in fs.items() if v.get("priority") == "High"}
     severe_fns = {f for f, v in fs.items() if any(isinstance(b, (int, float)) and b >= 2 for b in v.get("barriers", []))}
+    gp_key = d.get("goal_profile") if d.get("goal_profile") in GOAL_PROFILES else "balanced"
+    profile = GOAL_PROFILES[gp_key]
+    w = profile["weights"]
+    boost_fns = set(profile.get("boost_functions") or [])
     from .framework import SCENARIOS
     rows = []
     for it in d.get("portfolio", []):
         if not isinstance(it, dict) or not it.get("id"):
             continue
         fns = set(it.get("functions") or [])
-        # 1. Barrier impact (0 - 3.5)
-        b_score = 3.5 if (fns & high_fns) else (2.6 if (fns & severe_fns) else (1.4 if fns else 0.4))
-        # 2. Shock resilience (0 - 2.5): fewer triggered scenarios = higher resilience
+        # 1. Barrier impact (normalized to profile weight w['barrier'])
+        b_raw = 1.0 if (fns & high_fns) else (0.75 if (fns & severe_fns) else (0.4 if fns else 0.1))
+        b_score = w["barrier"] * b_raw
+        # 2. Shock resilience (normalized to w['resilience'])
         hits = [sid for sid in SCENARIOS if stress.hit_by(it, sid)]
-        sh_score = max(0.5, 2.5 - 0.55 * len(hits))
-        # 3. Multi-function leverage (0 - 2.0)
-        lev_score = min(2.0, 0.7 * len(fns))
-        # 4. Readiness & source backing (0 - 2.0)
-        rd_score = 0.7 if it.get("status") == "existing" else 0.4
+        sh_raw = max(0.2, 1.0 - 0.22 * len(hits))
+        sh_score = w["resilience"] * sh_raw
+        # 3. Multi-function & goal-mandate leverage (normalized to w['leverage'])
+        lev_raw = min(1.0, 0.32 * len(fns) + (0.25 if (fns & boost_fns) else 0.0))
+        lev_score = w["leverage"] * lev_raw
+        # 4. Readiness & source backing (normalized to w['readiness'])
+        rd_raw = 0.35 if it.get("status") == "existing" else (0.35 if gp_key == "ctcn_ta" else 0.2)
         if (it.get("owner") or "").strip():
-            rd_score += 0.5
+            rd_raw += 0.25
         if (it.get("source") or "").strip():
-            rd_score += 0.5
+            rd_raw += 0.25
         if it.get("validation_status") != "suggested":
-            rd_score += 0.3
-        rd_score = min(2.0, rd_score)
+            rd_raw += 0.15
+        rd_score = w["readiness"] * min(1.0, rd_raw)
         total = round(max(1.0, min(10.0, b_score + sh_score + lev_score + rd_score)), 1)
         if {"F1", "F2"} & fns:
             rec_phase = "Phase 1: Foundation (0-18 mo)"
@@ -300,6 +312,132 @@ def score_portfolio_items(d):
         })
     rows.sort(key=lambda r: (-r["selection_score"], r["id"]))
     return rows
+
+
+def ctcn_readiness(d, checks=None):
+    """Deterministic 0-100 CTCN Annex 3 completeness & bankability rubric (never NDE sign-off)."""
+    if checks is None:
+        checks = []
+    fs = d.get("functions", {})
+    ev = d.get("evidence", [])
+    dec = d.get("ctcn_decisions") or {}
+    portfolio = d.get("portfolio", [])
+    pathways = d.get("pathways", [])
+    ws = d.get("workshops") or {}
+
+    # 1. Problem-to-Barrier Traceability (0-20)
+    dated_ev = sum(1 for e in ev if str(e.get("url") or "").startswith("http") and (e.get("accessed") or e.get("date")))
+    scored_fns = sum(1 for f in FUNCTIONS if fs.get(f, {}).get("barriers"))
+    c1 = min(20, round(10 * (scored_fns / 7.0)) + min(10, 3 * dated_ev))
+
+    # 2. Prioritized Objective & Scope (0-20)
+    has_obj = len((dec.get("objective") or "").strip()) >= 20
+    sel_ids = set(dec.get("portfolio_ids") or [])
+    c2 = (10 if has_obj else (4 if (dec.get("objective") or "").strip() else 0)) + min(10, 5 * len(sel_ids))
+
+    # 3. Institutional Owner & Governance Named (0-20)
+    target_items = [p for p in portfolio if p.get("id") in sel_ids] if sel_ids else portfolio
+    owned = sum(1 for p in target_items if (p.get("owner") or "").strip())
+    owner_ratio = (owned / len(target_items)) if target_items else 0.0
+    has_regime = any(p.get("level") == "regime" or "F6" in (p.get("functions") or []) for p in target_items)
+    c3 = min(20, round(14 * owner_ratio) + (6 if has_regime else 0))
+
+    # 4. Sequenced Timeline & Shock Resilience (0-20)
+    in_pw = {pid for pw in pathways for ph in pw.get("phases", []) for pid in ph.get("items", [])}
+    c4 = (8 if in_pw else 0) + (6 if d.get("stress_results") else 0) + (6 if (ws.get("log") or []) else 0)
+
+    # 5. Validation & NDE Ownership Safeguards (0-20)
+    unval = _unvalidated_items(d)
+    c5 = (7 if ws.get("ws1") else 0) + (7 if ws.get("ws2") else 0) + (6 if not unval else 0)
+
+    total = min(100, c1 + c2 + c3 + c4 + c5)
+    grade = "Submission-ready draft (awaiting NDE review)" if total >= 80 else ("Strong working draft" if total >= 60 else "Early scoping draft")
+    criteria = [
+        {"name": "Problem-to-barrier traceability", "score": c1, "max": 20, "status": "pass" if c1 >= 16 else "warn",
+         "hint": "Cite dated public URLs in Stage 0 and complete F1-F7 barrier scoring." if c1 < 16 else "Traced to dated public sources."},
+        {"name": "Prioritized TA objective & selected actions", "score": c2, "max": 20, "status": "pass" if c2 >= 15 else "warn",
+         "hint": "Draft a clear TA objective (>=20 chars) and select 2+ portfolio actions on the CTCN tab." if c2 < 15 else "Objective and actions selected."},
+        {"name": "National institutional owners & governance", "score": c3, "max": 20, "status": "pass" if c3 >= 16 else "warn",
+         "hint": "Assign a national owner/ministry to every selected item and include a regime/F6 lever." if c3 < 16 else "Owners and governance covered."},
+        {"name": "Sequenced pathway & stress-test backing", "score": c4, "max": 20, "status": "pass" if c4 >= 14 else "warn",
+         "hint": "Schedule items into Stage 3 phases, run stress test, and log Workshop 2 mitigation decisions." if c4 < 14 else "Backed by pathway and stress test."},
+        {"name": "Workshop validation & NDE safeguards", "score": c5, "max": 20, "status": "pass" if c5 >= 14 else "warn",
+         "hint": "Freeze WS1/WS2 and validate or reject all pre-filled suggestions before NDE handover." if c5 < 14 else "Validated; NDE signature kept blank."},
+    ]
+    return {
+        "score": total,
+        "grade": grade,
+        "criteria": criteria,
+        "advisory_note": "Deterministic readiness rubric for workshop quality assurance; never constitutes NDE sign-off or CTCN eligibility approval.",
+    }
+
+
+def preview_delta(d, candidate):
+    """Compute lightweight What-If outcome delta if a Stage 2 candidate is added and validated."""
+    fs = d.get("functions", {})
+    portfolio = d.get("portfolio", [])
+    high_fns = {f for f, v in fs.items() if v.get("priority") == "High"}
+    severe_or_high = {
+        f for f in FUNCTIONS
+        if fs.get(f, {}).get("priority") == "High"
+        or any(isinstance(b, (int, float)) and b >= 2 for b in fs.get(f, {}).get("barriers", []))
+    }
+    covered_before = {f for p in portfolio for f in (p.get("functions") or [])}
+    cand_fns = set(candidate.get("functions") or [])
+    newly_covered = sorted((severe_or_high - covered_before) & cand_fns)
+    covers_high = sorted(high_fns & cand_fns)
+
+    used_rows = {GRID_ROW[p["cell"]] for p in portfolio if p.get("cell") in GRID_ROW}
+    cand_row = GRID_ROW.get(candidate.get("cell"))
+    fills_row = cand_row is not None and cand_row not in used_rows
+    row_label = " / ".join(PORTFOLIO_GRID["rows"][cand_row]) if fills_row else ""
+
+    resistant = [r for r in (d.get("multilevel") or {}).get("regime", []) if isinstance(r, dict) and r.get("stance") == "resistant"]
+    had_regime_lever = any(p.get("level") == "regime" or "F6" in (p.get("functions") or []) or p.get("element") == "Coordination" for p in portfolio)
+    closes_regime = bool(resistant and not had_regime_lever and (candidate.get("level") == "regime" or "F6" in cand_fns or candidate.get("element") == "Coordination"))
+
+    had_foresight_link = any(p.get("shocks") or p.get("level") == "landscape" for p in portfolio)
+    closes_foresight = bool((d.get("foresight") or []) and not had_foresight_link and (candidate.get("shocks") or candidate.get("level") == "landscape"))
+
+    qa_resolved = []
+    if newly_covered and not (severe_or_high - (covered_before | cand_fns)):
+        qa_resolved.append("QA-02")
+    if closes_regime:
+        qa_resolved.append("QA-03")
+    if closes_foresight:
+        qa_resolved.append("QA-04")
+
+    # Estimate readiness point gain (exact match to goal_guidance Pillar 2 rules)
+    p2_gain = 0
+    if len(portfolio) < 5:
+        p2_gain += min(3, 15 - 3 * len(portfolio))
+    if "QA-02" in qa_resolved:
+        p2_gain += 7
+    if "QA-03" in qa_resolved:
+        p2_gain += 5
+
+    parts = []
+    if p2_gain > 0:
+        parts.append(f"+{p2_gain} Readiness pts")
+    if qa_resolved:
+        parts.append("Closes " + ", ".join(qa_resolved))
+    if newly_covered:
+        parts.append("Closes severe gap: " + ", ".join(newly_covered))
+    elif covers_high:
+        parts.append("Reinforces High: " + ", ".join(covers_high))
+    if fills_row:
+        parts.append("Fills empty grid row (" + row_label + ")")
+    if not parts:
+        parts.append("Broadens portfolio diversity (" + (", ".join(sorted(cand_fns)) or "cross-cutting") + ")")
+
+    return {
+        "readiness_delta": p2_gain,
+        "qa_resolved": qa_resolved,
+        "newly_covered": newly_covered,
+        "covers_high": covers_high,
+        "fills_empty_row": fills_row,
+        "summary": " | ".join(parts),
+    }
 
 
 def goal_guidance(d, checks, portfolio_scores):

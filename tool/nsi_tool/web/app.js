@@ -1,8 +1,55 @@
 // NSI mapping web UI: vanilla ES6, no build step. Talks to the JSON API in server.py.
 "use strict";
 let PROJECTS = [], FW = null, P = null, PID = null, TAB = -1, FOCUS_F = 0, SEL_ITEM = null, timer = null, saveTask = null;
-let PROJECTOR = false, NEUTRAL_HEADER = false, LAST_VIEW = "", toastTimer = null;
+let PROJECTOR = false, NEUTRAL_HEADER = false, LANG = "en", FOCUS_GROUP = "", LAST_VIEW = "", toastTimer = null;
+let MIX_B_IDS = null;
 const DONE = {};  // per project: guide steps ticked at the last render, so only new ticks animate
+const tr = (en, es) => (LANG === "es" && es ? es : en);
+const ES_GROUPS = { government: "Gobierno", industry: "Industria", academia: "Academia", civil_society: "Sociedad civil" };
+const ES_FN_NAMES = {
+  F1: "Desarrollo y difusion de conocimiento", F2: "Experimentacion emprendedora", F3: "Formacion de mercados",
+  F4: "Orientacion de la busqueda", F5: "Movilizacion de recursos", F6: "Legitimacion", F7: "Externalidades positivas",
+};
+const ES_FN_EXPLAIN = {
+  F1: "Tienen universidades, agencias y empresas los datos, I+D y acceso abierto para mejorar la tecnologia localmente?",
+  F2: "Existen pilotos reales, bancos de prueba o sandboxes donde empresas y servicios prueban soluciones?",
+  F3: "Crean las tarifas, compras publicas y normas una demanda estable para la tecnologia climatica?",
+  F4: "Dan las leyes, NDC, planes hidricos y hojas de ruta una senal clara y predecible a largo plazo?",
+  F5: "Son accesibles el financiamiento asequible, el personal tecnico calificado y la infraestructura habilitante?",
+  F6: "Confian la ciudadania, municipios y actores establecidos en la transicion, o existe resistencia?",
+  F7: "Ayudan plataformas compartidas, clusters de proveedores y redes regionales a escalar el aprendizaje?",
+};
+const ES_EXPLAINERS = {
+  goal_profile: "Elija el resultado nacional principal. La herramienta ajusta los pesos 1-10 a su mandato, manteniendo la decision final en el pais.",
+  benchmark: "Compare su sistema local, regional o nacional con una metodologia global reconocida (0 = brecha, 3 = cumplido). Puntajes 0 o 1 destacan prioridades para Etapas 1 y 2.",
+  priority_rule: "Por que maximo 2 prioridades Altas? Evita listas donde todo es urgente y enfoca el taller en los mayores cuellos de botella.",
+  barrier_scale: "Escala simple de barreras: 0 = funciona bien; 1 = friccion menor; 2 = barrera importante; 3 = bloqueo severo.",
+  mlp_levels: "Perspectiva multinivel simple: Paisaje = fuerzas externas (sequia, precios); Regimen = leyes, ministerios y empresas actuales; Nicho = pilotos y nuevas iniciativas.",
+  maturity: "La madurez indica que construir primero: en Emergencia priorice datos y pilotos (F1/F2) antes de escalar mercado (F3); en Aceleracion enfoque normas y financiamiento (F3/F5).",
+  portfolio_grid: "La matriz 3x3 equilibra su cartera: Fila 1 = Reglas y programas; Fila 2 = Inversion y proyectos; Fila 3 = Procesos, intermediacion y servicios.",
+  selection_score: "Puntaje 1-10 transparente (Ajuste a barreras + Contexto local + Cierre de brechas + Evidencia) para guiar la seleccion en taller.",
+  cff_drawer: "Por que esta plegado el menu de sugerencias? Para que el pais exprese primero sus propias prioridades sin sesgo de anclaje. Todo elemento elegido inicia como 'Sugerido' hasta validarlo.",
+  pathways: "Una ruta ordena las acciones en el tiempo: Fase 1 (0-18 meses) construye capacidades y pilotos; Fase 2 (18-36 meses) escala tarifas y financiamiento.",
+  ctcn_rubric: "Puntaje 0-100 de preparacion CTCN verifica trazabilidad, responsables nacionales y validacion. Solo la NDE del pais firma y envia oficialmente.",
+};
+function explainer(key, fnId = null) {
+  if (fnId) {
+    const txt = LANG === "es" ? ES_FN_EXPLAIN[fnId] : FW?.field_explainers?.functions?.[fnId];
+    return txt ? h("p", { class: "field-explainer" }, h("strong", {}, tr("In plain English: ", "En lenguaje claro: ")), txt) : "";
+  }
+  const txt = LANG === "es" ? ES_EXPLAINERS[key] : FW?.field_explainers?.[key];
+  return txt ? h("p", { class: "field-explainer" }, h("strong", {}, tr("Plain-English guide: ", "Guia clara: ")), txt) : "";
+}
+const SESSION_KEY = (id) => `nsi-session-v1:${id}`;
+function saveLocalSession(id, doc) {
+  try { if (id && doc) localStorage.setItem(SESSION_KEY(id), JSON.stringify({ saved_at: new Date().toISOString(), doc })); } catch (e) {}
+}
+function loadLocalSession(id) {
+  try { const raw = localStorage.getItem(SESSION_KEY(id)); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+}
+function clearLocalSession(id) {
+  try { localStorage.removeItem(SESSION_KEY(id)); } catch (e) {}
+}
 const $ = (s) => document.querySelector(s);
 const FIDS = () => Object.keys(FW.functions);
 
@@ -89,15 +136,17 @@ async function save() {
 }
 async function saveNow() {
   timer = null;
+  saveLocalSession(PID, P);
   try {
     const d = await api("PUT", `/api/projects/${PID}`, P);
     P.meta = d.meta;
-    setSave(`Saved (v${d.meta.version})`, "ok");
+    saveLocalSession(PID, P);
+    setSave(tr(`Saved (v${d.meta.version})`, `Guardado (v${d.meta.version})`), "ok");
     showErrors(null);
     if (TAB === 1) loadDivergence();
     return true;
   } catch (e) {
-    setSave("not saved", "err");
+    setSave(tr("Saved in browser", "Guardado en navegador"), "ok");
     showErrors(e);
     return false;
   }
@@ -111,7 +160,19 @@ async function action(method, path, body) {
   await flush();
   try { const r = await api(method, path, body); showErrors(null); return r; } catch (e) { showErrors(e); throw e; }
 }
-async function reload() { P = await api("GET", `/api/projects/${PID}`); render(); }
+async function reload(ignoreLocal = false) {
+  const srvDoc = await api("GET", `/api/projects/${PID}`);
+  const local = !ignoreLocal && loadLocalSession(PID);
+  if (local && local.doc && local.doc.meta?.country === srvDoc.meta?.country && local.doc.meta?.sector === srvDoc.meta?.sector && (local.doc.meta?.version || 1) >= (srvDoc.meta?.version || 1)) {
+    P = local.doc;
+    setSave(tr("Restored browser session", "Sesion local restaurada"), "ok");
+  } else {
+    P = srvDoc;
+  }
+  MIX_B_IDS = null;
+  Object.keys(GP_CACHE).forEach((ck) => { if (ck.startsWith(PID + ":")) delete GP_CACHE[ck]; });
+  render();
+}
 
 // ---- helpers ----
 const highCount = (getter) => FIDS().filter((f) => getter(f) === "High").length;
@@ -144,6 +205,8 @@ const frozen = (ws) => !!P.workshops[ws];
 const caseName = (d) => d.meta.country + (d.geo_name ? " / " + d.geo_name : "");
 
 // ---- journey: plain-English stage info and a progress guide (a prompt, never a validation) ----
+const STEPS_ES = ["Evidencia", "Taller 1", "Cartera y pruebas", "Taller 2", "Revision y cierre", "Resultados", "Borrador CTCN"];
+const stepShort = (i) => (LANG === "es" && STEPS_ES[i] ? STEPS_ES[i] : STEPS[i].short);
 const STEPS = [
   { short: "Evidence pack", title: "Evidence pack", how: "Collect documents and draft first scores.",
     lead: "Gather what the country already knows. Add excerpts from key documents, then draft a first score for each of the 7 functions." },
@@ -211,14 +274,22 @@ function setNeutralHeader(on) {
   if (stripHost) stripHost.replaceChildren(partnerStrip());
   renderNav();
 }
+function setLang(l) {
+  LANG = l === "es" ? "es" : "en";
+  try { localStorage.setItem("nsi-lang", LANG); } catch (e) {}
+  document.documentElement.lang = LANG;
+  render();
+}
 function renderNav() {
   $("#primary-nav").replaceChildren(
-    h("button", { id: "nav-home", class: TAB === -1 ? "on" : "", "aria-current": TAB === -1 ? "page" : null, onclick: () => go(-1) }, "All cases"),
-    h("a", { href: "/toolkit", target: "_blank", rel: "noopener" }, "Practitioner toolkit"),
+    h("button", { id: "nav-home", class: TAB === -1 ? "on" : "", "aria-current": TAB === -1 ? "page" : null, onclick: () => go(-1) }, tr("All cases", "Todos los casos")),
+    h("a", { href: "/toolkit", target: "_blank", rel: "noopener" }, tr("Practitioner toolkit", "Guia practica")),
+    h("button", { id: "nav-lang", "aria-pressed": String(LANG === "es"), title: "Switch interface language between English and Spanish", onclick: () => setLang(LANG === "es" ? "en" : "es") },
+      LANG === "es" ? "EN / ES: Espanol" : "EN / ES: English"),
     h("button", { id: "nav-logos", "aria-pressed": String(NEUTRAL_HEADER), title: "Hide partner logos for external calls until official clearance is confirmed", onclick: () => setNeutralHeader(!NEUTRAL_HEADER) },
-      NEUTRAL_HEADER ? "Show partner logos" : "Text-only header"),
+      NEUTRAL_HEADER ? tr("Show partner logos", "Mostrar logos") : tr("Text-only header", "Solo texto")),
     h("button", { id: "nav-projector", "aria-pressed": String(PROJECTOR), title: "Bigger type and less clutter for the room. Shortcut: P", onclick: () => setProjector(!PROJECTOR) },
-      PROJECTOR ? "Exit projector mode" : "Projector mode"));
+      PROJECTOR ? tr("Exit projector mode", "Salir proyector") : tr("Projector mode", "Modo proyector")));
 }
 // Stepper, breadcrumb and stage header all read the same guide steps. Runs on every edit.
 function progressUI() {
@@ -234,10 +305,10 @@ function progressUI() {
     return h("li", { class: i <= TAB ? "reached" : "" }, h("button", { id: "step-" + i, type: "button",
       class: "step" + (full(now[i]) ? " done" : "") + (full(now[i]) && before && !full(before[i] || []) ? " just" : ""), "aria-current": i === TAB ? "step" : null, onclick: () => go(i) },
       h("span", { class: "ring", "aria-hidden": "true", style: `--p:${n ? d / n * 100 : 0}` }, h("span", { class: "dot" }, full(now[i]) ? "✓" : String(i))),
-      h("span", { class: "step-name" }, s.short), h("span", { class: "sr-only" }, n ? `, ${d} of ${n} guide steps done` : ", outputs")));
+      h("span", { class: "step-name" }, stepShort(i)), h("span", { class: "sr-only" }, n ? `, ${d} of ${n} guide steps done` : ", outputs")));
   }))));
-  crumbs.replaceChildren(h("button", { id: "crumb-home", type: "button", onclick: () => go(-1) }, "All cases"), h("span", { "aria-hidden": "true" }, "›"),
-    h("span", {}, caseName(P)), h("span", { "aria-hidden": "true" }, "›"), h("span", { "aria-current": "page" }, STEPS[TAB].short),
+  crumbs.replaceChildren(h("button", { id: "crumb-home", type: "button", onclick: () => go(-1) }, tr("All cases", "Todos los casos")), h("span", { "aria-hidden": "true" }, "›"),
+    h("span", {}, caseName(P)), h("span", { "aria-hidden": "true" }, "›"), h("span", { "aria-current": "page" }, stepShort(TAB)),
     P.meta.illustrative ? h("span", { class: "badge-example" }, "Example data") : "",
     h("span", { class: "overall" }, "Overall progress", progressBar(got, flat.length, "Overall progress"), `${got} of ${flat.length} steps`));
   const old = $(".stage-head");
@@ -307,6 +378,36 @@ function refocus(k) {
   const n = k.id ? document.getElementById(k.id) : k.path.reduce((x, i) => x?.children[i], $("#main"));
   if (n && (k.id || n.tagName === k.tag) && n !== document.activeElement) n.focus({ preventScroll: true });
 }
+function sessionTools() {
+  const imp = h("input", { type: "file", accept: ".json,application/json", style: "display:none", onchange: async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    try {
+      const parsed = JSON.parse(await f.text());
+      if (!parsed || !parsed.functions || !parsed.meta) throw new Error("Missing project functions or meta");
+      P = parsed;
+      saveLocalSession(PID, P);
+      MIX_B_IDS = null;
+      toast(tr("Session JSON loaded into browser.", "Sesion JSON cargada en el navegador."));
+      changed(true);
+    } catch (err) {
+      showErrors(new Error("Invalid session JSON: " + err.message));
+    } finally { e.target.value = ""; }
+  } });
+  return h("span", { class: "session-tools" },
+    h("button", { type: "button", class: "quiet", title: "Download your live working session as JSON", onclick: () => {
+      const blob = new Blob([JSON.stringify(P, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob), a = h("a", { href: url, download: `${PID}-session.json` });
+      a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast(tr(`Exported ${PID}-session.json`, `Exportado ${PID}-session.json`));
+    } }, tr("Export session .json", "Exportar sesion .json")),
+    h("label", { class: "btn quiet", role: "button", tabindex: "0", title: "Load a previously exported session JSON" }, tr("Import session .json", "Importar sesion .json"), imp),
+    h("button", { type: "button", class: "quiet", title: "Discard local browser edits and reload baseline", onclick: async () => {
+      clearLocalSession(PID);
+      await reload(true);
+      toast(tr("Reset to server baseline.", "Restablecido a la linea base."));
+    } }, tr("Reset baseline", "Restablecer")));
+}
 function render() {
   const view = PID + ":" + TAB, moved = view !== LAST_VIEW, key = focusKey(), main = $("#main");
   LAST_VIEW = view;
@@ -318,7 +419,10 @@ function render() {
     main.replaceChildren(...homeTab());
   } else {
     const m = P.meta;
-    $("#badges").replaceChildren(h("span", { class: "badge" }, `status: ${m.status}`), m.illustrative ? h("span", { class: "badge-example" }, "Example data: illustrative") : "");
+    $("#badges").replaceChildren(
+      h("span", { class: "badge" }, `status: ${m.status}`),
+      m.illustrative ? h("span", { class: "badge-example" }, tr("Example data: illustrative", "Datos de ejemplo: ilustrativos")) : "",
+      sessionTools());
     main.replaceChildren(...[].concat(TAB === -1 ? homeTab() : [h("header", { class: "stage-head" }), ...[].concat(TABS[TAB][1]()), stageFoot()]));
   }
   progressUI();
@@ -393,23 +497,104 @@ function waterSteepSection() {
       h("ul", {}, w.narratives.map((n) => h("li", {}, n)))));
 }
 
+function goalProfileSection() {
+  const profiles = FW.goal_profiles || {};
+  const keys = Object.keys(profiles);
+  if (!keys.length) return "";
+  const curKey = profiles[P.goal_profile] ? P.goal_profile : "balanced";
+  const cur = profiles[curKey];
+  const w = cur.weights || {};
+  return h("section", {},
+    h("h2", {}, tr("Goal profile: what outcome are we aiming for?", "Perfil de objetivo: que resultado buscamos?")),
+    explainer("goal_profile"),
+    h("div", { class: "gp-controls" },
+      h("label", {}, h("strong", {}, tr("Primary national goal ", "Objetivo nacional principal ")),
+        select(keys.map((k) => [k, profiles[k].name]), curKey, (v) => {
+          P.goal_profile = v;
+          Object.keys(GP_CACHE).forEach((ck) => { if (ck.startsWith(PID + ":")) delete GP_CACHE[ck]; });
+          toast(tr(`Goal profile switched to ${profiles[v].name}.`, `Objetivo cambiado a ${profiles[v].name}.`));
+          changed(true);
+        }, { "aria-label": "Primary national goal profile" }))),
+    h("p", {}, cur.description),
+    h("p", { class: "hint" },
+      `Active 1-10 weights: Barrier fit ${w.barrier} | Shock resilience ${w.resilience} | Leverage ${w.leverage} | Readiness ${w.readiness}`,
+      (cur.boost_functions || []).length ? ` | Mandate focus: ${cur.boost_functions.join(", ")}` : ""));
+}
+
+function benchmarkSection() {
+  const bm = (FW.methodology_benchmarks || {})[P.meta.sector];
+  if (!bm) return "";
+  const levels = FW.benchmark_levels || [["not_started", "0 - Not started (gap)"], ["early", "1 - Early / ad-hoc"], ["developing", "2 - In place"], ["established", "3 - Established"]];
+  const scoreMap = { not_started: 0, early: 1, developing: 2, established: 3 };
+  const scores = (P.benchmark_scores ||= {});
+  const criteria = bm.criteria || [];
+  const rated = criteria.filter((c) => scores[c.id] in scoreMap);
+  const pts = rated.reduce((s, c) => s + scoreMap[scores[c.id]], 0);
+  const maxPts = criteria.length * 3;
+  const pct = maxPts ? Math.round((pts / maxPts) * 100) : 0;
+  const gaps = criteria.filter((c) => scores[c.id] === "not_started" || scores[c.id] === "early");
+  return h("section", {},
+    h("h2", {}, bm.title),
+    explainer("benchmark"),
+    h("p", { class: "hint" }, bm.explainer, " Source: ", h("a", { href: bm.url, target: "_blank", rel: "noopener" }, bm.source)),
+    h("div", { class: "stage-progress", style: "margin-bottom:12px" },
+      h("strong", {}, tr(`Benchmark maturity: ${pct}% (${rated.length}/${criteria.length} rated)`, `Madurez del referente: ${pct}% (${rated.length}/${criteria.length} evaluados)`)),
+      progressBar(pts, maxPts, "Global methodology benchmark score"),
+      gaps.length ? h("span", { class: "val-pill suggested" }, `${gaps.length} gap(s) scored 0-1`) : ""),
+    h("table", {},
+      h("tr", {}, [tr("Phase / Pillar", "Fase / Pilar"), tr("Global criterion & plain-English question", "Criterio global y pregunta clara"), tr("TEC functions", "Funciones TEC"), tr("Local / national status", "Estado actual")].map((x) => h("th", {}, x))),
+      criteria.map((c) => {
+        const curVal = scores[c.id] || "";
+        const isGap = curVal === "not_started" || curVal === "early";
+        return h("tr", { class: isGap ? "bench-row-gap" : "" },
+          h("td", {}, h("strong", {}, c.id), h("div", { class: "hint" }, c.phase)),
+          h("td", {}, h("strong", {}, c.name), h("div", { class: "hint" }, c.plain)),
+          h("td", {}, (c.functions || []).join(", ")),
+          h("td", {}, select([["", tr("- Choose level -", "- Elegir nivel -")], ...levels], curVal, (v) => {
+            if (v) scores[c.id] = v; else delete scores[c.id];
+            changed(true);
+          }, { "aria-label": `Benchmark status for ${c.id} ${c.name}` })));
+      })),
+    h("p", { style: "margin-top:12px" },
+      h("button", { type: "button", class: gaps.length ? "primary" : "quiet", disabled: !gaps.length, onclick: () => {
+        let added = 0;
+        for (const c of gaps) {
+          const tag = `[Benchmark gap ${c.id}: ${c.name}]`;
+          for (const f of (c.functions || [])) {
+            if (!P.functions[f]) continue;
+            const cur = P.functions[f].notes || "";
+            if (!cur.includes(c.id)) {
+              P.functions[f].notes = (cur ? cur + " " : "") + tag;
+              added++;
+            }
+          }
+        }
+        toast(added ? tr(`Flagged ${gaps.length} benchmark gap(s) into Stage 1 function notes.`, `${gaps.length} brecha(s) registradas en las notas de Etapa 1.`) : tr("All 0-1 benchmark gaps are already flagged in notes.", "Las brechas 0-1 ya estan en las notas."));
+        changed(true);
+      } }, tr("Flag 0-1 benchmark gaps into Stage 1 notes", "Enviar brechas 0-1 a notas de Etapa 1"))));
+}
+
 function stage0() {
   const s = FW.sectors[P.meta.sector];
   // Main tasks first (evidence, then scores); context and comparisons follow.
   return [hero(P.meta.country),
-    h("section", {}, h("h2", {}, `Sector: ${s.name}`), h("p", {}, h("strong", {}, `${P.meta.country}. Why this sector: `), s.why),
+    h("section", {}, h("h2", {}, `${tr("Sector", "Sector")}: ${s.name}`), h("p", {}, h("strong", {}, `${P.meta.country}. ${tr("Why this sector: ", "Por que este sector: ")}`), s.why),
       h("label", {}, h("input", { type: "checkbox", checked: !!P.meta.illustrative, disabled: !!P.meta.example_data, onchange: (e) => { P.meta.illustrative = e.target.checked; changed(true); } }), " Example data (illustrative; not validated country data)")),
+    goalProfileSection(),
+    benchmarkSection(),
     waterSteepSection(),
-    h("section", {}, h("h2", {}, "Evidence excerpts"), h("p", { class: "hint" }, "Excerpts from the NDC, LT-LEDS, TNA and BTR. Cite evidence IDs in the function scores."),
+    h("section", {}, h("h2", {}, tr("Evidence excerpts", "Extractos de evidencia")), h("p", { class: "hint" }, "Excerpts from the NDC, LT-LEDS, TNA and BTR. Cite evidence IDs in the function scores."),
       P.evidence.length ? h("table", {}, h("tr", {}, ["ID", "Type", "Title", "Excerpt, source URL and access date", ""].map((x) => h("th", {}, x))),
         P.evidence.map((e, i) => h("tr", {}, h("td", {}, h("strong", {}, e.id)), h("td", {}, select(FW.evidence_types, e.type, (v) => { e.type = v; changed(); }, {"aria-label": "Type of " + e.id})),
           h("td", {}, input(e.title, (v) => { e.title = v; changed(); }, {"aria-label": "Title of " + e.id})), h("td", {}, textarea(e.excerpt, (v) => { e.excerpt = v; changed(); }, "Excerpt of " + e.id), input(e.url, (v) => { e.url = v; changed(); }, {placeholder: "Public source URL"}), input(e.accessed, (v) => { e.accessed = v; changed(); }, {placeholder: "Access date YYYY-MM-DD"}), e.locator || ""),
           h("td", {}, h("button", { "aria-label": "Remove " + e.id, onclick: () => { P.evidence.splice(i, 1); changed(true); } }, "Remove")))))
         : empty("No evidence yet", "Start with one excerpt from the NDC or the TNA. Each excerpt gets an ID such as E1 that you can cite in the scores below."),
       h("button", { class: "primary", onclick: () => { P.evidence.push({ id: nextId("E", P.evidence), type: "NDC", title: "", excerpt: "" }); changed(true); } }, "+ Add evidence")),
-    h("section", {}, h("h2", {}, "Draft scores for functions F1 to F7 (TEC SPM 2023)"), h("p", { class: "hint" }, `Max ${FW.max_high} High. Barrier 0 = none ... 3 = severe.`),
+    h("section", {}, h("h2", {}, tr("Draft scores for functions F1 to F7 (TEC SPM 2023)", "Puntajes preliminares para funciones F1 a F7 (TEC SPM 2023)")),
+      explainer("priority_rule"), explainer("barrier_scale"),
+      h("p", { class: "hint" }, `Max ${FW.max_high} High. Barrier 0 = none ... 3 = severe.`),
       h("table", {}, h("tr", {}, ["Function", "Priority", "Barriers", "Evidence IDs", "Notes"].map((x) => h("th", {}, x))),
-        FIDS().map((f) => { const v = P.functions[f]; return h("tr", {}, h("td", {}, h("strong", {}, f), " ", FW.functions[f].name),
+        FIDS().map((f) => { const v = P.functions[f]; const fnTitle = LANG === "es" && ES_FN_NAMES[f] ? ES_FN_NAMES[f] : FW.functions[f].name; const fnHelp = LANG === "es" ? ES_FN_EXPLAIN[f] : FW.field_explainers?.functions?.[f]; return h("tr", {}, h("td", {}, h("strong", {}, f), " ", fnTitle, fnHelp ? h("div", { class: "hint" }, fnHelp) : ""),
           h("td", {}, prioritySelect(v.priority, (g) => P.functions[g].priority, (x) => { v.priority = x; changed(true); }, false, "Priority of " + f)),
           h("td", {}, barrierEditor(f, v.barriers, (l) => (v.barriers = l))),
           h("td", {}, evidenceStatus(f), input(v.evidence.join(", "), (x) => { v.evidence = x.split(",").map((s) => s.trim()).filter(Boolean); changed(); }, { placeholder: "E1, E2", "aria-label": "Evidence IDs for " + f })),
@@ -418,31 +603,89 @@ function stage0() {
   ];
 }
 
+function groupScorecardSection() {
+  const gList = groups();
+  let picked = FOCUS_GROUP && gList.includes(FOCUS_GROUP) ? FOCUS_GROUP : gList[0];
+  const fileIn = h("input", { type: "file", accept: ".json,application/json", multiple: true, style: "display:none", onchange: async (e) => {
+    const files = [...(e.target.files || [])];
+    if (!files.length) return;
+    let mergedGroups = [];
+    try {
+      for (const fl of files) {
+        const obj = JSON.parse(await fl.text());
+        const grp = obj.group;
+        const scores = obj.scores || {};
+        if (!grp || typeof scores !== "object") throw new Error(`${fl.name}: missing group or scores`);
+        for (const fid of FIDS()) {
+          if (scores[fid]) (P.functions[fid].group_scores ||= {})[grp] = scores[fid];
+        }
+        mergedGroups.push(grp);
+      }
+      if (mergedGroups.length) {
+        (P.workshops.log ||= []).push({ at: new Date().toISOString().slice(0, 10), what: `Merged breakout group scorecard(s): ${mergedGroups.join(", ")}`, why: "Workshop 1 async/breakout group input" });
+        toast(tr(`Merged ${mergedGroups.length} group scorecard(s) into Divergence table.`, `${mergedGroups.length} hoja(s) de grupo fusionadas en la tabla de divergencia.`));
+        changed(true);
+        loadDivergence();
+      }
+    } catch (err) {
+      showErrors(new Error("Group scorecard import failed: " + err.message));
+    } finally { e.target.value = ""; }
+  } });
+  return h("details", { class: "gp-drawer" },
+    h("summary", {}, tr("Async & breakout group scorecards (export per group & merge into Divergence)", "Hojas por grupo de trabajo (exportar por grupo y fusionar en Divergencia)")),
+    h("p", { class: "hint" }, tr("Run parallel breakout tables or pre-workshop async scoring: give each group a focused link or download their JSON scorecard, then merge all returned JSON files here without overwriting other groups.", "Para mesas paralelas o trabajo previo: comparta un enlace enfocado o descargue la hoja JSON del grupo y luego fusione aqui los archivos recibidos.")),
+    h("div", { class: "gp-controls" },
+      h("label", {}, tr("Group ", "Grupo "), select(gList.map((g) => [g, LANG === "es" && ES_GROUPS[g] ? ES_GROUPS[g] : g]), picked, (v) => { picked = v; })),
+      h("button", { type: "button", onclick: () => {
+        const u = new URL(location.href);
+        u.searchParams.set("group", picked);
+        u.hash = `#${PID}/1`;
+        navigator.clipboard?.writeText(u.toString()).catch(() => {});
+        toast(`Copied breakout link for ${picked}: ${u.pathname}?group=${picked}#${PID}/1`);
+      } }, tr("Copy breakout link", "Copiar enlace de grupo")),
+      h("button", { type: "button", onclick: () => {
+        const payload = { project_id: PID, country: P.meta.country, sector: P.meta.sector, group: picked, exported_at: new Date().toISOString(), scores: Object.fromEntries(FIDS().map((fid) => [fid, P.functions[fid].group_scores?.[picked] || {}])) };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob), a = h("a", { href: url, download: `${PID}-group-${picked}.json` });
+        a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+        toast(`Downloaded ${PID}-group-${picked}.json`);
+      } }, tr("Download group scorecard .json", "Descargar hoja de grupo .json")),
+      h("label", { class: "btn primary", role: "button", tabindex: "0" }, tr("Merge returned group JSON(s)", "Fusionar JSON de grupos"), fileIn)));
+}
+
 function stage1() {
   const f = FIDS()[FOCUS_F], v = P.functions[f], qs = FW.functions[f].questions;
+  const groupLabel = (g) => (LANG === "es" && ES_GROUPS[g] ? `${ES_GROUPS[g]} (${g})` : g);
+  const allGroups = groups();
+  const visibleGroups = FOCUS_GROUP && allGroups.includes(FOCUS_GROUP) ? [FOCUS_GROUP, ...allGroups.filter((x) => x !== FOCUS_GROUP)] : allGroups;
   const groupRow = (g) => {
     const gs = v.group_scores[g] || {};
-    return h("tr", {}, h("th", {}, g),
+    return h("tr", { class: FOCUS_GROUP === g ? "bench-row-gap" : "" }, h("th", {}, groupLabel(g), FOCUS_GROUP === g ? h("span", { class: "val-pill validated", style: "margin-left:6px" }, "Focus") : ""),
       h("td", {}, prioritySelect(gs.priority, (x) => P.functions[x].group_scores?.[g]?.priority, (x) => { (v.group_scores[g] ||= {}).priority = x || null; changed(true); }, true, "Priority from " + g)),
       h("td", {}, barrierEditor(f, gs.barriers, (l) => ((v.group_scores[g] ||= {}).barriers = l))));
   };
+  const fnTitle = LANG === "es" && ES_FN_NAMES[f] ? `${FW.functions[f].name} (${ES_FN_NAMES[f]})` : FW.functions[f].name;
   const projector = h("section", { class: "projector" },
     h("div", { class: "fn-nav" }, h("button", { disabled: FOCUS_F === 0, onclick: () => { FOCUS_F--; render(); } }, "← Previous"),
       FIDS().map((g, i) => { const scored = (P.functions[g].barriers || []).length > 0; return h("button", { class: "fn" + (scored ? " scored" : ""), "aria-current": i === FOCUS_F ? "true" : null,
         "aria-label": `${g} ${FW.functions[g].name}${scored ? ", agreed barriers scored" : ""}`, onclick: () => { FOCUS_F = i; render(); } }, g); }),
       h("button", { disabled: FOCUS_F === 6, onclick: () => { FOCUS_F++; render(); } }, "Next →"),
       h("span", { class: "spacer" }), h("span", { class: "hint" }, `Function ${FOCUS_F + 1} of 7. Tip: the `, h("span", { class: "kbd" }, "←"), " ", h("span", { class: "kbd" }, "→"), " keys also move between functions.")),
-    h("h2", {}, `${f} ${FW.functions[f].name}`),
+    FOCUS_GROUP ? h("div", { class: "val-bar", style: "margin-bottom:10px" }, h("strong", {}, `Breakout group focus: ${groupLabel(FOCUS_GROUP)}`), h("button", { type: "button", onclick: () => { FOCUS_GROUP = ""; render(); } }, "Clear group focus")) : "",
+    h("h2", {}, `${f} ${fnTitle}`),
+    explainer(null, f),
+    explainer("priority_rule"),
+    explainer("barrier_scale"),
     h("p", { class: "hint" }, `Each stakeholder group scores separately. Max ${FW.max_high} High per group. Guiding questions (score 0 = met ... 3 = severe barrier when NOT met):`),
     h("ol", {}, qs.map((q) => h("li", {}, q))),
     v.evidence?.length ? h("p", { class: "hint" }, h("strong", {}, "Stage 0 evidence: "), v.evidence.join(", ")) : "",
-    h("table", {}, h("tr", {}, h("th", {}, "Group"), h("th", {}, "Priority"), h("th", {}, "Barriers")), groups().map(groupRow)),
+    h("table", {}, h("tr", {}, h("th", {}, tr("Group", "Grupo")), h("th", {}, tr("Priority", "Prioridad")), h("th", {}, tr("Barriers", "Barreras"))), visibleGroups.map(groupRow)),
     h("form", { class: "inline-form", onsubmit: (e) => { e.preventDefault(); const k = e.target.g.value.trim().toLowerCase().replace(/[^a-z0-9_]+/g, "_").replace(/^[^a-z]+|_+$/g, ""); if (k) { v.group_scores[k] ||= {}; changed(true); } } },
       h("input", { name: "g", placeholder: "add group, e.g. finance", "aria-label": "New stakeholder group" }), h("button", {}, "+ Add group")),
-    h("h3", {}, "What the room agrees"),
-    h("div", {}, h("p", {}, h("strong", {}, "Agreed priority: "), prioritySelect(v.priority, (x) => P.functions[x].priority, (x) => { v.priority = x; changed(true); }, false, "Agreed priority")),
-      h("div", {}, h("p", {}, h("strong", {}, "Agreed barriers: ")), barrierEditor(f, v.barriers, (l) => (v.barriers = l))),
-      h("p", {}, h("strong", {}, "Agreed notes: "), input(v.notes, (x) => { v.notes = x; changed(); }, { placeholder: "Workshop consensus notes" }))));
+    h("h3", {}, tr("What the room agrees", "Acuerdo de la sala")),
+    h("div", {}, h("p", {}, h("strong", {}, tr("Agreed priority: ", "Prioridad acordada: ")), prioritySelect(v.priority, (x) => P.functions[x].priority, (x) => { v.priority = x; changed(true); }, false, "Agreed priority")),
+      h("div", {}, h("p", {}, h("strong", {}, tr("Agreed barriers: ", "Barreras acordadas: "))), barrierEditor(f, v.barriers, (l) => (v.barriers = l))),
+      h("p", {}, h("strong", {}, tr("Agreed notes: ", "Notas acordadas: ")), input(v.notes, (x) => { v.notes = x; changed(); }, { placeholder: "Workshop consensus notes" }))));
   const ml = P.multilevel, L = (name, fields, make) => h("div", { class: "level" }, h("h3", {}, cap(name)), h("p", { class: "hint" }, FW.levels.values[name]),
     ml[name].length ? "" : h("p", {}, "Nothing here yet. Add the first one below."),
     ml[name].map((e, i) => h("div", {}, h("div", { class: "field-row" }, fields.map(([k, kind]) => kind === "text" ? input(e[k], (x) => { e[k] = x; if (e.validation_status === "suggested") e.validation_status = "adapted"; changed(); }, { placeholder: k }) : select(kind, e[k], (x) => { e[k] = x; if (e.validation_status === "suggested") e.validation_status = "adapted"; changed(); }, { "aria-label": k })),
@@ -473,13 +716,14 @@ function stage1() {
   const phases = [["", "-"], ...Object.keys(FW.maturity.phases).map((p) => [p, p])];
   return [projector,
     stage1BarrierPromptDrawer(f),
-    h("section", {}, h("h2", {}, "Where the groups disagree"), h("p", { class: "hint" }, "Divergence between stakeholder groups, per function. Disagreement is useful: it shows what to talk about."), h("div", { id: "divergence" }, "Loading...")),
-    h("section", {}, h("h2", {}, "Multilevel perspective"), h("div", { class: "cols" },
+    h("section", {}, h("h2", {}, tr("Where the groups disagree", "Donde difieren los grupos")), h("p", { class: "hint" }, "Divergence between stakeholder groups, per function. Disagreement is useful: it shows what to talk about."), h("div", { id: "divergence" }, "Loading..."), groupScorecardSection()),
+    h("section", {}, h("h2", {}, tr("Multilevel perspective", "Perspectiva multinivel")), explainer("mlp_levels"), h("div", { class: "cols" },
       L("landscape", [["trend", "text"], ["direction", "text"], ["horizon", "text"]], () => ({ trend: "", direction: "", horizon: "" })),
       L("regime", [["actor", "text"], ["role", "text"], ["stance", FW.stances]], () => ({ actor: "", role: "", stance: "neutral" })),
       L("niche", [["initiative", "text"], ["function", FIDS()]], () => ({ initiative: "", function: "F4" })))),
     foresightSec,
-    h("section", {}, h("h2", {}, "Maturity phase ", FW.maturity.provisional ? h("span", { class: "prov" }, "(provisional vocabulary)") : ""),
+    h("section", {}, h("h2", {}, tr("Maturity phase ", "Fase de madurez "), FW.maturity.provisional ? h("span", { class: "prov" }, "(provisional vocabulary)") : ""),
+      explainer("maturity"),
       h("ul", {}, Object.entries(FW.maturity.phases).map(([k, t]) => h("li", {}, h("strong", {}, k), ": ", t))),
       h("p", {}, h("label", {}, "System: ", select(phases, P.maturity.system || "", (x) => { P.maturity.system = x || null; changed(); }))),
       h("p", { class: "maturity-grid" }, FIDS().map((g) => h("label", {}, ` ${g} `, select(phases, P.maturity.functions[g] || "", (x) => { if (x) P.maturity.functions[g] = x; else delete P.maturity.functions[g]; changed(); }))))),
@@ -491,7 +735,7 @@ function stage1() {
 async function loadDivergence() {
   const box = $("#divergence");
   if (!box) return;
-  const rows = await api("GET", `/api/projects/${PID}/divergence`);
+  const rows = await api("POST", `/api/projects/${PID}/divergence`, P).catch(() => api("GET", `/api/projects/${PID}/divergence`));
   const chips = (obj, show) => Object.keys(obj).length ? h("div", { class: "div-groups" }, Object.entries(obj).map(([g, x]) => h("span", { class: "gchip" }, g + ":", show(x)))) : h("span", { class: "hint" }, "No scores yet");
   if (!rows.some((r) => Object.keys(r.priorities).length || Object.keys(r.barrier_means).length))
     return box.replaceChildren(empty("No group scores yet", "Score at least two stakeholder groups above. This view then shows, function by function, where they agree and where they do not."));
@@ -531,7 +775,8 @@ function gridEditor() {
     h("p", {}, h("strong", {}, "Exposed to shocks (in addition to the scenario rules): "), checks(Object.keys(FW.scenarios), sel.shocks, (k) => FW.scenarios[k].name)),
     h("button", { class: "danger", onclick: () => { P.portfolio = items.filter((x) => x !== sel); if (P.ctcn_decisions) P.ctcn_decisions.portfolio_ids = (P.ctcn_decisions.portfolio_ids || []).filter(x=>x!==sel.id); P.pathways.forEach((p) => p.phases.forEach((ph) => (ph.items = ph.items.filter((x) => x !== sel.id)))); SEL_ITEM = null; changed(true); } }, `Delete ${sel.id}`));
   const counts = (el, r) => items.filter((x) => x.element === el && rows[r].includes(x.cell)).length;
-  return h("section", {}, h("h2", {}, "Portfolio grid ", FW.grid.provisional ? h("span", { class: "prov" }, "(rows unlabelled, as in the JRC deck)") : ""),
+  return h("section", {}, h("h2", {}, tr("Portfolio grid ", "Matriz de cartera "), FW.grid.provisional ? h("span", { class: "prov" }, "(rows unlabelled, as in the JRC deck)") : ""),
+    explainer("portfolio_grid"),
     h("p", { class: "hint" }, "Dashed = proposed, amber dashed = pre-filled suggestion awaiting validation, solid = existing. Add national items first, or expand Good Practices below."),
     items.length ? "" : empty("The grid is empty", "Pick the cell that fits your first action and press + Add item. Existing and proposed actions both belong here."),
     h("div", { class: "grid" }, rows.flat().map((c) => h("div", { class: "cell" }, h("h3", {}, c), items.filter((x) => x.cell === c).map(chip), h("button", { type: "button", class: "add", "aria-label": "Add item to " + c, onclick: () => add(c) }, "+ Add item")))),
@@ -571,7 +816,7 @@ function stage2() { return [gridEditor(), stressSection(), progressionQASection(
 
 function pathwayBoard() {
   const ids = P.portfolio.map((x) => x.id);
-  return h("section", {}, h("h2", {}, "Pathway board"), h("p", { class: "hint" }, "Build 1-2 transition pathways, phase by phase, from portfolio items."),
+  return h("section", {}, h("h2", {}, tr("Pathway board", "Tablero de rutas")), explainer("pathways"), h("p", { class: "hint" }, "Build 1-2 transition pathways, phase by phase, from portfolio items."),
     P.pathways.length > 2 ? h("p", { class: "medium" }, "More than 2 pathways: consider focusing.") : "",
     P.pathways.length ? "" : empty("No pathways yet", "A pathway lines up portfolio items in the order they should happen. Add one manually, or expand Good-Practice Phase Templates below."),
     P.pathways.map((p, pi) => h("div", { class: "pathway" }, h("div", { class: "field-row" }, h("strong", {}, p.id), input(p.name, (x) => { p.name = x; if (p.validation_status === "suggested") p.validation_status = "adapted"; changed(); }, { placeholder: "pathway name" }),
@@ -625,6 +870,7 @@ function stage4() {
   const ex = (k, label) => h("li", {}, h("a", { href: `/api/projects/${PID}/export/${k}`, target: "_blank" }, label));
   return [h("section", {}, h("h2", {}, "Validation checklist"), box,
       h("p", {}, `WS1: ${frozen("ws1") ? "frozen" : "not frozen"} · WS2: ${frozen("ws2") ? "frozen" : "not frozen"} · Status: ${P.meta.status}`)),
+    ctcnReadinessSection(),
     h("section", {}, h("h2", {}, "Internal diagnostic review (not an NDE signature)"),
       P.meta.status === "reviewed" ? h("p", {}, `Internal review recorded: ${P.meta.reviewed_by}. Internal review only (not NDE sign-off); the CTCN form remains unsigned.`)
         : h("form", { class: "inline-form", onsubmit: async (e) => { e.preventDefault(); P = await action("POST", `/api/projects/${PID}/internal_review`, { by: e.target.by.value }); toast("Internal review recorded. The NDE signature is still to come.", true); render(); } },
@@ -666,7 +912,7 @@ function ctcnTab() {
     }
     box.append(h("details", {}, h("summary", {}, "Field-by-field audit (refresh after edits)"), h("pre", {}, JSON.stringify(form.audit, null, 2))));
   }).catch(showErrors);
-  return [decisionSection(), publicEvidencePanel(true), box];
+  return [ctcnReadinessSection(), decisionSection(), publicEvidencePanel(true), box];
 }
 function exportButton(kind, label) {
   return h("button", {onclick: async () => {
@@ -695,6 +941,10 @@ async function boot() {
   try {
     const qp = new URLSearchParams(location.search);
     NEUTRAL_HEADER = qp.get("logos") === "text" || localStorage.getItem("nsi-neutral-header") === "1";
+    const ql = qp.get("lang") || localStorage.getItem("nsi-lang") || "en";
+    LANG = ql === "es" ? "es" : "en";
+    document.documentElement.lang = LANG;
+    FOCUS_GROUP = (qp.get("group") || "").trim().toLowerCase();
   } catch (e) {}
   await loadPartnerLogos();
   const stripHost = $("#partner-header");
@@ -1048,8 +1298,13 @@ function publicEvidencePanel(peersOnly=false) {
 // ---- Good-practice CFF drawers, validation lifecycle & goal-seeking Stage 1-2-3 QA ----
 const GP_CACHE = {};
 function loadGoodPractices(id) {
-  if (!GP_CACHE[id]) GP_CACHE[id] = api("GET", `/api/projects/${id}/good-practices`).catch(() => null);
-  return GP_CACHE[id];
+  const key = `${id}:${P?.goal_profile || "balanced"}:${(P?.portfolio || []).length}`;
+  if (!GP_CACHE[key]) {
+    GP_CACHE[key] = api("POST", `/api/projects/${id}/good-practices`, P)
+      .catch(() => api("GET", `/api/projects/${id}/good-practices`))
+      .catch(() => null);
+  }
+  return GP_CACHE[key];
 }
 
 function validationBar(entry, onRemove, label) {
@@ -1057,17 +1312,17 @@ function validationBar(entry, onRemove, label) {
     return entry?.validation_status ? h("div", { class: "hint" }, h("span", { class: "val-pill " + entry.validation_status }, entry.validation_status), entry.badge ? ` · ${entry.badge}` : "") : "";
   }
   return h("div", { class: "val-bar" },
-    h("span", { class: "val-pill suggested" }, "Suggested (validate in workshop)"),
+    h("span", { class: "val-pill suggested" }, tr("Suggested (validate in workshop)", "Sugerido (validar en taller)")),
     entry.badge ? h("span", {}, entry.badge) : "",
     entry.source && String(entry.source).startsWith("http") ? h("a", { href: entry.source, target: "_blank", rel: "noopener" }, "Source") : "",
-    h("button", { type: "button", onclick: () => { entry.validation_status = "validated"; toast("Validated by workshop."); changed(true); } }, "Validate"),
-    h("button", { type: "button", onclick: () => { entry.validation_status = "adapted"; toast("Marked adapted for local context."); changed(true); } }, "Mark adapted"),
+    h("button", { type: "button", onclick: () => { entry.validation_status = "validated"; toast("Validated by workshop."); changed(true); } }, tr("Validate", "Validar")),
+    h("button", { type: "button", onclick: () => { entry.validation_status = "adapted"; toast("Marked adapted for local context."); changed(true); } }, tr("Mark adapted", "Adaptar")),
     h("button", { type: "button", class: "quiet", onclick: () => {
       const why = prompt(`1-line reason for rejecting "${label}" (logged to learning log):`) || "Not applicable to national context";
       (P.workshops.log ||= []).push({ at: new Date().toISOString().slice(0, 10), what: `Rejected suggestion: ${label}`, why });
       onRemove();
       toast("Suggestion rejected and rationale logged.");
-    } }, "Reject"));
+    } }, tr("Reject", "Rechazar")));
 }
 
 function stage1BarrierPromptDrawer(fnId) {
@@ -1087,7 +1342,7 @@ function stage1BarrierPromptDrawer(fnId) {
         changed(true);
         toast(`Added barrier prompt to ${fnId} consensus notes.`);
       } }, "+ Add prompt to notes"))) : [h("p", { class: "hint" }, "No pre-filled prompt for this function.")];
-    box.replaceChildren(h("summary", {}, `Optional good-practice barrier prompts for ${fnId} (open after room scores)`), ...body);
+    box.replaceChildren(h("summary", {}, `Optional good-practice barrier prompts for ${fnId} (open after room scores)`), explainer("cff_drawer"), ...body);
   });
   return box;
 }
@@ -1109,6 +1364,7 @@ function stage1GoodPracticeDrawer(kind, onInsert) {
       const cur = filtered.find((x) => x.id === pickedId);
       const labelOf = (x) => `[${x.selection_score}/10 | ${x.badge}] ${x.driver || x.trend || x.actor || x.initiative}`;
       wrap.replaceChildren(
+        explainer("cff_drawer"),
         h("div", { class: "gp-controls" },
           h("label", {}, "Scope ", select([["all", "All scopes"], ["local", "Local"], ["regional", "Regional"], ["international", "International"]], scope, (v) => { scope = v; draw(); })),
           filtered.length ? select(filtered.map((x) => [x.id, labelOf(x).slice(0, 110)]), pickedId, (v) => { pickedId = v; draw(); }, { "aria-label": `Select ${kind} good practice` }) : h("span", { class: "hint" }, "No items in this scope."),
@@ -1140,6 +1396,7 @@ function stage2GoodPracticeDrawer(onInsert) {
       if (!filtered.some((x) => x.id === pickedId)) pickedId = filtered[0]?.id || "";
       const cur = filtered.find((x) => x.id === pickedId);
       wrap.replaceChildren(
+        explainer("cff_drawer"),
         h("p", { class: "hint" }, gp.banner),
         h("div", { class: "gp-controls" },
           h("label", {}, "Scope ", select([["all", `All (${all.length})`], ["local", `Local (${gp.counts.stage2_local})`], ["regional", `Regional (${gp.counts.stage2_regional})`], ["international", `International (${gp.counts.stage2_international})`]], scope, (v) => { scope = v; draw(); })),
@@ -1149,7 +1406,8 @@ function stage2GoodPracticeDrawer(onInsert) {
         cur ? h("div", { class: "gp-preview" },
           h("strong", {}, `Selection score ${cur.selection_score}/10`),
           ` (Barrier ${cur.score_breakdown.barrier_fit} + Context ${cur.score_breakdown.context} + Gap ${cur.score_breakdown.gap_closure} + Evidence ${cur.score_breakdown.evidence})`,
-          h("div", {}, `Element: ${cur.element} | Cell: ${cur.cell} | Level: ${cur.level} | Functions: ${(cur.functions || []).join(", ")}`),
+          cur.what_if?.summary ? h("div", { class: "what-if-box" }, tr("Predicted What-If impact before insert: ", "Impacto estimado antes de insertar: "), cur.what_if.summary) : "",
+          h("div", { style: "margin-top:6px" }, `Element: ${cur.element} | Cell: ${cur.cell} | Level: ${cur.level} | Functions: ${(cur.functions || []).join(", ")}`),
           h("div", {}, "Source: ", h("a", { href: cur.source_url, target: "_blank", rel: "noopener" }, cur.source_label), ` (accessed ${cur.accessed})`)) : "");
     };
     draw();
@@ -1172,6 +1430,7 @@ function stage3GoodPracticeDrawer(onInsert) {
     const draw = () => {
       const cur = all.find((x) => x.id === pickedId) || all[0];
       wrap.replaceChildren(
+        explainer("cff_drawer"),
         h("div", { class: "gp-controls" },
           select(all.map((x) => [x.id, `[${x.selection_score}/10 | ${x.badge}] ${x.name}`]), pickedId, (v) => { pickedId = v; draw(); }, { "aria-label": "Select pathway template" }),
           h("button", { type: "button", class: "primary", onclick: () => onInsert(cur) }, "+ Insert pathway template as suggested")),
@@ -1186,68 +1445,139 @@ function stage3GoodPracticeDrawer(onInsert) {
   return box;
 }
 
-function clientPendingSuggestions() {
-  const out = [];
-  for (const lvl of ["landscape", "regime", "niche"]) (P.multilevel?.[lvl] || []).forEach((e, i) => { if (e?.validation_status === "suggested") out.push(`multilevel.${lvl}.${i + 1}`); });
-  (P.foresight || []).forEach((e, i) => { if (e?.validation_status === "suggested") out.push(`foresight.${i + 1}`); });
-  (P.portfolio || []).forEach((p) => { if (p?.validation_status === "suggested") out.push(`portfolio.${p.id}`); });
-  (P.pathways || []).forEach((pw) => { if (pw?.validation_status === "suggested") out.push(`pathways.${pw.id}`); });
-  return out;
+function mixComparatorSection(qa) {
+  const items = P.portfolio || [];
+  if (items.length < 2) return "";
+  const scoresById = Object.fromEntries((qa.portfolio_scores || []).map((r) => [r.id, r]));
+  const rows = FW.grid.rows;
+  const rowOf = (cell) => rows.findIndex((r) => r.includes(cell));
+  const highFns = FIDS().filter((f) => P.functions[f]?.priority === "High");
+  if (!MIX_B_IDS || !MIX_B_IDS.some((id) => items.some((it) => it.id === id))) {
+    MIX_B_IDS = (qa.portfolio_scores || []).slice(0, Math.min(3, items.length)).map((r) => r.id);
+  }
+  const wrap = h("div", {});
+  const stats = (subset) => {
+    const fns = new Set(subset.flatMap((it) => it.functions || []));
+    const highCov = highFns.filter((f) => fns.has(f)).length;
+    const gridRows = new Set(subset.map((it) => rowOf(it.cell)).filter((r) => r >= 0)).size;
+    const regimeOk = subset.some((it) => it.level === "regime" || (it.functions || []).includes("F6") || it.element === "Coordination");
+    const shocks = subset.reduce((s, it) => s + (scoresById[it.id]?.shock_count || 0), 0);
+    const meanScore = subset.length ? +(subset.reduce((s, it) => s + (scoresById[it.id]?.selection_score || 0), 0) / subset.length).toFixed(1) : 0;
+    return { n: subset.length, highCov, highTotal: highFns.length, gridRows, regimeOk, shocks, meanScore };
+  };
+  const draw = () => {
+    const mixA = items;
+    const mixB = items.filter((it) => MIX_B_IDS.includes(it.id));
+    const a = stats(mixA), b = stats(mixB);
+    const card = (title, s, cls) => h("div", { class: "mix-card " + cls },
+      h("h4", { style: "margin-top:0" }, title),
+      h("ul", {},
+        h("li", {}, h("strong", {}, "Items: "), String(s.n)),
+        h("li", {}, h("strong", {}, "High-function coverage: "), `${s.highCov} / ${s.highTotal}`),
+        h("li", {}, h("strong", {}, "3x3 grid rows covered: "), `${s.gridRows} / 3`),
+        h("li", {}, h("strong", {}, "Regime / F6 alignment: "), s.regimeOk ? "Yes" : "Gap"),
+        h("li", {}, h("strong", {}, "Total shock exposures: "), String(s.shocks)),
+        h("li", {}, h("strong", {}, "Mean 1-10 selection score: "), `${s.meanScore} / 10`)));
+    wrap.replaceChildren(
+      h("p", { class: "hint" }, tr("Compare your full current portfolio (Mix A) against a focused subset (Mix B) to test whether a leaner package achieves higher resilience or score per action.", "Compare la cartera actual completa (Mezcla A) frente a un subconjunto enfocado (Mezcla B) para evaluar resiliencia y puntaje.")),
+      h("div", { class: "gp-controls" },
+        h("strong", {}, tr("Mix B items: ", "Elementos Mezcla B: ")),
+        items.map((it) => h("label", {}, h("input", {
+          type: "checkbox",
+          checked: MIX_B_IDS.includes(it.id),
+          onchange: (e) => {
+            MIX_B_IDS = e.target.checked ? [...new Set([...MIX_B_IDS, it.id])] : MIX_B_IDS.filter((x) => x !== it.id);
+            draw();
+          },
+        }), ` ${it.id} (${scoresById[it.id]?.selection_score ?? "-"}/10)`))),
+      h("div", { class: "mix-grid" },
+        card(tr("Mix A: Full current portfolio", "Mezcla A: Cartera actual"), a, ""),
+        card(tr("Mix B: Focused alternative subset", "Mezcla B: Subconjunto enfocado"), b, "alt")));
+  };
+  draw();
+  return h("details", { class: "gp-drawer", open: true },
+    h("summary", {}, tr("Portfolio Mix Comparator (Mix A vs Mix B)", "Comparador de carteras (Mezcla A vs Mezcla B)")),
+    wrap);
+}
+
+function ctcnReadinessSection() {
+  const box = h("section", {},
+    h("h2", {}, tr("CTCN Annex 3 Completeness & Bankability Rubric (0-100)", "Rubrica de preparacion CTCN Anexo 3 (0-100)")),
+    explainer("ctcn_rubric"),
+    h("p", { class: "hint" }, "Calculating CTCN readiness rubric..."));
+  const id = PID;
+  api("POST", `/api/projects/${id}/progression-qa`, P)
+    .catch(() => api("GET", `/api/projects/${id}/progression-qa`))
+    .then((qa) => {
+      if (!qa?.ctcn_readiness || id !== PID) return;
+      const r = qa.ctcn_readiness;
+      box.replaceChildren(
+        h("h2", {}, tr("CTCN Annex 3 Completeness & Bankability Rubric (0-100)", "Rubrica de preparacion CTCN Anexo 3 (0-100)")),
+        explainer("ctcn_rubric"),
+        h("p", {}, h("strong", {}, `CTCN Readiness Score: ${r.score} / 100`), " ", h("span", { class: "val-pill " + (r.score >= 80 ? "validated" : "suggested") }, r.grade)),
+        h("div", { class: "stage-progress", style: "margin-bottom:12px" }, progressBar(r.score, 100, "CTCN readiness score")),
+        h("table", {},
+          h("tr", {}, ["Criterion", "Score", "Status", "Next improvement"].map((x) => h("th", {}, x))),
+          (r.criteria || []).map((c) => h("tr", {},
+            h("td", {}, h("strong", {}, c.name)),
+            h("td", {}, `${c.score} / ${c.max}`),
+            h("td", {}, h("span", { class: "qa-pill " + c.status }, c.status)),
+            h("td", {}, c.hint)))),
+        h("p", { class: "hint" }, r.advisory_note));
+    }).catch(showErrors);
+  return box;
 }
 
 function progressionQASection(stageNum) {
-  const box = h("section", {}, h("h2", {}, stageNum === 3 ? "Goal-seeking guidance & Stage 1 -> 2 -> 3 Progression QA" : `Goal-seeking guidance & Stage ${stageNum} Progression QA`), h("p", { class: "hint" }, "Loading deterministic QA checks..."));
+  const box = h("section", {}, h("h2", {}, stageNum === 3 ? "Goal-seeking guidance & Stage 1 -> 2 -> 3 Progression QA" : `Goal-seeking guidance & Stage ${stageNum} Progression QA`), h("p", { class: "hint" }, "Calculating deterministic QA checks..."));
   const id = PID;
-  flush().then(() => api("GET", `/api/projects/${id}/progression-qa`)).then((qa) => {
-    if (!qa || id !== PID) return;
-    // Live client reconciliation for QA-08 so stateless Worker preview updates instantly on dropdown pick / validate
-    const pending = clientPendingSuggestions();
-    const checks = (qa.checks || []).map((c) => {
-      if (c.id !== "QA-08") return c;
-      return pending.length
-        ? { ...c, status: "fail", severity: "high", items: pending, explanation: `${pending.length} imported good-practice suggestion(s) (${pending.slice(0, 5).join(", ")}) still await workshop validation or adaptation.` }
-        : { ...c, status: "pass", severity: "info", items: [], explanation: "No unvalidated pre-filled dropdown suggestions remain." };
-    });
-    const g = qa.goal_guidance || {};
-    const pillars = Object.values(g.pillars || {});
-    const fails = checks.filter((c) => c.status === "fail").length;
-    const warns = checks.filter((c) => c.status === "warn").length;
-    const children = [
-      h("h2", {}, stageNum === 3 ? "Goal-seeking guidance & Stage 1 -> 2 -> 3 Progression QA" : `Goal-seeking guidance & Stage ${stageNum} Progression QA`),
-      h("p", { class: "hint" }, g.advisory_note || "Deterministic Layer A checks across Stage 1 -> Stage 2 -> Stage 3."),
-      h("div", { class: "qa-grid" },
-        pillars.map((pl) => h("div", { class: "qa-pillar" },
-          h("div", { class: "hint" }, pl.label),
-          h("div", { class: "qa-score" }, `${pl.score} / ${pl.max}`),
-          progressBar(pl.score, pl.max, pl.label)))),
-      h("p", {}, h("strong", {}, `Outcome Readiness: ${g.readiness_score ?? 0} / 100`), ` · Checks: ${checks.length - fails - warns} passed, ${warns} warnings, ${fails} action required`),
-    ];
-    if ((g.top_actions || []).length) {
-      children.push(h("h3", {}, "Top goal-seeking next actions (ranked by 1-10 outcome impact)"),
-        h("ul", { class: "goal-list" }, g.top_actions.slice(0, 3).map((a, idx) => h("li", {},
-          h("div", {}, h("strong", {}, `#${idx + 1} [${a.impact_score}/10] ${a.title}`), h("div", { class: "hint" }, `${a.why} Next: ${a.next_step}`)),
-          h("button", { type: "button", class: "secondary", onclick: () => go(a.target_stage) }, `Go to ${TABS[a.target_stage]?.[0] || "stage"} ->`)))));
-    }
-    if (stageNum >= 2 && (qa.portfolio_scores || []).length) {
-      children.push(h("h3", {}, "Intermediate selection scoring: Stage 2 portfolio items (1-10)"),
-        h("p", { class: "hint" }, "Transparent deterministic ranking (Barrier impact + Shock resilience + Leverage + Readiness) to help workshops select Phase 1 vs Phase 2 and CTCN TA candidates."),
-        h("table", {}, h("tr", {}, ["Item", "Score", "Breakdown (B/S/L/R)", "Recommended phase", "CTCN TA fit"].map((x) => h("th", {}, x))),
-          qa.portfolio_scores.map((r) => h("tr", {},
-            h("td", {}, h("strong", {}, r.id), " ", r.name),
-            h("td", {}, h("strong", {}, `${r.selection_score}/10`)),
-            h("td", {}, `${r.breakdown.barrier_impact} / ${r.breakdown.shock_resilience} / ${r.breakdown.leverage} / ${r.breakdown.readiness}`),
-            h("td", {}, r.recommended_phase),
-            h("td", {}, r.ctcn_candidate ? h("span", { class: "val-pill validated" }, "Priority candidate") : h("span", { class: "hint" }, "Optional"))))));
-    }
-    children.push(h("h3", {}, "Stage 1 -> Stage 2 -> Stage 3 Progression QA checklist (QA-01 to QA-08)"),
-      h("table", {}, h("tr", {}, ["Rule", "Transition", "Status", "Finding & fix hint"].map((x) => h("th", {}, x))),
-        checks.map((c) => h("tr", {},
-          h("td", {}, h("strong", {}, c.id), " ", c.title),
-          h("td", {}, c.transition),
-          h("td", {}, h("span", { class: "qa-pill " + c.status }, c.status)),
-          h("td", {}, c.explanation, c.fix_hint ? h("div", { class: "hint" }, "Fix: " + c.fix_hint) : "")))));
-    box.replaceChildren(...children);
-  }).catch(showErrors);
+  api("POST", `/api/projects/${id}/progression-qa`, P)
+    .catch(() => api("GET", `/api/projects/${id}/progression-qa`))
+    .then((qa) => {
+      if (!qa || id !== PID) return;
+      const checks = qa.checks || [];
+      const g = qa.goal_guidance || {};
+      const pillars = Object.values(g.pillars || {});
+      const fails = checks.filter((c) => c.status === "fail").length;
+      const warns = checks.filter((c) => c.status === "warn").length;
+      const gpName = (FW.goal_profiles || {})[qa.goal_profile || P.goal_profile || "balanced"]?.name || "Balanced";
+      const children = [
+        h("h2", {}, stageNum === 3 ? "Goal-seeking guidance & Stage 1 -> 2 -> 3 Progression QA" : `Goal-seeking guidance & Stage ${stageNum} Progression QA`),
+        h("p", { class: "hint" }, `Active goal profile: ${gpName}. `, g.advisory_note || "Deterministic Layer A checks across Stage 1 -> Stage 2 -> Stage 3."),
+        h("div", { class: "qa-grid" },
+          pillars.map((pl) => h("div", { class: "qa-pillar" },
+            h("div", { class: "hint" }, pl.label),
+            h("div", { class: "qa-score" }, `${pl.score} / ${pl.max}`),
+            progressBar(pl.score, pl.max, pl.label)))),
+        h("p", {}, h("strong", {}, `Outcome Readiness: ${g.readiness_score ?? 0} / 100`), ` · CTCN Rubric: ${qa.summary?.ctcn_readiness_score ?? 0} / 100 · Checks: ${checks.length - fails - warns} passed, ${warns} warnings, ${fails} action required`),
+      ];
+      if ((g.top_actions || []).length) {
+        children.push(h("h3", {}, "Top goal-seeking next actions (ranked by 1-10 outcome impact)"),
+          h("ul", { class: "goal-list" }, g.top_actions.slice(0, 3).map((a, idx) => h("li", {},
+            h("div", {}, h("strong", {}, `#${idx + 1} [${a.impact_score}/10] ${a.title}`), h("div", { class: "hint" }, `${a.why} Next: ${a.next_step}`)),
+            h("button", { type: "button", class: "secondary", onclick: () => go(a.target_stage) }, `Go to ${TABS[a.target_stage]?.[0] || "stage"} ->`)))));
+      }
+      if (stageNum >= 2 && (qa.portfolio_scores || []).length) {
+        children.push(h("h3", {}, "Intermediate selection scoring: Stage 2 portfolio items (1-10)"),
+          explainer("selection_score"),
+          h("table", {}, h("tr", {}, ["Item", "Score", "Breakdown (B/S/L/R)", "Recommended phase", "CTCN TA fit"].map((x) => h("th", {}, x))),
+            qa.portfolio_scores.map((r) => h("tr", {},
+              h("td", {}, h("strong", {}, r.id), " ", r.name),
+              h("td", {}, h("strong", {}, `${r.selection_score}/10`)),
+              h("td", {}, `${r.breakdown.barrier_impact} / ${r.breakdown.shock_resilience} / ${r.breakdown.leverage} / ${r.breakdown.readiness}`),
+              h("td", {}, r.recommended_phase),
+              h("td", {}, r.ctcn_candidate ? h("span", { class: "val-pill validated" }, "Priority candidate") : h("span", { class: "hint" }, "Optional"))))),
+          mixComparatorSection(qa));
+      }
+      children.push(h("h3", {}, "Stage 1 -> Stage 2 -> Stage 3 Progression QA checklist (QA-01 to QA-08)"),
+        h("table", {}, h("tr", {}, ["Rule", "Transition", "Status", "Finding & fix hint"].map((x) => h("th", {}, x))),
+          checks.map((c) => h("tr", {},
+            h("td", {}, h("strong", {}, c.id), " ", c.title),
+            h("td", {}, c.transition),
+            h("td", {}, h("span", { class: "qa-pill " + c.status }, c.status)),
+            h("td", {}, c.explanation, c.fix_hint ? h("div", { class: "hint" }, "Fix: " + c.fix_hint) : "")))));
+      box.replaceChildren(...children);
+    }).catch(showErrors);
   return box;
 }
 
