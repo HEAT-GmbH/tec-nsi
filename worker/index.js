@@ -110,19 +110,21 @@ export default {
       return j({ ok: true, mode: "cloudflare-worker-gated" });
     }
 
-    // 1. Optional Cloudflare Access email allowlist
+    // 1. Cloudflare Access Email OTP verification (edge-injected headers)
+    const cfEmail = (request.headers.get("Cf-Access-Authenticated-User-Email") || "").trim().toLowerCase();
+    const cfJwt = (request.headers.get("Cf-Access-Jwt-Assertion") || "").trim();
     const allowRaw = (env.NSI_ACCESS_ALLOWLIST || "").trim();
     if (allowRaw) {
       const allow = allowRaw.split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
-      const cfEmail = (request.headers.get("Cf-Access-Authenticated-User-Email") || "").trim().toLowerCase();
       if (!cfEmail || !allow.includes(cfEmail)) {
         return j({ error: "Access restricted to allowlisted CLIMTEC review emails" }, 403);
       }
     }
+    const cfAuthed = Boolean(cfEmail && cfJwt);
 
-    // 2. Shared access code gate
+    // 2. Fallback shared access code gate (skipped when Cloudflare Access OTP already verified the user)
     const expected = (env.NSI_ACCESS_CODE || "").trim();
-    if (expected) {
+    if (expected && !cfAuthed) {
       if (url.pathname === "/login") {
         if (request.method === "GET") {
           return new Response(LOGIN_HTML(), { headers: { "Content-Type": "text/html; charset=utf-8" } });
@@ -152,6 +154,11 @@ export default {
         if (url.pathname.startsWith("/api/")) return j({ error: "Access code required" }, 401);
         return Response.redirect(url.origin + "/login", 302);
       }
+    }
+
+    // Default to neutral text-only institutional header until UNFCCC & EC JRC clear partner logos
+    if (cfAuthed && url.pathname === "/" && !url.searchParams.has("logos")) {
+      return Response.redirect(url.origin + "/?logos=text", 302);
     }
 
     if (url.pathname.startsWith("/api/")) {
