@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t d" viewBox="0 0 360 140" width="360" height="140" font-family="var(--font-body)">
+  <title id="t">Geographic levels (compact)</title>
+  <desc id="d">Compact national greater than regional greater than city hierarchy. Example data.</desc>
+  <rect width="100%" height="100%" fill="var(--visual-1)"/>
+  <text x="12" y="18" fill="var(--visual-2)" font-size="10" font-weight="700">EXAMPLE DATA</text>
+
+  <g font-size="13" font-weight="700">
+    <rect x="12" y="36" width="96" height="52" rx="8" fill="var(--visual-3)" stroke="var(--visual-4)" stroke-width="2"/>
+    <text x="60" y="68" text-anchor="middle" fill="var(--visual-5)">National</text>
+
+    <path d="M118 62 L132 62" stroke="var(--visual-4)" stroke-width="2" marker-end="url(#a)"/>
+    <polygon points="132,56 142,62 132,68" fill="var(--visual-4)"/>
+
+    <rect x="148" y="36" width="96" height="52" rx="8" fill="var(--visual-6)" stroke="var(--visual-4)" stroke-width="2"/>
+    <text x="196" y="68" text-anchor="middle" fill="var(--visual-5)">Regional</text>
+
+    <polygon points="254,56 264,62 254,68" fill="var(--visual-4)"/>
+
+    <rect x="270" y="36" width="78" height="52" rx="8" fill="var(--visual-3)" stroke="var(--visual-7)" stroke-width="2"/>
+    <text x="309" y="68" text-anchor="middle" fill="var(--visual-5)">City</text>
+  </g>
+  <text x="12" y="116" fill="var(--visual-8)" font-size="11">National &gt; regional &gt; city</text>
+</svg>

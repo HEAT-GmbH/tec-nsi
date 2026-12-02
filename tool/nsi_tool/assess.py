@@ -42,8 +42,11 @@ def plan_md(d):
     return "\n".join(out) + "\n"
 
 def run(path, out=None, fmt="md"):
-    d = json.load(open(path)); e = validate(d)
+    from . import model
+    with open(path, encoding="utf-8") as f: d = json.load(f)
+    e = model.validate(d)
     if e: raise SystemExit("Invalid input:\n- " + "\n- ".join(e))
+    d = model.to_legacy(model.migrate(d)) if model.is_legacy(d) else model.to_legacy(model.migrate_functions(d))
     text = plan_md(d) if fmt == "md" else json.dumps(analyse(d), indent=2)
     if out: open(out, "w").write(text)
     return text

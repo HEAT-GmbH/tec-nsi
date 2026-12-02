@@ -1,0 +1,409 @@
+{
+  "schema_version": 2,
+  "meta": {
+    "country": "Montenegro",
+    "sector": "urban_mobility_sump",
+    "version": 1,
+    "status": "draft",
+    "illustrative": true,
+    "function_framework": "tec-spm-2023",
+    "example_data": true
+  },
+  "functions": {
+    "F1": {
+      "priority": "Medium",
+      "barriers": [
+        1,
+        2,
+        1
+      ],
+      "evidence": [
+        "E1",
+        "E4",
+        "E5"
+      ],
+      "notes": "Example data: city knowledge artefacts exist (SUMP 2020 territorial analysis; Cities Mission / JRC Missions science support). Differs from national (mean barrier lower): municipal documents reduce the first knowledge barrier relative to the national example. Source: Interreg CycleRight territorial analysis Podgorica https://www.interregeurope.eu/sites/default/files/2025-06/CycleRight_Territorial%20Analysis_Podgorica.pdf accessed 2026-10-28. Source: JRC146633 Cities Mission science support https://publications.jrc.ec.europa.eu/repository/handle/JRC146633 accessed 2026-10-28. [Assumption]: operator-level diffusion and shared municipal mobility datasets remain incomplete (inspired by SUMP baseline/monitoring stage gaps in peru-sumps-workbench methods; not a measured Podgorica deficit).",
+      "group_scores": {},
+      "label": "Knowledge development and diffusion"
+    },
+    "F2": {
+      "priority": "Low",
+      "barriers": [
+        0,
+        1,
+        1
+      ],
+      "evidence": [
+        "E2"
+      ],
+      "notes": "Example data: Differs from national (mean barrier lower): Podgorica MISSION shows active municipal experimentation with PT, shared vehicles, cycling and walking. Source: https://podgorica.me/projekat-mission/ accessed 2026-10-28. [Assumption]: pilot evaluation capacity and procurement-for-learning still need workshop confirmation; no outcome claimed.",
+      "group_scores": {},
+      "label": "Entrepreneurial experimentation"
+    },
+    "F3": {
+      "priority": "High",
+      "barriers": [
+        2,
+        2,
+        2
+      ],
+      "evidence": [
+        "E1",
+        "E2"
+      ],
+      "notes": "Example data: Differs from national (mean barrier higher): city-scale market formation (PT incentives, parking, service contracts) remains a delivery bottleneck even where Mission/SUMP framing exists. Source context only (does not score severity): SUMP territorial analysis https://www.interregeurope.eu/sites/default/files/2025-06/CycleRight_Territorial%20Analysis_Podgorica.pdf accessed 2026-10-28. [Assumption]: severity scores are illustrative hypotheses inspired by typical SUMP strategy-to-implementation gaps (peru-sumps-workbench staged baseline/strategies/monitoring framing); not audited municipal market data.",
+      "group_scores": {},
+      "label": "Market formation"
+    },
+    "F4": {
+      "priority": "Medium",
+      "barriers": [
+        1,
+        1,
+        1
+      ],
+      "evidence": [
+        "E4",
+        "E5"
+      ],
+      "notes": "Example data: Differs from national (mean barrier lower): Cities Mission / Climate City Contract pathway gives Podgorica a clearer climate-neutral direction of search than the national municipal average in this example. Source: NetZeroCities Mission Cities https://netzerocities.eu/mission-cities/ accessed 2026-10-28. Source: EC Mission Label news (2025-05-07) https://research-and-innovation.ec.europa.eu/news/all-research-and-innovation-news/european-commission-awards-eu-mission-label-39-new-cities-2025-05-07_en accessed 2026-10-28. Source: JRC146633 https://publications.jrc.ec.europa.eu/repository/handle/JRC146633 accessed 2026-10-28. [Assumption]: residual municipal delivery roadmap detail still requires NDE/city review.",
+      "group_scores": {},
+      "label": "Influence on the direction of search"
+    },
+    "F5": {
+      "priority": "High",
+      "barriers": [
+        3,
+        2,
+        3
+      ],
+      "evidence": [
+        "E3",
+        "E4"
+      ],
+      "notes": "Example data: Differs from national (mean barrier higher): municipal staff skills and investment preparation are treated as tighter constraints at city level than in the national example. Source (capacity-building context, not a scored deficit): SUMP4Balkans https://www.euki.de/en/euki-projects/sump4balkans-sustainable-urban-mobility-planning/ accessed 2026-10-28. Source: Mission Label / CCC pathway is planning support, not a municipal investment award https://research-and-innovation.ec.europa.eu/news/all-research-and-innovation-news/european-commission-awards-eu-mission-label-39-new-cities-2025-05-07_en accessed 2026-10-28. [Assumption]: barrier severity is illustrative; no city budget shortfall is asserted.",
+      "group_scores": {},
+      "label": "Resource mobilization"
+    },
+    "F6": {
+      "priority": "Low",
+      "barriers": [
+        1,
+        1,
+        0
+      ],
+      "evidence": [
+        "E4"
+      ],
+      "notes": "Example data: Differs from national (mean barrier lower): Mission-city status and EU public framing strengthen legitimation relative to the national example. Source: https://netzerocities.eu/mission-cities/ accessed 2026-10-28. [Assumption]: neighbourhood-level acceptance and accessibility consultation still need confirmation; no participation outcome claimed.",
+      "group_scores": {},
+      "label": "Legitimation"
+    },
+    "F7": {
+      "priority": "Medium",
+      "barriers": [
+        2,
+        2,
+        2
+      ],
+      "evidence": [
+        "E5",
+        "E6"
+      ],
+      "notes": "Example data: Differs from national (mean barrier higher): city Mission focus may not yet create positive externalities for other Montenegrin municipalities. Source (national S3 / innovation-system context for spillover expectation): JRC145542 Mapping Montenegro S3 https://publications.jrc.ec.europa.eu/repository/handle/JRC145542 accessed 2026-10-28. Source: JRC146633 https://publications.jrc.ec.europa.eu/repository/handle/JRC146633 accessed 2026-10-28. [Assumption]: inter-municipal learning channels remain weak; inspired by SUMP workbench multi-city portfolio thinking, not a measured ME network gap.",
+      "group_scores": {},
+      "label": "Development of positive externalities"
+    }
+  },
+  "multilevel": {
+    "landscape": [],
+    "regime": [
+      {
+        "actor": "Example data: municipal mobility team",
+        "role": "Coordinate baseline, roadmap and monitoring; participation unconfirmed",
+        "stance": "neutral"
+      },
+      {
+        "actor": "Example data: NDE / applicant placeholders",
+        "role": "Review national alignment and convene stakeholders; no consultation claimed",
+        "stance": "neutral"
+      }
+    ],
+    "niche": [
+      {
+        "initiative": "Example data: accessible corridor learning pilot",
+        "function": "F2"
+      }
+    ]
+  },
+  "maturity": {
+    "system": "emergence",
+    "functions": {}
+  },
+  "portfolio": [
+    {
+      "id": "P1",
+      "name": "Example data: Municipal mobility baseline and shared learning",
+      "element": "Knowledge",
+      "cell": "Services",
+      "functions": [
+        "F1",
+        "F7"
+      ],
+      "level": "niche",
+      "owner": "Example data: municipal team placeholder",
+      "status": "proposed",
+      "source": "Example data; E1-E3 context only; scope requires NDE review",
+      "shocks": [],
+      "tags": [
+        "SUMP",
+        "Activities"
+      ]
+    },
+    {
+      "id": "P2",
+      "name": "Example data: Municipal SUMP delivery roadmap",
+      "element": "Coordination",
+      "cell": "Strategies",
+      "functions": [
+        "F4",
+        "F3"
+      ],
+      "level": "regime",
+      "owner": "Example data: municipal team placeholder",
+      "status": "proposed",
+      "source": "Example data; E1-E3 context only; scope requires NDE review",
+      "shocks": [],
+      "tags": [
+        "SUMP",
+        "Directionality"
+      ]
+    },
+    {
+      "id": "P3",
+      "name": "Example data: Staff training and investment preparation",
+      "element": "Skills & training",
+      "cell": "Programmes",
+      "functions": [
+        "F5"
+      ],
+      "level": "regime",
+      "owner": "Example data: municipal team placeholder",
+      "status": "proposed",
+      "source": "Example data; E1-E3 context only; scope requires NDE review",
+      "shocks": [],
+      "tags": [
+        "SUMP",
+        "Resources"
+      ]
+    },
+    {
+      "id": "P4",
+      "name": "Example data: Inclusive pilot design and evaluation",
+      "element": "Experimentation",
+      "cell": "Projects",
+      "functions": [
+        "F2",
+        "F6"
+      ],
+      "level": "niche",
+      "owner": "Example data: municipal team placeholder",
+      "status": "proposed",
+      "source": "Example data; E1-E3 context only; scope requires NDE review",
+      "shocks": [],
+      "tags": [
+        "SUMP",
+        "Governance"
+      ]
+    }
+  ],
+  "pathways": [
+    {
+      "id": "PW1",
+      "name": "Example data: prepare, test, learn",
+      "phases": [
+        {
+          "name": "Example data: baseline and roadmap",
+          "items": [
+            "P1",
+            "P2"
+          ]
+        },
+        {
+          "name": "Example data: capacity and pilot preparation",
+          "items": [
+            "P3",
+            "P4"
+          ]
+        }
+      ]
+    }
+  ],
+  "foresight": [],
+  "evidence": [
+    {
+      "id": "E1",
+      "type": "activity",
+      "title": "Example data context: Podgorica SUMP territorial analysis",
+      "excerpt": "Public-source paraphrase: Podgorica adopted its first SUMP in 2020; the plan supports public transport, cycling and walking. This context does not establish NSI scores.",
+      "url": "https://www.interregeurope.eu/sites/default/files/2025-06/CycleRight_Territorial%20Analysis_Podgorica.pdf",
+      "accessed": "2026-10-28",
+      "document_date": "2024-12-23",
+      "locator": "Strategic background, p. 16",
+      "document_type": "other"
+    },
+    {
+      "id": "E2",
+      "type": "actor",
+      "title": "Example data context: Podgorica MISSION",
+      "excerpt": "Public-source paraphrase: MISSION links public transport with shared vehicles, cycling and walking; Podgorica participates. No pilot outcome is inferred.",
+      "url": "https://podgorica.me/projekat-mission/",
+      "accessed": "2026-10-28",
+      "document_date": "2024-12-02",
+      "locator": "Project description",
+      "document_type": "other"
+    },
+    {
+      "id": "E3",
+      "type": "activity",
+      "title": "Example data context: SUMP4Balkans",
+      "excerpt": "Public-source paraphrase: the project includes renewable-integrated mobility planning in Cetinje and municipal capacity building. This example proposes complementary learning, not a duplicate funded project.",
+      "url": "https://www.euki.de/en/euki-projects/sump4balkans-sustainable-urban-mobility-planning/",
+      "accessed": "2026-10-28",
+      "document_date": "2026-10",
+      "locator": "Project section",
+      "document_type": "other"
+    },
+    {
+      "id": "E4",
+      "type": "activity",
+      "title": "Example data context: EU Cities Mission - Podgorica",
+      "excerpt": "Public-source paraphrase: Podgorica is listed among EU Mission Cities for climate-neutral and smart cities; the Mission Label / Climate City Contract pathway is a planning process. This does not establish NSI barrier scores or funding.",
+      "url": "https://netzerocities.eu/mission-cities/",
+      "accessed": "2026-10-28",
+      "document_date": "2025-05-07",
+      "locator": "Mission Cities listing / EC Mission Label news",
+      "document_type": "other"
+    },
+    {
+      "id": "E5",
+      "type": "activity",
+      "title": "Example data context: JRC Cities Mission science support (JRC146633)",
+      "excerpt": "Public-source paraphrase: JRC provides scientific/technical support across Cities Mission phases (CCC assessment, local climate-action planning, emissions accounting). Public reporting cites JRC experts among review support. Not a dedicated SUMP grant.",
+      "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC146633",
+      "accessed": "2026-10-28",
+      "document_date": "2026-04-22",
+      "locator": "JRC repository abstract",
+      "document_type": "other"
+    },
+    {
+      "id": "E6",
+      "type": "activity",
+      "title": "Example data context: JRC Mapping Montenegro S3 (JRC145542)",
+      "excerpt": "Public-source paraphrase: JRC mapping of Montenegro's Smart Specialisation potential supports the national innovation-system frame that the city sub-case links to via parent_project_id. Not a municipal SUMP score.",
+      "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC145542",
+      "accessed": "2026-10-28",
+      "document_date": "2026-02-06",
+      "locator": "JRC repository abstract",
+      "document_type": "other"
+    }
+  ],
+  "workshops": {
+    "ws1": null,
+    "ws2": null,
+    "log": []
+  },
+  "stress_results": [],
+  "ai_drafts": [],
+  "audit": [],
+  "ctcn": {
+    "climate_objective": "Example data: Mitigation of climate change: prepare lower-emission municipal mobility options; no quantified impact claimed.",
+    "problem_statement": "Example data: Podgorica is a Cities Mission municipal sub-element of the national NSI assessment (parent: montenegro-urban_mobility_sump). City-level F1-F7 scores differ from the national example where Mission/SUMP evidence or municipal delivery constraints warrant it; unsourced severity judgements are marked [Assumption]. Baseline coverage, delivery capacity and monitoring arrangements below are hypotheses to review, not verified local deficits.",
+    "past_ongoing_efforts": "Public context (E1-E6): Podgorica SUMP, MISSION, SUMP4Balkans, EU Cities Mission, JRC146633, JRC145542. Example data: confirm current scope and coordination before defining complementary assistance.",
+    "assistance.objective": "Example data: prepare a municipal SUMP delivery and learning plan linked to national coordination; participation unconfirmed.",
+    "assistance.deliverables": "Example data: mobility baseline; prioritised SUMP roadmap; staff training materials; pilot concept and monitoring plan. No infrastructure procurement or funding commitment.",
+    "timeframe": "Example data: 12 months proposed; scope and duration require NDE and CTCN agreement.",
+    "gender_cobenefits": "Example data: consult women and disability organisations, assess personal safety and accessibility, disaggregate mobility needs, and assess air-quality and health co-benefits.",
+    "development_process": "Example data: desk-based demonstration only. No stakeholder consultations, NDE approval or request submission have taken place.",
+    "incubator_support": "Example data: no CTCN Request Incubator support claimed.",
+    "gcf_readiness": "Example data: not assessed; no NDA engagement or readiness eligibility claimed.",
+    "monitoring_impact": "Example data: agree baseline, indicators, responsible owners and follow-up reviews with the NDE; no monitoring commitment or affirmation signed.",
+    "request_title": "Example data: Podgorica municipal SUMP delivery and learning sub-case"
+  },
+  "geo_level": "city",
+  "geo_name": "Podgorica",
+  "parent_project_id": "montenegro-urban_mobility_sump",
+  "structure": {
+    "actors": [
+      "Example data: municipal mobility team, operators, residents, researchers and NDE liaison; participation unconfirmed"
+    ],
+    "institutions": [
+      "Example data: national climate priorities and municipal SUMP planning mandates; legal review needed"
+    ],
+    "networks": [
+      "Example data: proposed national-municipal learning network"
+    ],
+    "technologies": [
+      "Example data: public transport planning, active mobility and shared mobility data tools"
+    ]
+  },
+  "sump_stages": [
+    {
+      "stage": "baseline",
+      "done": false,
+      "notes": "Example data: review scope, ownership and evidence before marking complete."
+    },
+    {
+      "stage": "strategies",
+      "done": false,
+      "notes": "Example data: review scope, ownership and evidence before marking complete."
+    },
+    {
+      "stage": "targets/goals",
+      "done": false,
+      "notes": "Example data: review scope, ownership and evidence before marking complete."
+    },
+    {
+      "stage": "results/monitoring",
+      "done": false,
+      "notes": "Example data: review scope, ownership and evidence before marking complete."
+    }
+  ],
+  "sump_gaps": [
+    {
+      "text": "Example data: municipal baseline and shared data coverage need validation",
+      "functions": [
+        "F1",
+        "F7"
+      ]
+    },
+    {
+      "text": "Example data: delivery mandates, public participation and national-municipal coordination need clarification",
+      "functions": [
+        "F4",
+        "F6"
+      ]
+    },
+    {
+      "text": "Example data: implementation skills, procurement and pilot evaluation capacity need assessment",
+      "functions": [
+        "F2",
+        "F3",
+        "F5"
+      ]
+    }
+  ],
+  "assumptions": [
+    "Example data: all F1-F7 scores are editable hypotheses, not measurements. Labelled Example data.",
+    "Example data: no municipality or NDE has agreed to participate; no funding or quantified impact is assumed.",
+    "Example data: city scores are deliberately distinct from the national parent to illustrate a national-to-city story; where a note says Differs from national, compare means before workshop use.",
+    "Example data: SUMP stage/gap thinking is inspired by peru-sumps-workbench methods (baseline → strategies → targets → monitoring); Peru facts are not transferred to Podgorica.",
+    "Example data: any statement without an inline URL and access date is an [Assumption]."
+  ],
+  "follow_on_pathways": [
+    "global_gateway",
+    "wb_eip",
+    "wb_eib"
+  ],
+  "climate_neutrality_enabled": true
+}

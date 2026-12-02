@@ -1,0 +1,27 @@
+### Critique of Claude’s Proposal ([01-proposal-claude.md](file:///Users/dietramoppelt/REPOS/nsi/docs/design-debate/01-proposal-claude.md)) & Final Spec Draft ([03-spec-draft-claude.md](file:///Users/dietramoppelt/REPOS/nsi/docs/design-debate/03-spec-draft-claude.md))
+
+#### 1. Agreements (with Reasons)
+- **Zero-Dependency Stdlib Architecture & CLI Compatibility:** Extending [`framework.py`](file:///Users/dietramoppelt/REPOS/nsi/tool/nsi_tool/framework.py) as the single source of truth while keeping [`assess.py`](file:///Users/dietramoppelt/REPOS/nsi/tool/nsi_tool/assess.py) (`validate`, `analyse`, `plan_md`, `run`) and `tests/test_smoke.py` untouched guarantees strict backwards compatibility and offline workshop execution on a single laptop.
+- **Merged Deterministic Stress-Testing (Layer A):** Combining both proposals' rules—bidirectional `High`-function coverage, the single-instrument trap (relying on a single 3×3 row), early-phase maturity mismatch (`F3` market instruments when `F1`/`F4` barriers $\ge 2$), level/grid balance, and the unified 6 foresight shock scenarios—produces an offline diagnostic engine that is transparent and auditable.
+- **Human-in-the-Loop AI Safeguards (Layer B):** Claude’s requirement that LLM outputs sit in `ai_drafts[]` with explicit `pending | accepted | rejected` status and an audit log, combined with sentence-level field/evidence citations (`[Source: F3.q2 / NDC]`) and automatic rejection of uncited claims, directly addresses Technology Executive Committee (TEC) and Joint Research Centre (JRC) concerns around hallucination and country ownership.
+- **Merged Participatory Workflow & Visual Suite:** Adopting the 5-stage workflow (Stages 0–4) with per-stakeholder-group scoring and divergence visualization in Workshop 1, `ws1` $\rightarrow$ `ws2` snapshot diffing + learning log for JRC "impact and learning" evidence, and all four inline SVG visuals (F1–F7 radar, multilevel diagram, 9×3 portfolio heatmap, and pathway timeline) covers every functional and participatory requirement in [00-brief.md](file:///Users/dietramoppelt/REPOS/nsi/docs/design-debate/00-brief.md).
+
+---
+
+#### 2. Concessions (Accepting Claude’s Calls on Disputed Points)
+1. **Persistence — Plain JSON Files over SQLite + JSON (Decision #1):** *Conceded.* For a 1–5 country pilot where National Designated Entities (NDEs) exchange assessments via email or Git, a dual SQLite + JSON store introduces unnecessary state-drift risk. One canonical `data/projects/<country>-<sector>.json` file per mapping—with `ws1` and `ws2` snapshots embedded inside the document—is simpler, diffable, and sufficient for the Minimum Viable Product (MVP).
+2. **Seed Country Fixtures & Ownership (Decision #2 & #5):** *Conceded.* Shipping desk-written baseline scores for all five candidate countries (Chile, Uruguay, South Africa, North Macedonia, Montenegro) before country contacts are confirmed risks biasing Workshop 1 and undermining NDE ownership. Shipping only migrated Gambia + Chile fixtures explicitly flagged `"illustrative": true` (while keeping the 5 candidate countries in [`framework.py`](file:///Users/dietramoppelt/REPOS/nsi/tool/nsi_tool/framework.py) metadata for Stage 0 selection) and deferring Japan/India peer benchmarks is the right call.
+3. **System Maturity Vocabulary vs. TRL Bins (Decision #4):** *Conceded.* Technology Readiness Levels (TRLs) measure single-technology maturity rather than Technological Innovation System (TIS) maturity. Using `emergence | acceleration | stabilisation` (flagged `provisional=True` in [`framework.py`](file:///Users/dietramoppelt/REPOS/nsi/tool/nsi_tool/framework.py))both per function and system-wide is conceptually cleaner.
+4. **3×3 Governance Grid Row Labels (Decision #3):** *Conceded.* Since the TEC33 JRC slide deck leaves the three rows of the 3×3 instrument grid (`Instruments/Strategies/Programmes`, `Investment/Action plans/Projects`, `Processes/Intermediation/Services`) unlabelled, omitting authoritative row headers (`Strategic / Operational / Enabling`) avoids inventing taxonomy not yet endorsed by JRC.
+5. **MVP Scope & LLM Adapter Wiring (Decision #10 & #11):** *Conceded.* Defining a single `urllib` OpenAI-compatible adapter with config presets (`ollama`, `claude`, `gemini`) and shipping the deterministic Layer A engine + tested Layer B stub in MVP keeps the pilot tight, testable, and independent of external API keys.
+
+---
+
+#### 3. Resolution on Open Questions in Section "STILL OPEN"
+For completeness on the implementation details noted in [`03-spec-draft-claude.md`](file:///Users/dietramoppelt/REPOS/nsi/docs/design-debate/03-spec-draft-claude.md#L123-L132):
+- **Item #8 (Gambia file migration):** Keep [`examples/gambia_energy_storage.json`](file:///Users/dietramoppelt/REPOS/nsi/examples/gambia_energy_storage.json) untouched so `tests/test_smoke.py` passes byte-for-byte, and allow `model.validate()` to accept both the legacy v1 flat schema and the new v2 project schema (or ship `data/projects/gambia-energy_storage.json` as the v2 migrated copy).
+- **Item #6 (Stakeholder groups):** Default `STAKEHOLDER_GROUPS` in [`framework.py`](file:///Users/dietramoppelt/REPOS/nsi/tool/nsi_tool/framework.py) to `["government", "industry", "academia", "civil_society"]`, while allowing custom group keys in `group_scores` if a country workshop adds `finance` or `subnational`.
+
+No amendments to the spec are required.
+
+AGREE

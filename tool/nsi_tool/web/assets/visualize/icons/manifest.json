@@ -1,0 +1,99 @@
+{
+  "icons": [
+    {
+      "id": "actors",
+      "label": "Actors",
+      "group": "structure",
+      "files": [
+        "actors-24.svg",
+        "actors-32.svg",
+        "actors-64.svg"
+      ],
+      "sprite": "#nsi-icon-actors"
+    },
+    {
+      "id": "institutions",
+      "label": "Institutions",
+      "group": "structure",
+      "files": [
+        "institutions-24.svg",
+        "institutions-32.svg",
+        "institutions-64.svg"
+      ],
+      "sprite": "#nsi-icon-institutions"
+    },
+    {
+      "id": "networks",
+      "label": "Networks",
+      "group": "structure",
+      "files": [
+        "networks-24.svg",
+        "networks-32.svg",
+        "networks-64.svg"
+      ],
+      "sprite": "#nsi-icon-networks"
+    },
+    {
+      "id": "technologies",
+      "label": "Technologies",
+      "group": "structure",
+      "files": [
+        "technologies-24.svg",
+        "technologies-32.svg",
+        "technologies-64.svg"
+      ],
+      "sprite": "#nsi-icon-technologies"
+    },
+    {
+      "id": "actor",
+      "label": "Actor (evidence)",
+      "group": "evidence",
+      "files": [
+        "actor-24.svg",
+        "actor-32.svg",
+        "actor-64.svg"
+      ],
+      "sprite": "#nsi-icon-actor"
+    },
+    {
+      "id": "activity",
+      "label": "Activity",
+      "group": "evidence",
+      "files": [
+        "activity-24.svg",
+        "activity-32.svg",
+        "activity-64.svg"
+      ],
+      "sprite": "#nsi-icon-activity"
+    },
+    {
+      "id": "risk",
+      "label": "Risk",
+      "group": "evidence",
+      "files": [
+        "risk-24.svg",
+        "risk-32.svg",
+        "risk-64.svg"
+      ],
+      "sprite": "#nsi-icon-risk"
+    },
+    {
+      "id": "gap",
+      "label": "Gap",
+      "group": "evidence",
+      "files": [
+        "gap-24.svg",
+        "gap-32.svg",
+        "gap-64.svg"
+      ],
+      "sprite": "#nsi-icon-gap"
+    }
+  ],
+  "stroke": "2px",
+  "color": "currentColor",
+  "sizes": [
+    24,
+    32,
+    64
+  ]
+}

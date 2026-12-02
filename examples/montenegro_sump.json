@@ -1,0 +1,366 @@
+{
+  "schema_version": 2,
+  "meta": {
+    "country": "Montenegro",
+    "sector": "urban_mobility_sump",
+    "version": 1,
+    "status": "draft",
+    "illustrative": true,
+    "function_framework": "tec-spm-2023",
+    "example_data": true
+  },
+  "functions": {
+    "F1": {
+      "priority": "Medium",
+      "barriers": [
+        2,
+        1,
+        2
+      ],
+      "evidence": [
+        "E1"
+      ],
+      "notes": "Example data: Test hypothesis: a shared mobility baseline and dissemination process need strengthening. Coverage gap: Example data: municipal baseline and shared data coverage need validation",
+      "group_scores": {},
+      "label": "Knowledge development and diffusion"
+    },
+    "F2": {
+      "priority": "Medium",
+      "barriers": [
+        1,
+        2,
+        1
+      ],
+      "evidence": [
+        "E2"
+      ],
+      "notes": "Example data: Test hypothesis: pilot design and evaluation capacity need support. Coverage gap: Example data: implementation skills, procurement and pilot evaluation capacity need assessment",
+      "group_scores": {},
+      "label": "Entrepreneurial experimentation"
+    },
+    "F3": {
+      "priority": "Medium",
+      "barriers": [
+        2,
+        1,
+        2
+      ],
+      "evidence": [
+        "E1"
+      ],
+      "notes": "Example data: Test hypothesis: procurement and service incentives require assessment. Coverage gap: Example data: implementation skills, procurement and pilot evaluation capacity need assessment",
+      "group_scores": {},
+      "label": "Market formation"
+    },
+    "F4": {
+      "priority": "High",
+      "barriers": [
+        2,
+        2,
+        1
+      ],
+      "evidence": [
+        "E1"
+      ],
+      "notes": "Example data: Test hypothesis: municipal mobility priorities need an agreed delivery roadmap. Coverage gap: Example data: delivery mandates, public participation and national-municipal coordination need clarification",
+      "group_scores": {},
+      "label": "Influence on the direction of search"
+    },
+    "F5": {
+      "priority": "High",
+      "barriers": [
+        2,
+        2,
+        2
+      ],
+      "evidence": [
+        "E3"
+      ],
+      "notes": "Example data: Test hypothesis: municipal staff skills and investment preparation constrain delivery. Coverage gap: Example data: implementation skills, procurement and pilot evaluation capacity need assessment",
+      "group_scores": {},
+      "label": "Resource mobilization"
+    },
+    "F6": {
+      "priority": "Medium",
+      "barriers": [
+        1,
+        2,
+        1
+      ],
+      "evidence": [
+        "E2"
+      ],
+      "notes": "Example data: Test hypothesis: accessible participation and public acceptance require attention. Coverage gap: Example data: delivery mandates, public participation and national-municipal coordination need clarification",
+      "group_scores": {},
+      "label": "Legitimation"
+    },
+    "F7": {
+      "priority": "Medium",
+      "barriers": [
+        2,
+        1,
+        2
+      ],
+      "evidence": [
+        "E3"
+      ],
+      "notes": "Example data: Test hypothesis: shared data and inter-municipal learning can create spillovers. Coverage gap: Example data: municipal baseline and shared data coverage need validation",
+      "group_scores": {},
+      "label": "Development of positive externalities"
+    }
+  },
+  "multilevel": {
+    "landscape": [],
+    "regime": [
+      {
+        "actor": "Example data: municipal mobility team",
+        "role": "Coordinate baseline, roadmap and monitoring; participation unconfirmed",
+        "stance": "neutral"
+      },
+      {
+        "actor": "Example data: NDE / applicant placeholders",
+        "role": "Review national alignment and convene stakeholders; no consultation claimed",
+        "stance": "neutral"
+      }
+    ],
+    "niche": [
+      {
+        "initiative": "Example data: accessible corridor learning pilot",
+        "function": "F2"
+      }
+    ]
+  },
+  "maturity": {
+    "system": "emergence",
+    "functions": {}
+  },
+  "portfolio": [
+    {
+      "id": "P1",
+      "name": "Example data: Municipal mobility baseline and shared learning",
+      "element": "Knowledge",
+      "cell": "Services",
+      "functions": [
+        "F1",
+        "F7"
+      ],
+      "level": "niche",
+      "owner": "Example data: municipal team placeholder",
+      "status": "proposed",
+      "source": "Example data; E1-E3 context only; scope requires NDE review",
+      "shocks": [],
+      "tags": [
+        "SUMP",
+        "Activities"
+      ]
+    },
+    {
+      "id": "P2",
+      "name": "Example data: Municipal SUMP delivery roadmap",
+      "element": "Coordination",
+      "cell": "Strategies",
+      "functions": [
+        "F4",
+        "F3"
+      ],
+      "level": "regime",
+      "owner": "Example data: municipal team placeholder",
+      "status": "proposed",
+      "source": "Example data; E1-E3 context only; scope requires NDE review",
+      "shocks": [],
+      "tags": [
+        "SUMP",
+        "Directionality"
+      ]
+    },
+    {
+      "id": "P3",
+      "name": "Example data: Staff training and investment preparation",
+      "element": "Skills & training",
+      "cell": "Programmes",
+      "functions": [
+        "F5"
+      ],
+      "level": "regime",
+      "owner": "Example data: municipal team placeholder",
+      "status": "proposed",
+      "source": "Example data; E1-E3 context only; scope requires NDE review",
+      "shocks": [],
+      "tags": [
+        "SUMP",
+        "Resources"
+      ]
+    },
+    {
+      "id": "P4",
+      "name": "Example data: Inclusive pilot design and evaluation",
+      "element": "Experimentation",
+      "cell": "Projects",
+      "functions": [
+        "F2",
+        "F6"
+      ],
+      "level": "niche",
+      "owner": "Example data: municipal team placeholder",
+      "status": "proposed",
+      "source": "Example data; E1-E3 context only; scope requires NDE review",
+      "shocks": [],
+      "tags": [
+        "SUMP",
+        "Governance"
+      ]
+    }
+  ],
+  "pathways": [
+    {
+      "id": "PW1",
+      "name": "Example data: prepare, test, learn",
+      "phases": [
+        {
+          "name": "Example data: baseline and roadmap",
+          "items": [
+            "P1",
+            "P2"
+          ]
+        },
+        {
+          "name": "Example data: capacity and pilot preparation",
+          "items": [
+            "P3",
+            "P4"
+          ]
+        }
+      ]
+    }
+  ],
+  "foresight": [],
+  "evidence": [
+    {
+      "id": "E1",
+      "type": "activity",
+      "title": "Example data context: Podgorica SUMP territorial analysis",
+      "excerpt": "Public-source paraphrase: Podgorica adopted its first SUMP in 2020; the plan supports public transport, cycling and walking. This context does not establish NSI scores.",
+      "url": "https://www.interregeurope.eu/sites/default/files/2025-06/CycleRight_Territorial%20Analysis_Podgorica.pdf",
+      "accessed": "2026-10-28",
+      "document_date": "2024-12-23",
+      "locator": "Strategic background, p. 16",
+      "document_type": "other"
+    },
+    {
+      "id": "E2",
+      "type": "actor",
+      "title": "Example data context: Podgorica MISSION",
+      "excerpt": "Public-source paraphrase: MISSION links public transport with shared vehicles, cycling and walking; Podgorica participates. No pilot outcome is inferred.",
+      "url": "https://podgorica.me/projekat-mission/",
+      "accessed": "2026-10-28",
+      "document_date": "2024-12-02",
+      "locator": "Project description",
+      "document_type": "other"
+    },
+    {
+      "id": "E3",
+      "type": "activity",
+      "title": "Example data context: SUMP4Balkans",
+      "excerpt": "Public-source paraphrase: the project includes renewable-integrated mobility planning in Cetinje and municipal capacity building. This example proposes complementary learning, not a duplicate funded project.",
+      "url": "https://www.euki.de/en/euki-projects/sump4balkans-sustainable-urban-mobility-planning/",
+      "accessed": "2026-10-28",
+      "document_date": "2026-10",
+      "locator": "Project section",
+      "document_type": "other"
+    }
+  ],
+  "workshops": {
+    "ws1": null,
+    "ws2": null,
+    "log": []
+  },
+  "stress_results": [],
+  "ai_drafts": [],
+  "audit": [],
+  "ctcn": {
+    "climate_objective": "Example data: Mitigation of climate change: prepare lower-emission municipal mobility options; no quantified impact claimed.",
+    "problem_statement": "Example data: A national enabling framework is needed to help municipalities turn SUMPs into delivery programmes. The diagnosis below tests coordination and capacity gaps, without claiming national validation.",
+    "past_ongoing_efforts": "Public context (E1-E3): Podgorica SUMP, MISSION and SUMP4Balkans. Example data: confirm current scope and coordination before defining complementary assistance.",
+    "assistance.objective": "Example data: strengthen municipal innovation capacity to prepare and implement a SUMP delivery roadmap.",
+    "assistance.deliverables": "Example data: mobility baseline; prioritised SUMP roadmap; staff training materials; pilot concept and monitoring plan. No infrastructure procurement or funding commitment.",
+    "timeframe": "Example data: 12 months proposed; scope and duration require NDE and CTCN agreement.",
+    "gender_cobenefits": "Example data: consult women and disability organisations, assess personal safety and accessibility, disaggregate mobility needs, and assess air-quality and health co-benefits.",
+    "development_process": "Example data: desk-based demonstration only. No stakeholder consultations, NDE approval or request submission have taken place.",
+    "incubator_support": "Example data: no CTCN Request Incubator support claimed.",
+    "gcf_readiness": "Example data: not assessed; no NDA engagement or readiness eligibility claimed.",
+    "monitoring_impact": "Example data: agree baseline, indicators, responsible owners and follow-up reviews with the NDE; no monitoring commitment or affirmation signed."
+  },
+  "geo_level": "national",
+  "geo_name": "",
+  "parent_project_id": null,
+  "structure": {
+    "actors": [
+      "Example data: national transport and climate teams; municipalities; operators; universities; civil society (participation unconfirmed)"
+    ],
+    "institutions": [
+      "Example data: national climate priorities and municipal SUMP planning mandates; legal review needed"
+    ],
+    "networks": [
+      "Example data: proposed national-municipal learning network"
+    ],
+    "technologies": [
+      "Example data: public transport planning, active mobility and shared mobility data tools"
+    ]
+  },
+  "sump_stages": [
+    {
+      "stage": "baseline",
+      "done": false,
+      "notes": "Example data: review scope, ownership and evidence before marking complete."
+    },
+    {
+      "stage": "strategies",
+      "done": false,
+      "notes": "Example data: review scope, ownership and evidence before marking complete."
+    },
+    {
+      "stage": "targets/goals",
+      "done": false,
+      "notes": "Example data: review scope, ownership and evidence before marking complete."
+    },
+    {
+      "stage": "results/monitoring",
+      "done": false,
+      "notes": "Example data: review scope, ownership and evidence before marking complete."
+    }
+  ],
+  "sump_gaps": [
+    {
+      "text": "Example data: municipal baseline and shared data coverage need validation",
+      "functions": [
+        "F1",
+        "F7"
+      ]
+    },
+    {
+      "text": "Example data: delivery mandates, public participation and national-municipal coordination need clarification",
+      "functions": [
+        "F4",
+        "F6"
+      ]
+    },
+    {
+      "text": "Example data: implementation skills, procurement and pilot evaluation capacity need assessment",
+      "functions": [
+        "F2",
+        "F3",
+        "F5"
+      ]
+    }
+  ],
+  "assumptions": [
+    "Example data: all F1-F7 scores are editable hypotheses, not measurements.",
+    "Example data: no municipality or NDE has agreed to participate; no funding or quantified impact is assumed."
+  ],
+  "follow_on_pathways": [
+    "global_gateway",
+    "wb_eip",
+    "wb_eib"
+  ],
+  "climate_neutrality_enabled": true
+}

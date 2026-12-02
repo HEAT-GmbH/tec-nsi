@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TEC NSI Accelerator | Unofficial prototype</title>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body class="shell">
+<a class="skip" href="#main">Skip to content</a>
+<div class="flag-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+<div id="partner-header" class="partner-strip-host" aria-label="Partner logos"></div>
+<header class="topbar">
+  <div class="brand">TEC NSI Accelerator<small>Prototype for NDE / JRC / UNFCCC review</small></div>
+  <nav class="nav" id="primary-nav" aria-label="Main navigation"></nav>
+</header>
+<nav id="tabs" class="journey" aria-label="Process steps" hidden></nav>
+<div class="content">
+<nav id="crumbs" aria-label="Breadcrumb"></nav>
+<p class="banner-draft"><span class="ico" aria-hidden="true">!</span> Draft only; NDE must review and sign; not an official submission. Example cases contain illustrative scores and proposed actions. AI is optional and runs server-side only.</p>
+<div id="errors" role="alert"></div>
+<main id="main" tabindex="-1"><p>Loading…</p></main>
+<div class="project-toolbar">
+  <label>Switch to another case <select id="project"></select></label>
+  <span id="badges"></span>
+  <span id="save" role="status" aria-live="polite"></span>
+  <details id="new">
+    <summary>Start a new case or import one</summary>
+    <form id="newform">
+      <label>Country <input name="country" list="countries" required></label>
+      <datalist id="countries"></datalist>
+      <label>Sector <select name="sector" id="sector"></select></label>
+      <label>Level <select name="geo_level"><option>national</option><option>regional</option><option>city</option></select></label>
+      <label>Region / municipality <input name="geo_name"></label>
+      <label>Parent project ID (optional) <input name="parent_project_id"></label>
+      <button type="submit" class="primary">Create case</button>
+    </form>
+    <label>Import JSON (v1 or v2) <input type="file" id="import" accept=".json,application/json"></label>
+  </details>
+</div>
+<details class="about"><summary>About the methodology</summary><div id="about-methods"></div><div id="about-credits"></div></details>
+<footer class="footer">
+  <div id="partner-footer"></div>
+  <div class="footer-refs">
+    <p><strong>Unofficial prototype for discussion.</strong> Not an official TEC, CTCN, UNFCCC or JRC product.</p>
+    <p>Based on TEC NSI work. Function names F1 to F7 from TEC Summary for Policymakers: Good practices and lessons learned on the setup and implementation of National Systems of Innovation (2023), TT:CLEAR.</p>
+    <p class="cite">Source: <a href="https://unfccc.int/ttclear/tec/NSI.html">https://unfccc.int/ttclear/tec/NSI.html</a>. Method: <a href="https://unfccc.int/ttclear/misc_/StaticFiles/gnwoerk_static/tn_meetings/fe31d92402b24c24b8e20773a0fcaeb5/2c18bf7ce0184164adad4af0eff5636b.pdf">JRC / TEC guide (Oppelt / Matti)</a>. Host: NDE Germany (prototype).</p>
+  </div>
+</footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="/radar.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+{
+  "schema_version": 2,
+  "meta": {
+    "country": "The Gambia",
+    "sector": "energy_storage",
+    "version": 1,
+    "status": "draft",
+    "illustrative": true,
+    "migrated_from": "examples/gambia_energy_storage.json"
+  },
+  "functions": {
+    "F1": {
+      "priority": "High",
+      "barriers": [
+        3,
+        2,
+        2
+      ],
+      "evidence": [
+        "E1"
+      ],
+      "notes": "",
+      "group_scores": {}
+    },
+    "F2": {
+      "priority": "Medium",
+      "barriers": [],
+      "evidence": [],
+      "notes": "",
+      "group_scores": {}
+    },
+    "F3": {
+      "priority": "High",
+      "barriers": [
+        2,
+        3,
+        2
+      ],
+      "evidence": [
+        "E1",
+        "E2"
+      ],
+      "notes": "",
+      "group_scores": {}
+    },
+    "F4": {
+      "priority": "Medium",
+      "barriers": [],
+      "evidence": [],
+      "notes": "",
+      "group_scores": {}
+    },
+    "F5": {
+      "priority": "Low",
+      "barriers": [],
+      "evidence": [],
+      "notes": "",
+      "group_scores": {}
+    },
+    "F6": {
+      "priority": "Medium",
+      "barriers": [],
+      "evidence": [],
+      "notes": "",
+      "group_scores": {}
+    },
+    "F7": {
+      "priority": "Low",
+      "barriers": [],
+      "evidence": [],
+      "notes": "",
+      "group_scores": {}
+    }
+  },
+  "multilevel": {
+    "landscape": [
+      {
+        "trend": "Fuel import price volatility",
+        "direction": "rising",
+        "horizon": "2030"
+      }
+    ],
+    "regime": [
+      {
+        "actor": "National utility",
+        "role": "Single buyer, HFO generation",
+        "stance": "neutral"
+      }
+    ],
+    "niche": [
+      {
+        "initiative": "Solar-battery mini-grid pilots",
+        "function": "F4"
+      }
+    ]
+  },
+  "maturity": {
+    "system": "emergence",
+    "functions": {}
+  },
+  "portfolio": [
+    {
+      "id": "P1",
+      "name": "Battery testing and resource data programme",
+      "element": "Knowledge",
+      "cell": "Programmes",
+      "functions": [
+        "F1"
+      ],
+      "level": "niche",
+      "owner": "University (illustrative)",
+      "status": "proposed",
+      "source": "illustrative",
+      "shocks": []
+    },
+    {
+      "id": "P2",
+      "name": "Storage procurement round with standards",
+      "element": "Coordination",
+      "cell": "Instruments",
+      "functions": [
+        "F3"
+      ],
+      "level": "regime",
+      "owner": "Energy ministry (illustrative)",
+      "status": "proposed",
+      "source": "illustrative",
+      "shocks": []
+    }
+  ],
+  "pathways": [],
+  "foresight": [],
+  "evidence": [
+    {
+      "id": "E1",
+      "type": "other",
+      "title": "Local context",
+      "excerpt": "Example data: unverified source placeholder; energy-system context and mitigation target require a public source before use.",
+      "url": "[URL required]",
+      "accessed": "[date required]"
+    },
+    {
+      "id": "E2",
+      "type": "NDC",
+      "title": "NDC conditional target",
+      "excerpt": "Example data: unverified source placeholder; energy-system context and mitigation target require a public source before use.",
+      "url": "[URL required]",
+      "accessed": "[date required]"
+    }
+  ],
+  "workshops": {
+    "ws1": null,
+    "ws2": null,
+    "log": []
+  },
+  "stress_results": [],
+  "ai_drafts": [],
+  "audit": [],
+  "legacy": true
+}

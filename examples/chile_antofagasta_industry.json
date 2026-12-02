@@ -1,0 +1,590 @@
+{
+  "schema_version": 2,
+  "geo_level": "regional",
+  "geo_name": "Antofagasta",
+  "parent_project_id": null,
+  "structure": {
+    "actors": [
+      "Example data: proposed regional and national industry/energy teams, mining suppliers, research organisations, workers and communities; no participation agreed"
+    ],
+    "institutions": [
+      "Example data: review national hydrogen and industrial priorities for regional relevance; legal and NDE alignment not established"
+    ],
+    "networks": [
+      "Example data: proposed cross-sector learning network linking research, suppliers and community perspectives"
+    ],
+    "technologies": [
+      "Example data: clean electricity, industrial energy efficiency, hydrogen where justified, and water/desalination energy interfaces to investigate"
+    ]
+  },
+  "sump_stages": [],
+  "sump_gaps": [
+    {
+      "text": "Example data: Regional mining-industry energy and innovation baseline, data access and shared learning are unverified.",
+      "functions": [
+        "F1",
+        "F7"
+      ]
+    },
+    {
+      "text": "Example data: Hydrogen and efficiency options need demand, safety, alternatives and pilot-evaluation criteria before selection.",
+      "functions": [
+        "F2",
+        "F3",
+        "F4"
+      ]
+    },
+    {
+      "text": "Example data: Water/desalination energy demand, environmental effects and community priorities are evidence gaps to investigate; no regional quantities or shortages are asserted.",
+      "functions": [
+        "F1",
+        "F6"
+      ]
+    },
+    {
+      "text": "Example data: Skills, inclusive participation and distributional effects need a just-transition assessment.",
+      "functions": [
+        "F5",
+        "F6"
+      ]
+    },
+    {
+      "text": "Example data: Finance readiness, technology-risk responsibilities and follow-up ownership need agreement; no funding route is assured.",
+      "functions": [
+        "F3",
+        "F5"
+      ]
+    }
+  ],
+  "assumptions": [
+    "Example data: all barrier scores are editable workshop test hypotheses, not national or regional measurements.",
+    "Example data: public national indicators and policy listings cannot establish Antofagasta conditions; a regional baseline is required.",
+    "Example data: water/desalination is an evidence gap only; no regional demand, supply, emissions, capacity or investment figures are assumed.",
+    "Example data: no stakeholder consultation, NDE validation, signed request, partner participation or finance commitment is claimed."
+  ],
+  "follow_on_pathways": [
+    "global_gateway"
+  ],
+  "meta": {
+    "country": "Chile",
+    "sector": "industry",
+    "version": 1,
+    "status": "draft",
+    "illustrative": true,
+    "function_framework": "tec-spm-2023",
+    "example_data": true
+  },
+  "functions": {
+    "F1": {
+      "priority": "High",
+      "barriers": [
+        2,
+        2,
+        2
+      ],
+      "evidence": [
+        "E1",
+        "E2",
+        "E12"
+      ],
+      "notes": "Example data: Test hypothesis: national research context needs a regional evidence baseline and an agreed industrial data-sharing process.",
+      "group_scores": {},
+      "label": "Knowledge development and diffusion"
+    },
+    "F2": {
+      "priority": "Medium",
+      "barriers": [
+        1,
+        1,
+        1
+      ],
+      "evidence": [
+        "E9",
+        "E11"
+      ],
+      "notes": "Example data: Test hypothesis: national incubator and mining-efficiency initiatives could enable experimentation; low illustrative barriers do not establish regional readiness.",
+      "group_scores": {},
+      "label": "Entrepreneurial experimentation"
+    },
+    "F3": {
+      "priority": "Medium",
+      "barriers": [
+        2,
+        2,
+        2
+      ],
+      "evidence": [
+        "E7",
+        "E14"
+      ],
+      "notes": "Example data: Test hypothesis: technology demand, procurement criteria and viable clean-energy or hydrogen use cases need comparison before pilot selection.",
+      "group_scores": {},
+      "label": "Market formation"
+    },
+    "F4": {
+      "priority": "Medium",
+      "barriers": [
+        1,
+        1,
+        1
+      ],
+      "evidence": [
+        "E7",
+        "E8"
+      ],
+      "notes": "Example data: Test hypothesis: national hydrogen policy could provide direction; low illustrative scores do not establish regional implementation.",
+      "group_scores": {},
+      "label": "Influence on the direction of search"
+    },
+    "F5": {
+      "priority": "High",
+      "barriers": [
+        2,
+        2,
+        2
+      ],
+      "evidence": [
+        "E3",
+        "E13"
+      ],
+      "notes": "Example data: Test hypothesis: skills, technical preparation and finance-readiness responsibilities require agreement.",
+      "group_scores": {},
+      "label": "Resource mobilization"
+    },
+    "F6": {
+      "priority": "Medium",
+      "barriers": [
+        2,
+        2,
+        2
+      ],
+      "evidence": [
+        "E13",
+        "E10"
+      ],
+      "notes": "Example data: Test hypothesis: worker and community participation, distributional impacts and water-energy trade-offs require assessment.",
+      "group_scores": {},
+      "label": "Legitimation"
+    },
+    "F7": {
+      "priority": "Medium",
+      "barriers": [
+        2,
+        2,
+        2
+      ],
+      "evidence": [
+        "E12",
+        "E16"
+      ],
+      "notes": "Example data: Test hypothesis: shared learning across suppliers, research and industry could generate spillovers; access and coordination remain unverified.",
+      "group_scores": {},
+      "label": "Development of positive externalities"
+    }
+  },
+  "multilevel": {
+    "landscape": [],
+    "regime": [
+      {
+        "actor": "Example data: regional industry convenor",
+        "role": "Coordinate access to baseline data and regional priorities; participation unconfirmed",
+        "stance": "neutral"
+      },
+      {
+        "actor": "Example data: national energy and innovation teams",
+        "role": "Check policy alignment and avoid duplication; participation unconfirmed",
+        "stance": "neutral"
+      },
+      {
+        "actor": "Example data: workers, communities and training organisations",
+        "role": "Co-design skills, participation and distributional assessment; participation unconfirmed",
+        "stance": "neutral"
+      }
+    ],
+    "niche": [
+      {
+        "initiative": "Example data: hydrogen/efficiency pilot-preparation hypothesis",
+        "function": "F2"
+      }
+    ]
+  },
+  "maturity": {
+    "system": "emergence",
+    "functions": {}
+  },
+  "portfolio": [
+    {
+      "id": "P1",
+      "name": "Example data: Industrial knowledge baseline and shared learning",
+      "element": "Knowledge",
+      "cell": "Services",
+      "functions": [
+        "F1",
+        "F7"
+      ],
+      "level": "regime",
+      "owner": "Example data: proposed regional convenor; participation unconfirmed",
+      "status": "proposed",
+      "source": "Example data: design hypothesis; context E12, E1; not proof of regional delivery",
+      "shocks": [],
+      "tags": [
+        "Activities"
+      ]
+    },
+    {
+      "id": "P2",
+      "name": "Example data: Clean-energy, hydrogen and efficiency pilot preparation",
+      "element": "Experimentation",
+      "cell": "Projects",
+      "functions": [
+        "F2",
+        "F3",
+        "F4"
+      ],
+      "level": "niche",
+      "owner": "Example data: proposed regional convenor; participation unconfirmed",
+      "status": "proposed",
+      "source": "Example data: design hypothesis; context E7, E9, E11; not proof of regional delivery",
+      "shocks": [],
+      "tags": [
+        "Directionality"
+      ]
+    },
+    {
+      "id": "P3",
+      "name": "Example data: Water-energy nexus evidence and options assessment",
+      "element": "Knowledge",
+      "cell": "Services",
+      "functions": [
+        "F1",
+        "F6"
+      ],
+      "level": "regime",
+      "owner": "Example data: proposed regional convenor; participation unconfirmed",
+      "status": "proposed",
+      "source": "Example data: design hypothesis; context E12; not proof of regional delivery",
+      "shocks": [],
+      "tags": [
+        "Activities"
+      ]
+    },
+    {
+      "id": "P4",
+      "name": "Example data: Skills and inclusive just-transition dialogue",
+      "element": "Skills & training",
+      "cell": "Programmes",
+      "functions": [
+        "F5",
+        "F6"
+      ],
+      "level": "regime",
+      "owner": "Example data: proposed regional convenor; participation unconfirmed",
+      "status": "proposed",
+      "source": "Example data: design hypothesis; context E13, E3; not proof of regional delivery",
+      "shocks": [],
+      "tags": [
+        "Governance"
+      ]
+    },
+    {
+      "id": "P5",
+      "name": "Example data: Finance-readiness and implementation responsibilities",
+      "element": "Coordination",
+      "cell": "Strategies",
+      "functions": [
+        "F3",
+        "F5",
+        "F7"
+      ],
+      "level": "regime",
+      "owner": "Example data: proposed regional convenor; participation unconfirmed",
+      "status": "proposed",
+      "source": "Example data: design hypothesis; context E15, E16; not proof of regional delivery",
+      "shocks": [],
+      "tags": [
+        "Resources"
+      ]
+    }
+  ],
+  "pathways": [
+    {
+      "id": "PW1",
+      "name": "Example data: Chile national context to Antofagasta industrial innovation capacity",
+      "phases": [
+        {
+          "name": "Example data: confirm baseline and participation",
+          "items": [
+            "P1",
+            "P3",
+            "P4"
+          ]
+        },
+        {
+          "name": "Example data: compare options and prepare pilots",
+          "items": [
+            "P2"
+          ]
+        },
+        {
+          "name": "Example data: agree monitoring and finance-readiness follow-up",
+          "items": [
+            "P5"
+          ]
+        }
+      ]
+    }
+  ],
+  "foresight": [],
+  "evidence": [
+    {
+      "id": "E1",
+      "type": "activity",
+      "title": "Example data context: Research and development expenditure (% of GDP)",
+      "excerpt": "Supplied public snapshot: Chile national Research and development expenditure (% of GDP) = 0.39205 (2022). Latest non-null in supplied 2015-2025 window; not a function score. Not an Antofagasta statistic or a measured barrier score.",
+      "url": "https://data.worldbank.org/indicator/GB.XPD.RSDV.GD.ZS",
+      "accessed": "2026-10-28",
+      "locator": "World Bank WDI; country CHL; GB.XPD.RSDV.GD.ZS",
+      "document_type": "other",
+      "observation_year": 2022,
+      "scope": "national",
+      "retrieval_status": "supplied public snapshot/reference; not retrieved in this session"
+    },
+    {
+      "id": "E2",
+      "type": "activity",
+      "title": "Example data context: Manufacturing, value added (% of GDP)",
+      "excerpt": "Supplied public snapshot: Chile national Manufacturing, value added (% of GDP) = 8.95351962627781 (2025). Latest non-null in supplied 2015-2025 window; not a function score. Not an Antofagasta statistic or a measured barrier score.",
+      "url": "https://data.worldbank.org/indicator/NV.IND.MANF.ZS",
+      "accessed": "2026-10-28",
+      "locator": "World Bank WDI; country CHL; NV.IND.MANF.ZS",
+      "document_type": "other",
+      "observation_year": 2025,
+      "scope": "national",
+      "retrieval_status": "supplied public snapshot/reference; not retrieved in this session"
+    },
+    {
+      "id": "E3",
+      "type": "activity",
+      "title": "Example data context: Researchers in R&D (per million people)",
+      "excerpt": "Supplied public snapshot: Chile national Researchers in R&D (per million people) = 707.0557 (2022). Latest non-null in supplied 2015-2025 window; not a function score. Not an Antofagasta statistic or a measured barrier score.",
+      "url": "https://data.worldbank.org/indicator/SP.POP.SCIE.RD.P6",
+      "accessed": "2026-10-28",
+      "locator": "World Bank WDI; country CHL; SP.POP.SCIE.RD.P6",
+      "document_type": "other",
+      "observation_year": 2022,
+      "scope": "national",
+      "retrieval_status": "supplied public snapshot/reference; not retrieved in this session"
+    },
+    {
+      "id": "E4",
+      "type": "activity",
+      "title": "Example data context: High-technology exports (% of manufactured exports)",
+      "excerpt": "Supplied public snapshot: Chile national High-technology exports (% of manufactured exports) = 8.62924297267687 (2024). Latest non-null in supplied 2015-2025 window; not a function score. Not an Antofagasta statistic or a measured barrier score.",
+      "url": "https://data.worldbank.org/indicator/TX.VAL.TECH.MF.ZS",
+      "accessed": "2026-10-28",
+      "locator": "World Bank WDI; country CHL; TX.VAL.TECH.MF.ZS",
+      "document_type": "other",
+      "observation_year": 2024,
+      "scope": "national",
+      "retrieval_status": "supplied public snapshot/reference; not retrieved in this session"
+    },
+    {
+      "id": "E5",
+      "type": "activity",
+      "title": "Example data context: STIP Compass initiatives in country seed",
+      "excerpt": "Supplied public snapshot: Chile national STIP Compass initiatives in country seed = 126 (2026). Snapshot count, not function strength; initiative SurveyYear may differ. Not an Antofagasta statistic or a measured barrier score.",
+      "url": "https://stip.oecd.org/assets/downloads/STIP_Survey.csv",
+      "accessed": "2026-10-28",
+      "locator": "EC-OECD (2026), STIP Compass, edition 10/2026; country CHL; STIP-count",
+      "document_type": "other",
+      "observation_year": 2026,
+      "scope": "national",
+      "retrieval_status": "supplied public snapshot/reference; not retrieved in this session"
+    },
+    {
+      "id": "E6",
+      "type": "activity",
+      "title": "Example data context: GII 2026 overall rank",
+      "excerpt": "Supplied public snapshot: Chile national GII 2026 overall rank = 51 (2026). Overall national rank; not a city or TEC function score. Not an Antofagasta statistic or a measured barrier score.",
+      "url": "https://www.wipo.int/gii-ranking/data/rankings_2026.csv",
+      "accessed": "2026-10-28",
+      "locator": "WIPO GII 2026; country CHL; GII-rank",
+      "document_type": "other",
+      "observation_year": 2026,
+      "scope": "national",
+      "retrieval_status": "supplied public snapshot/reference; not retrieved in this session"
+    },
+    {
+      "id": "E7",
+      "type": "activity",
+      "title": "Example data context: Green Hydrogen Action Plan",
+      "excerpt": "EC-OECD STIP Compass lists the Chile initiative ‘Green Hydrogen Action Plan’ in survey year 2025. Its presence supports policy-context discussion only; no regional implementation, outcomes or participation are inferred.",
+      "url": "http://stip.oecd.org/2025/data/policyInitiatives/200002832",
+      "accessed": "2026-10-28",
+      "locator": "NameEnglish / InitiativeID / SurveyYear; supplied STIP country seed",
+      "document_type": "other",
+      "survey_year": "2025",
+      "scope": "national",
+      "retrieval_status": "supplied public snapshot/reference; not retrieved in this session"
+    },
+    {
+      "id": "E8",
+      "type": "activity",
+      "title": "Example data context: National Green Hydrogen Strategy",
+      "excerpt": "EC-OECD STIP Compass lists the Chile initiative ‘National Green Hydrogen Strategy’ in survey year 2025. Its presence supports policy-context discussion only; no regional implementation, outcomes or participation are inferred.",
+      "url": "http://stip.oecd.org/2025/data/policyInitiatives/99993941",
+      "accessed": "2026-10-28",
+      "locator": "NameEnglish / InitiativeID / SurveyYear; supplied STIP country seed",
+      "document_type": "other",
+      "survey_year": "2025",
+      "scope": "national",
+      "retrieval_status": "supplied public snapshot/reference; not retrieved in this session"
+    },
+    {
+      "id": "E9",
+      "type": "activity",
+      "title": "Example data context: Green H2 Incubator",
+      "excerpt": "EC-OECD STIP Compass lists the Chile initiative ‘Green H2 Incubator’ in survey year 2025. Its presence supports policy-context discussion only; no regional implementation, outcomes or participation are inferred.",
+      "url": "http://stip.oecd.org/2025/data/policyInitiatives/99995014",
+      "accessed": "2026-10-28",
+      "locator": "NameEnglish / InitiativeID / SurveyYear; supplied STIP country seed",
+      "document_type": "other",
+      "survey_year": "2025",
+      "scope": "national",
+      "retrieval_status": "supplied public snapshot/reference; not retrieved in this session"
+    },
+    {
+      "id": "E10",
+      "type": "activity",
+      "title": "Example data context: National Lithium Strategy",
+      "excerpt": "EC-OECD STIP Compass lists the Chile initiative ‘National Lithium Strategy’ in survey year 2025. Its presence supports policy-context discussion only; no regional implementation, outcomes or participation are inferred.",
+      "url": "http://stip.oecd.org/2025/data/policyInitiatives/99997685",
+      "accessed": "2026-10-28",
+      "locator": "NameEnglish / InitiativeID / SurveyYear; supplied STIP country seed",
+      "document_type": "other",
+      "survey_year": "2025",
+      "scope": "national",
+      "retrieval_status": "supplied public snapshot/reference; not retrieved in this session"
+    },
+    {
+      "id": "E11",
+      "type": "activity",
+      "title": "Example data context: 1st Network for Energy Efficiency and Emissions Reduction in Mining",
+      "excerpt": "EC-OECD STIP Compass lists the Chile initiative ‘1st Network for Energy Efficiency and Emissions Reduction in Mining’ in survey year 2025. Its presence supports policy-context discussion only; no regional implementation, outcomes or participation are inferred.",
+      "url": "http://stip.oecd.org/2025/data/policyInitiatives/333343",
+      "accessed": "2026-10-28",
+      "locator": "NameEnglish / InitiativeID / SurveyYear; supplied STIP country seed",
+      "document_type": "other",
+      "survey_year": "2025",
+      "scope": "national",
+      "retrieval_status": "supplied public snapshot/reference; not retrieved in this session"
+    },
+    {
+      "id": "E12",
+      "type": "activity",
+      "title": "Example data context: JRC RMIS Chile country fiche",
+      "excerpt": "The supplied public-reference brief identifies the RMIS Chile fiche and copper/lithium profiles as national raw-materials context. Example data: use them to scope a mining-industry evidence review, not to assert regional production, emissions or water demand.",
+      "url": "https://rmis.jrc.ec.europa.eu/uploads/Chile_country_fiche_revised.pdf",
+      "accessed": "2026-10-28",
+      "locator": "_briefs/eu-jrc-projects.md, section B: RMIS Chile",
+      "document_type": "other",
+      "scope": "national",
+      "retrieval_status": "supplied public snapshot/reference; not retrieved in this session"
+    },
+    {
+      "id": "E13",
+      "type": "activity",
+      "title": "Example data context: SHIFT / Navigating Opportunity Spaces",
+      "excerpt": "The supplied brief identifies JRC Navigator as a method for place-based intervention design. Example data: adapt its questioning approach; no Antofagasta demonstration, JRC delivery role or endorsement is claimed.",
+      "url": "https://publications.jrc.ec.europa.eu/repository/handle/JRC141403",
+      "accessed": "2026-10-28",
+      "locator": "_briefs/eu-jrc-projects.md, section B: SHIFT / Navigator",
+      "document_type": "other",
+      "document_date": "2025",
+      "scope": "method",
+      "retrieval_status": "supplied public snapshot/reference; not retrieved in this session"
+    },
+    {
+      "id": "E14",
+      "type": "activity",
+      "title": "Example data context: CTCN peer: To support the replacement of F-refrigerants used in refrigeration system in food processing production and exports (fruits and vegetables)",
+      "excerpt": "CTCN/UNEP public export record 2015000052: To support the replacement of F-refrigerants used in refrigeration system in food processing production and exports (fruits and vegetables); assistance type: Technology identification and prioritisation. Example data: a design precedent only, not an Antofagasta project, funding promise or proof of eligibility.",
+      "url": "https://www.ctc-n.org/technical-assistance/projects/support-replacement-f-refrigerants-used-refrigeration-system-food",
+      "accessed": "2026-10-28",
+      "locator": "ctcn-open-data-export.csv; Reference number 2015000052",
+      "document_type": "other",
+      "scope": "Chile TA history",
+      "retrieval_status": "supplied public snapshot/reference; not retrieved in this session"
+    },
+    {
+      "id": "E15",
+      "type": "TNA",
+      "title": "Example data context: CTCN peer: Technology Needs Assessment (TNA) and Technology Action Plan (TAP) for Chile`s NDC implementation",
+      "excerpt": "CTCN/UNEP public export record 2021000010: Technology Needs Assessment (TNA) and Technology Action Plan (TAP) for Chile`s NDC implementation; assistance type: Technology identification and prioritisation. Example data: a design precedent only, not an Antofagasta project, funding promise or proof of eligibility.",
+      "url": "https://www.ctc-n.org/technical-assistance/projects/technology-needs-assessment-tna-and-technology-action-plan-tap-chiles",
+      "accessed": "2026-10-28",
+      "locator": "ctcn-open-data-export.csv; Reference number 2021000010",
+      "document_type": "other",
+      "scope": "Chile TA history",
+      "retrieval_status": "supplied public snapshot/reference; not retrieved in this session"
+    },
+    {
+      "id": "E16",
+      "type": "activity",
+      "title": "Example data context: CTCN peer: Evaluación de la contribución actual y del potencial de las PYMEs a la economía circular de la Región de Los Lagos, Chile",
+      "excerpt": "CTCN/UNEP public export record 2022000046: Evaluación de la contribución actual y del potencial de las PYMEs a la economía circular de la Región de Los Lagos, Chile; assistance type: Decision-making tools and/or information provision. Example data: a design precedent only, not an Antofagasta project, funding promise or proof of eligibility.",
+      "url": "https://www.ctc-n.org/technical-assistance/projects/evaluaci-n-de-la-contribuci-n-actual-y-del-potencial-de-las-pymes-la",
+      "accessed": "2026-10-28",
+      "locator": "ctcn-open-data-export.csv; Reference number 2022000046",
+      "document_type": "other",
+      "scope": "Chile TA history",
+      "retrieval_status": "supplied public snapshot/reference; not retrieved in this session"
+    }
+  ],
+  "workshops": {
+    "ws1": null,
+    "ws2": null,
+    "log": []
+  },
+  "stress_results": [],
+  "ai_drafts": [],
+  "audit": [],
+  "climate_neutrality_enabled": true,
+  "ctcn": {
+    "request_title": "Example data: Chile to Antofagasta region: innovation capacity for low-carbon mining and industry",
+    "climate_objective": "Example data: Mitigation through better industrial technology choices and preparation; assess resilience and water-energy co-benefits without quantified reductions or a presumption that hydrogen is preferable to electrification or efficiency.",
+    "geographical_scope": "Example data: Sub-national (regional): Antofagasta, Chile. National policy and indicators provide context; proposed regional work concerns copper mining and industrial suppliers. Sites and participants remain to be agreed. No parent assessment or national representation is implied.",
+    "problem_statement": "Example data: National policy initiatives provide starting points, but this demonstration has no validated regional evidence connecting industrial energy needs, innovation capabilities and investment preparation. The proposed assistance would help a regional convenor compare clean-energy and process-efficiency options, identify appropriate hydrogen applications, and address participation and water-energy questions before selecting pilots. This is a capacity and decision-support request, not an infrastructure procurement request.",
+    "past_ongoing_efforts": "Example data: Use the national STIP Green Hydrogen Action Plan, National Green Hydrogen Strategy, Green H2 Incubator and mining energy-efficiency network as coordination references (E7, E8, E9, E10, E11). Confirm their current scope before defining additional activities. CTCN peers 2015000052 (E14), 2021000010 (E15), 2022000046 (E16) provide respectively industrial technology prioritisation for food refrigeration, national TNA/TAP planning, and circular-economy decision support for SMEs in Los Lagos. None is an Antofagasta mining precedent; seek complementarity, not duplication.",
+    "technology_barriers": "Example data: Test hypotheses for workshop review: fragmented access to industrial energy and innovation data could prevent comparison of technology options; uncertain demand, safety requirements and responsibilities could impede hydrogen or efficiency pilot design; unclear procurement and business-case criteria could inhibit uptake. Water/desalination interfaces need evidence on energy use, environmental trade-offs and participation before being treated as a technology opportunity. Skills gaps and distributional impacts require investigation with workers and communities. These proposed barriers are not established regional findings; each should be confirmed, revised or removed during inception.",
+    "pow_contribution": "Example data: Proposed link to the Industry transformation area and National Systems of Innovation enabler: strengthen technology prioritisation, learning networks and implementation capacity. NDE and CTCN must verify programme fit.",
+    "sectors": "Example data: Industry: copper mining and industrial suppliers; cross-cutting clean energy, water-energy evidence and skills.",
+    "assistance.activities": "Example data: Recommended sequence: agree scope and participation with the NDE; compile a regional evidence baseline and map relevant national initiatives; compare efficiency, clean electricity and justified hydrogen options; investigate water/desalination information gaps and environmental trade-offs; co-design skills and participation measures; prepare prioritised pilot concepts, monitoring criteria and a finance-readiness roadmap. Portfolio P1, P2, P3, P4, P5 is a draft discussion selection, not stakeholder approval.",
+    "assistance.deliverables": "Example data: A source register with national/regional distinctions; an agreed gap and responsibility matrix; a comparative technology-options brief; pilot concept notes with evidence needs, risks and decision gates; a skills/participation plan; and a monitoring and finance-readiness roadmap. No construction, equipment purchase or emissions outcome is promised.",
+    "timeframe": "Example data: Phased technical assistance: inception and evidence agreement, options assessment and co-design, then concept validation and handover. Duration and milestones to be agreed by the NDE and CTCN after scoping; no implementation schedule is approved.",
+    "gender_cobenefits": "Example data: Include women, workers, training providers and affected communities in needs assessment; examine access to skills and employment, safety and distributional effects. Assess possible resource-efficiency and environmental co-benefits without assuming outcomes.",
+    "follow_up": "Example data: A proposed regional convenor would maintain the evidence register and track agreed pilot-preparation milestones; national counterparts would check policy complementarity. Owners, resources and monitoring responsibilities must be confirmed before handover. Any subsequent investment is separate from technical assistance and requires its own appraisal.",
+    "national_priority_alignment": "Example data: STIP policy listings (E7, E8, E9, E10, E11) and the Chile TNA/TAP peer (E15) motivate an alignment discussion. Confirm consistency with current national climate and industry priorities with the NDE; the snapshot does not establish formal approval or NDC contribution.",
+    "development_process": "Example data: Desk-based prototype assembled from supplied public snapshots and an editable regional scenario. No regional stakeholder engagement, NDE review or submission has taken place. Recommended next step: validate scope and technology barriers with prospective applicants and the NDE.",
+    "incubator_support": "Example data: No CTCN Request Incubator support claimed.",
+    "gcf_readiness": "Example data: No readiness linkage, NDA engagement, funding or eligibility claimed.",
+    "monitoring_impact": "Example data: At inception, agree baseline sources, decision criteria and responsible reviewers; track completion and quality of technical deliverables and subsequent adoption decisions. Assess future mitigation potential only with verified activity data and assumptions; no impact affirmation signed."
+  },
+  "ctcn_decisions": {
+    "objective": "Example data: Recommended CTCN request: strengthen innovation-system capacity for low-carbon mining and industry in Antofagasta through a shared evidence baseline, technology prioritisation and inclusive pilot-preparation roadmap linked to Chile national policy.",
+    "portfolio_ids": [
+      "P1",
+      "P2",
+      "P3",
+      "P4",
+      "P5"
+    ],
+    "gap_indexes": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "case": "montenegro_sump.json",
+  "decisions": {"objective": "Example data: strengthen municipal mobility planning capacity", "portfolio_ids": ["P1"], "gap_indexes": [0]},
+  "expected": {"requesting_country": "Montenegro", "geographical_scope": "National: Montenegro", "assistance.objective": "Example data: strengthen municipal mobility planning capacity", "nde_signature.signature": ""},
+  "required_activity_id": "P1",
+  "excluded_activity_id": "P2"
+}

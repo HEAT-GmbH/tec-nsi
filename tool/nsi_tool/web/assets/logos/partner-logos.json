@@ -1,0 +1,42 @@
+{
+  "prepared": "2026-10-28 Europe/Berlin (CET)",
+  "note": "UNFCCC logo slot configurable. Default variant=plain (unfccc-logo-on-light.svg). Dietram can switch to tec (TEC lockup). Source: cobrand/logos/SOURCES.md (Wayback of unfccc.int logo.svg). Clearance pending Bhava.",
+  "visual_reference": "_design/stitch/cobrand/screens/",
+  "partners": {
+    "unfccc": {
+      "order": 1,
+      "variant": "plain",
+      "caption_by_variant": {
+        "placeholder": "UNFCCC",
+        "plain": "UNFCCC",
+        "tec": "UNFCCC / TEC"
+      },
+      "alt_by_variant": {
+        "placeholder": "UNFCCC",
+        "plain": "UNFCCC",
+        "tec": "UNFCCC / Technology Executive Committee"
+      },
+      "src_by_variant": {
+        "placeholder": "/assets/logos/unfccc-mark-placeholder.svg",
+        "plain": "/assets/logos/unfccc-logo-on-light.svg",
+        "tec": "/assets/logos/unfccc-tec-wordmark-on-light.png",
+        "plain_dark": "/assets/logos/unfccc-logo.svg"
+      },
+      "fallback": "/assets/logos/unfccc-logo-on-light.svg"
+    },
+    "ec": {
+      "order": 2,
+      "caption": "EU JRC / European Commission",
+      "alt": "European Commission",
+      "src": "/assets/logos/ec-commission-logo-en.svg",
+      "src_dark": "/assets/logos/ec-commission-logo-en-negative.svg"
+    },
+    "nde": {
+      "order": 3,
+      "caption": "NDE Germany",
+      "alt": "NDE Germany",
+      "src": "/assets/logos/nde-germany.png"
+    }
+  },
+  "unofficial_note": "Unofficial prototype for discussion"
+}

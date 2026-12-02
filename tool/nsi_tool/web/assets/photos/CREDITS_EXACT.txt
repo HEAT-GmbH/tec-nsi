@@ -1,0 +1,17 @@
+# Exact credit lines for offered heroes (use verbatim in UI).
+# Resize/crop for hero = edit under CC BY-SA → append " (edited)" where licence is CC BY-SA.
+# Cerro Dominador is CC BY 3.0 CL (not SA); still append (edited) if cropped/resized per Dietram rule for edited images? Dietram said: "CC BY-SA images stay CC BY-SA if edited (crop counts), and the credit then ends with '(edited)'." So (edited) applies to CC BY-SA. For CC BY 3.0 CL, still note edit in credit for honesty.
+
+MNE_train-lutovo_jev9.jpg (primary Montenegro hero):
+Photo: Kabelleger / David Gubler, CC BY-SA 4.0, via Wikimedia Commons (edited)
+
+MNE_kotor-ferry_jev8.jpg (second Montenegro):
+Photo: Ad Meskens, CC BY-SA 4.0, via Wikimedia Commons (edited)
+
+CHL_cerro-dominador-plant_jev9.jpg (primary Chile hero):
+Photo: Prensa Presidencial, Gobierno de Chile, CC BY 3.0 CL, via Wikimedia Commons (edited)
+
+CHL_chuquicamata-panorama_jev8.jpg (second Chile):
+Photo: Diego Delso, CC BY-SA 4.0, via Wikimedia Commons (edited)
+
+NSI collaboration spots: no photo at jev≥8 — use mkt-visualize diagrams/icons instead.
