@@ -5,6 +5,7 @@ data/projects/
 data/projects_climtec_demo/
 dist-pages/
 functions/
+worker/_seed_data.js
 .wrangler/
 
 # local design refs (not for commit)

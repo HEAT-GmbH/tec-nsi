@@ -1,6 +1,9 @@
 name = "tec-nsi-preview"
 main = "worker/index.js"
 compatibility_date = "2026-12-01"
+routes = [
+  { pattern = "nsi-preview.heat-international.de", custom_domain = true }
+]
 
 [assets]
 directory = "./dist-pages"
