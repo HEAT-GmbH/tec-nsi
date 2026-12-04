@@ -1,12 +1,26 @@
 """Human choices and transparent mechanism hypotheses; never NDE approval."""
 from .framework import FUNCTIONS
 
+ALLOWED_DECISION_KEYS = {
+    'objective', 'portfolio_ids', 'gap_indexes',
+    'climate_objective', 'pow_area', 'enablers', 'ta_modalities',
+    'deliverables', 'timeframe', 'gender_measures', 'nda_coordination', 'incubator_needed',
+}
+
+
 def validate(d):
     value = d.get('ctcn_decisions', {})
     if not isinstance(value, dict): return ['ctcn_decisions must be an object']
     errors = []
-    if set(value) - {'objective', 'portfolio_ids', 'gap_indexes'}: errors.append('Unknown CTCN decision key')
-    if not isinstance(value.get('objective', ''), str): errors.append('Decision objective must be text')
+    if set(value) - ALLOWED_DECISION_KEYS: errors.append('Unknown CTCN decision key')
+    for text_key in ('objective', 'climate_objective', 'pow_area', 'timeframe', 'nda_coordination'):
+        if text_key in value and not isinstance(value.get(text_key, ''), str):
+            errors.append(f'Decision {text_key} must be text')
+    for list_key in ('enablers', 'ta_modalities', 'deliverables', 'gender_measures'):
+        if list_key in value and (not isinstance(value[list_key], list) or any(not isinstance(x, str) for x in value[list_key])):
+            errors.append(f'Decision {list_key} must be a list of strings')
+    if 'incubator_needed' in value and type(value['incubator_needed']) is not bool:
+        errors.append('Decision incubator_needed must be boolean')
     for key, allowed in [('portfolio_ids', {p.get('id') for p in d.get('portfolio', []) if isinstance(p, dict)}),
                          ('gap_indexes', set(range(len(d.get('sump_gaps', [])))) )]:
         items = value.get(key, [])
@@ -22,6 +36,13 @@ def skeleton(d):
     links = {}
     if choices.get('objective', '').strip(): links['assistance.objective'] = ['ctcn_decisions.objective']
     if selected: links['assistance.activities'] = ['portfolio.'+p for p in selected]
+    if choices.get('climate_objective', '').strip(): links['climate_objective'] = ['ctcn_decisions.climate_objective']
+    if choices.get('pow_area', '').strip() or choices.get('enablers'): links['pow_contribution'] = ['ctcn_decisions.pow_area']
+    if choices.get('deliverables'): links['assistance.deliverables'] = ['ctcn_decisions.deliverables']
+    if choices.get('timeframe', '').strip(): links['timeframe'] = ['ctcn_decisions.timeframe']
+    if choices.get('gender_measures'): links['gender_cobenefits'] = ['ctcn_decisions.gender_measures']
+    if choices.get('nda_coordination', '').strip(): links['gcf_readiness'] = ['ctcn_decisions.nda_coordination']
+    if 'incubator_needed' in choices: links['incubator_support'] = ['ctcn_decisions.incubator_needed']
     if gaps:
         for field in ('problem_statement', 'technology_barriers'):
             links[field] = ['sump_gaps.'+str(i) for i in gaps]

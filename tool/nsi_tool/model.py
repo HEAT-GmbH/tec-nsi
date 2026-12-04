@@ -25,7 +25,7 @@ def project_id(country, sector, geo_level="national", geo_name=""):
 
 def new_project(country, sector, illustrative=False, geo_level="national", geo_name="", parent_project_id=None):
     return {"schema_version": SCHEMA_VERSION, "geo_level": geo_level, "geo_name": geo_name,
-            "parent_project_id": parent_project_id, "goal_profile": "balanced", "benchmark_scores": {}, "structure": {k: [] for k in ("actors", "institutions", "networks", "technologies")},
+            "parent_project_id": parent_project_id, "goal_profile": "balanced", "benchmark_scores": {}, "attachments": [], "structure": {k: [] for k in ("actors", "institutions", "networks", "technologies")},
             "sump_stages": [], "sump_gaps": [], "assumptions": [], "follow_on_pathways": [],
             "meta": {"country": country, "sector": sector, "version": 1, "status": "draft",
                      "illustrative": illustrative, "function_framework": FUNCTION_FRAMEWORK},
@@ -140,6 +140,15 @@ def validate(d):
         errs.append("climate_neutrality_enabled must be boolean")
     if "goal_profile" in d and d["goal_profile"] not in GOAL_PROFILES:
         errs.append(f"goal_profile must be one of {list(GOAL_PROFILES)}")
+    if "attachments" in d:
+        if not isinstance(d["attachments"], list):
+            errs.append("attachments must be a list")
+        else:
+            for idx, att in enumerate(d["attachments"]):
+                if not isinstance(att, dict) or not str(att.get("filename", "")).strip():
+                    errs.append(f"attachments[{idx}] must be an object with filename")
+                elif any(f not in FUNCTIONS for f in (att.get("linked_functions") or [])):
+                    errs.append(f"attachments[{idx}].linked_functions must contain valid F1-F7 codes")
     level = d.get("geo_level", "national")
     if level not in ("national", "regional", "city"): errs.append("geo_level must be national, regional or city")
     if level != "national" and not isinstance(d.get("geo_name"), str): errs.append("geo_name is required")

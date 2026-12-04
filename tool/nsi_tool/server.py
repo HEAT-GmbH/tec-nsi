@@ -4,7 +4,7 @@ import hmac, json, os, re, threading
 from http.cookies import SimpleCookie
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import parse_qs, urlparse
-from . import copy_text, public_evidence, decisions, framework, model, stress, render, ai, ctcn, references, context, good_practices, progression_qa
+from . import copy_text, public_evidence, decisions, framework, model, stress, render, ai, ctcn, references, context, good_practices, progression_qa, applications
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(HERE, "web")
@@ -14,9 +14,10 @@ SEEDS = [os.path.join(REPO, "examples", n) for n in ("montenegro_sump.json", "mo
 LEGACY_SEED_IDS = {"chile-energy_storage", "the-gambia-energy_storage"}
 STATIC = {"/radar.js": ("radar.js", "text/javascript"), "/tokens.css": ("tokens.css", "text/css"), "/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/app.css": ("app.css", "text/css")}
 # Fields a client may edit with PUT. Snapshots, stress results, AI drafts, audit and status are server-managed.
-EDITABLE = ["functions", "multilevel", "maturity", "portfolio", "pathways", "foresight", "evidence", "ctcn", "geo_level", "geo_name", "parent_project_id", "goal_profile", "benchmark_scores", "structure", "sump_stages", "sump_gaps", "assumptions", "follow_on_pathways", "climate_neutrality_enabled", "ctcn_decisions"]
+EDITABLE = ["functions", "multilevel", "maturity", "portfolio", "pathways", "foresight", "evidence", "attachments", "ctcn", "geo_level", "geo_name", "parent_project_id", "goal_profile", "benchmark_scores", "structure", "sump_stages", "sump_gaps", "assumptions", "follow_on_pathways", "climate_neutrality_enabled", "ctcn_decisions"]
 EXPORTS = {"json": "application/json", "csv": "text/csv", "functions.csv": "text/csv", "report.md": "text/markdown",
-           "report.html": "text/html", "map.svg": "image/svg+xml", "ctcn.md": "text/markdown", "ctcn-audit.json": "application/json", "catalyst-i.md": "text/markdown", "catalyst-ii.md": "text/markdown", "catalyst-i.json": "application/json", "catalyst-ii.json": "application/json"}
+           "report.html": "text/html", "map.svg": "image/svg+xml", "ctcn.md": "text/markdown", "ctcn-audit.json": "application/json", "catalyst-i.md": "text/markdown", "catalyst-ii.md": "text/markdown", "catalyst-i.json": "application/json", "catalyst-ii.json": "application/json",
+           **{f"app-{wid}.md": "text/markdown" for wid in applications.SUPPORTED_IDS}}
 ID = re.compile(r"[a-z0-9][a-z0-9_-]*")
 MAX_BODY = 5_000_000
 LOCK = threading.Lock()  # ponytail: one global lock, fine for a single-laptop workshop
@@ -33,6 +34,10 @@ def framework_json():
             "grid": framework.PORTFOLIO_GRID, "levels": framework.LEVELS, "maturity": framework.MATURITY,
             "scenarios": framework.SCENARIOS, "stakeholder_groups": framework.STAKEHOLDER_GROUPS,
             "statuses": framework.STATUSES, "goal_profiles": framework.GOAL_PROFILES, "benchmark_levels": framework.BENCHMARK_LEVELS, "methodology_benchmarks": framework.METHODOLOGY_BENCHMARKS, "field_explainers": framework.FIELD_EXPLAINERS, "evidence_types": framework.EVIDENCE_TYPES, "stances": framework.STANCES,
+            "climate_objectives": framework.CLIMATE_OBJECTIVES, "ctcn_pow_areas": framework.CTCN_POW_AREAS, "ctcn_enablers": framework.CTCN_ENABLERS,
+            "ta_modalities": framework.TA_MODALITIES, "ta_timeframes": framework.TA_TIMEFRAMES, "deliverable_templates": framework.DELIVERABLE_TEMPLATES,
+            "gender_options": framework.GENDER_OPTIONS, "nda_statuses": framework.NDA_STATUSES,
+            "attachment_categories": framework.ATTACHMENT_CATEGORIES, "barrier_categories": framework.BARRIER_CATEGORIES,
             "item_statuses": framework.ITEM_STATUSES, "candidate_countries": framework.CANDIDATE_COUNTRIES,
             "portfolio_tags": framework.PORTFOLIO_TAGS, "methods": references.METHODS, "follow_on_routes": references.ui_routes(), "workshop_input": references.WORKSHOP_INPUT,
             "water_resilience_steep": framework.WATER_RESILIENCE_STEEP,
@@ -174,6 +179,13 @@ def route(store, method, path, body):
         return 200, None, progression_qa.run(doc)
     if method == "GET" and rest == ["context"]: return 200, None, {"climate_neutrality": context.green_pathway(d), "related_eu_jrc": context.related_work(d), "blocking_mechanisms": decisions.mechanisms(d), "inducing_mechanisms": decisions.inducing_mechanisms(d)}
     if method == "GET" and rest == ["ctcn"]: return 200, None, ctcn.generate(d)
+    if method == "POST" and rest == ["ctcn"]:
+        doc = body if isinstance(body, dict) and body.get("functions") else d
+        return 200, None, ctcn.generate(doc)
+    if method == "GET" and rest == ["applications"]: return 200, None, applications.bundle(d)
+    if method == "POST" and rest == ["applications"]:
+        doc = body if isinstance(body, dict) and body.get("functions") else d
+        return 200, None, applications.bundle(doc)
     if method == "GET" and rest == ["divergence"]: return 200, None, model.divergence(d)
     if method == "POST" and rest == ["divergence"]:
         doc = body if isinstance(body, dict) and body.get("functions") else d
@@ -193,7 +205,8 @@ def route(store, method, path, body):
                 "catalyst-ii.md": lambda: render.catalyst_md(d, "II"),
                 "catalyst-i.json": lambda: json.dumps(render.catalyst(d, "I"), indent=2),
                 "catalyst-ii.json": lambda: json.dumps(render.catalyst(d, "II"), indent=2),
-                "ctcn.md": lambda: render.ctcn_md(d)}[kind]()
+                "ctcn.md": lambda: render.ctcn_md(d),
+                **{f"app-{wid}.md": (lambda w=wid: applications.markdown(d, w)) for wid in applications.SUPPORTED_IDS}}[kind]()
         return 200, EXPORTS[kind], text
     if method == "POST" and len(rest) == 2 and rest[0] == "snapshot":
         try: model.snapshot(d, rest[1], body.get("note", ""))

@@ -7,7 +7,7 @@ import threading
 import unittest
 import urllib.request
 from nsi_fixtures import load
-from nsi_tool import framework, good_practices, model, progression_qa, server
+from nsi_tool import applications, ctcn, framework, good_practices, model, progression_qa, server
 
 
 class IntelligenceUpgradesTest(unittest.TestCase):
@@ -146,9 +146,85 @@ class IntelligenceUpgradesTest(unittest.TestCase):
                     elif ep == "divergence":
                         f1 = next(row for row in body if row["function"] == "F1")
                         self.assertTrue(f1["flag"])
+                # Also test POST /ctcn, POST /applications and export/app-*.md
+                for ep in ("ctcn", "applications"):
+                    req = urllib.request.Request(
+                        f"{base}/api/projects/chile-water_resilience/{ep}",
+                        data=raw,
+                        headers={"Content-Type": "application/json"},
+                        method="POST",
+                    )
+                    with urllib.request.urlopen(req, timeout=5) as r:
+                        self.assertEqual(r.status, 200)
+                        body = json.loads(r.read())
+                    if ep == "ctcn":
+                        self.assertIn("Adaptation", body["fields"]["climate_objective"])
+                    else:
+                        self.assertEqual(len(body["fit_matrix"]), 7)
+                        self.assertEqual(len(body["drafts"]), 6)
+                with urllib.request.urlopen(f"{base}/api/projects/chile-water_resilience/export/app-ctcn_response.md", timeout=5) as r:
+                    self.assertEqual(r.status, 200)
+                    self.assertIn("CTCN Technical Assistance Request", r.read().decode("utf-8"))
             finally:
                 srv.shutdown()
                 srv.server_close()
+
+    def test_ctcn_prefills_attachments_and_multi_window_applications(self):
+        d = copy.deepcopy(self.chile)
+        d.pop("ctcn", None)  # test deterministic pre-fill without manual seed overrides
+        d["attachments"] = [{
+            "id": "A1",
+            "filename": "Chile_PACC_RH_2025.pdf",
+            "category": "National Adaptation Plan (NAP) / Sector Plan",
+            "linked_functions": ["F1", "F4"],
+            "summary": "Chile Water Resources Climate Adaptation Plan",
+            "excerpt": "Basin-level drought monitoring and water reuse priorities.",
+        }]
+        d["ctcn_decisions"] = {
+            "objective": "Co-design federated basin telemetry and smart leak-detection pilots.",
+            "portfolio_ids": [p["id"] for p in d["portfolio"][:2]],
+            "gap_indexes": [],
+            "climate_objective": "Adaptation",
+            "pow_area": "Water-energy-food nexus",
+            "enablers": ["National Systems of Innovation (NSI)", "Digitalization"],
+            "ta_modalities": [framework.TA_MODALITIES[0], framework.TA_MODALITIES[3]],
+            "deliverables": framework.DELIVERABLE_TEMPLATES[:4],
+            "timeframe": "12 months (standard TA)",
+            "gender_measures": framework.GENDER_OPTIONS[:2],
+            "nda_coordination": framework.NDA_STATUSES[0],
+            "incubator_needed": False,
+        }
+        self.assertEqual(model.validate(d), [])
+        form = ctcn.generate(d)
+        self.assertIn("Adaptation", form["fields"]["climate_objective"])
+        self.assertIn("Water-energy-food nexus", form["fields"]["pow_contribution"])
+        self.assertIn("Digitalization", form["fields"]["pow_contribution"])
+        self.assertIn("Chile_PACC_RH_2025.pdf", form["fields"]["background_documents"])
+        self.assertIn("D1:", form["fields"]["assistance.deliverables"])
+        self.assertIn("12 months", form["fields"]["timeframe"])
+        self.assertIn("CTCN PMF", form["fields"]["monitoring_impact"])
+
+        # Multi-window applications bundle
+        pack = applications.bundle(d)
+        by_id = {r["id"]: r for r in pack["fit_matrix"]}
+        self.assertEqual(by_id["ctcn_response"]["tier"], "full_editable_draft")
+        self.assertEqual(by_id["gcf_readiness"]["tier"], "full_editable_draft")
+        self.assertEqual(by_id["af_afcia"]["tier"], "full_editable_draft")
+        self.assertGreaterEqual(by_id["af_afcia"]["fit_score"], 9.0)  # Adaptation sector boost
+        self.assertEqual(by_id["gcf_full_fp"]["tier"], "not_recommended")
+        self.assertFalse(by_id["gcf_full_fp"]["generatable"])
+        with self.assertRaises(ValueError):
+            applications.generate(d, "gcf_full_fp")
+
+        # Every supported draft cites attached files, official URLs, accessed dates, zero dashes/vendors
+        blob = json.dumps(pack, ensure_ascii=False)
+        self.assertNotRegex(blob, "[\u2013\u2014]")
+        self.assertNotRegex(blob, re.compile(r"\b(?:Claude|OpenAI|Anthropic|ChatGPT|Gemini)\b", re.I))
+        for wid in applications.SUPPORTED_IDS:
+            md = pack["drafts"][wid]["markdown"]
+            self.assertIn("Chile_PACC_RH_2025.pdf", md)
+            self.assertIn("accessed 2026-12-05", md)
+            self.assertIn("Mandatory Human", md)
 
 
 if __name__ == "__main__":

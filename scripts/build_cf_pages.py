@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tool"))
-from nsi_tool import server, render, stress, model, ctcn, context, public_evidence, decisions, good_practices, progression_qa  # noqa: E402
+from nsi_tool import server, render, stress, model, ctcn, context, public_evidence, decisions, good_practices, progression_qa, applications  # noqa: E402
 
 DIST = ROOT / "dist-pages"
 WORKER = ROOT / "worker"
@@ -55,6 +55,7 @@ def build():
                     "inducing_mechanisms": decisions.inducing_mechanisms(doc),
                 },
                 "ctcn": ctcn.generate(doc),
+                "applications": applications.bundle(doc),
                 "divergence": model.divergence(doc),
                 "stress": stress.run(doc),
                 "exports": {
@@ -70,6 +71,7 @@ def build():
                     "catalyst-ii.md": render.catalyst_md(doc, "II"),
                     "catalyst-i.json": json.dumps(render.catalyst(doc, "I"), indent=2),
                     "catalyst-ii.json": json.dumps(render.catalyst(doc, "II"), indent=2),
+                    **{f"app-{wid}.md": applications.markdown(doc, wid) for wid in applications.SUPPORTED_IDS},
                 },
             }
 

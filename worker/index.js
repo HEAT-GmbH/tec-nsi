@@ -15,6 +15,12 @@ const EXPORTS = {
   "catalyst-ii.md": "text/markdown",
   "catalyst-i.json": "application/json",
   "catalyst-ii.json": "application/json",
+  "app-ctcn_response.md": "text/markdown",
+  "app-gcf_readiness.md": "text/markdown",
+  "app-af_afcia.md": "text/markdown",
+  "app-gef_pif_cbit.md": "text/markdown",
+  "app-eu_global_gateway.md": "text/markdown",
+  "app-gcf_sap_concept.md": "text/markdown",
 };
 
 function j(data, status = 200) {
@@ -277,6 +283,76 @@ function recomputeGoodPractices(doc, baseGP) {
   return out;
 }
 
+function recomputeCtcn(doc, baseCtcn) {
+  const out = structuredClone(baseCtcn);
+  const dec = doc.ctcn_decisions || {};
+  const overrides = doc.ctcn || {};
+  const fields = out.fields;
+  if (dec.climate_objective) fields.climate_objective = dec.climate_objective + " (pre-filled from selection; NDE to confirm)";
+  if (dec.pow_area || (dec.enablers && dec.enablers.length)) {
+    const area = dec.pow_area || "National Systems of Innovation";
+    const enab = (dec.enablers && dec.enablers.length ? dec.enablers : ["National Systems of Innovation (NSI)"]).join(", ");
+    fields.pow_contribution = `${area} transformation area; Enabler(s): ${enab}. NDE to validate.`;
+  }
+  if (dec.objective && dec.objective.trim()) fields["assistance.objective"] = dec.objective.trim();
+  const selIds = new Set(dec.portfolio_ids || []);
+  const selItems = (doc.portfolio || []).filter(p => selIds.has(p.id));
+  const actLines = [];
+  if (dec.ta_modalities && dec.ta_modalities.length) actLines.push("Assistance modalities: " + dec.ta_modalities.join("; "));
+  if (selItems.length) actLines.push(selItems.map(i => `${i.id} (${i.name || i.element})`).join("\n"));
+  if (actLines.length) fields["assistance.activities"] = actLines.join("\n");
+  if (dec.deliverables && dec.deliverables.length) fields["assistance.deliverables"] = dec.deliverables.join("\n");
+  if (dec.timeframe) fields.timeframe = dec.timeframe;
+  if (dec.gender_measures && dec.gender_measures.length) fields.gender_cobenefits = "Gender and inclusiveness commitments (NDE to confirm):\n" + dec.gender_measures.map(g => "- " + g).join("\n");
+  if (typeof dec.incubator_needed === "boolean") fields.incubator_support = dec.incubator_needed ? "Requested: CTCN Request Incubator scoping support recommended for early-stage design (NDE to confirm)." : "Not requested at this stage (NDE to confirm).";
+  if (dec.nda_coordination) fields.gcf_readiness = `Readiness and NDA coordination status: ${dec.nda_coordination}. See Readiness Programme overview: https://www.greenclimate.fund/readiness (accessed 2026-12-05). No funding commitment implied.`;
+  const atts = (doc.attachments || []).filter(a => a && a.filename);
+  if (atts.length) {
+    const extra = atts.map((a, i) => `Attachment A${i + 1} [${a.category || "Supporting file"}]: ${a.filename} (linked: ${(a.linked_functions || []).join(", ") || "general"}). ${(a.summary || a.excerpt || "").slice(0, 220)}`).join("\n");
+    if (!String(fields.background_documents || "").includes("Attachment A1")) {
+      fields.background_documents = (fields.background_documents || "") + "\n" + extra;
+    }
+  }
+  for (const [k, v] of Object.entries(overrides)) {
+    if (k in fields && !k.startsWith("nde.") && !k.startsWith("applicant.") && !k.startsWith("nde_signature.")) fields[k] = v;
+  }
+  return out;
+}
+
+function recomputeApplications(doc, baseApps) {
+  const out = structuredClone(baseApps);
+  const dec = doc.ctcn_decisions || {};
+  const atts = (doc.attachments || []).filter(a => a && a.filename);
+  const gp = doc.goal_profile || "balanced";
+  const sector = (doc.meta || {}).sector || "";
+  const isAdapt = (dec.climate_objective === "Adaptation") || sector === "water_resilience" || sector === "ews";
+  if (Array.isArray(out.fit_matrix)) {
+    out.fit_matrix = out.fit_matrix.map(r => {
+      let score = r.fit_score;
+      if (r.id === "ctcn_response") score = gp === "ctcn_ta" ? 9.6 : 9.3;
+      if (r.id === "af_afcia") score = isAdapt ? 9.1 : 5.8;
+      if (r.id === "gcf_sap_concept" && gp === "ndc_investment") score = 8.5;
+      return { ...r, fit_score: score };
+    }).sort((a, b) => b.fit_score - a.fit_score || a.id.localeCompare(b.id));
+  }
+  const objText = (dec.objective || "").trim();
+  const attText = atts.map((a, i) => `- **Attachment A${i + 1} (${a.category || "Supporting file"})**: ${a.filename} (linked: ${(a.linked_functions || []).join(", ") || "general"})`).join("\n");
+  for (const draft of Object.values(out.drafts || {})) {
+    if (objText && draft.sections && draft.sections[0]) {
+      draft.sections[0].body = draft.sections[0].body.replace(/(Objective: )[^\n]+/, `$1${objText}`);
+      draft.markdown = draft.markdown.replace(/(Objective: )[^\n]+/, `$1${objText}`);
+    }
+    if (attText && draft.sections && draft.sections.length) {
+      const last = draft.sections[draft.sections.length - 1];
+      if (!last.body.includes("Attachment A1")) {
+        last.body += "\n" + attText;
+        draft.markdown += "\n### Attached National Supporting Files\n\n" + attText + "\n";
+      }
+    }
+  }
+  return out;
+}
+
 async function handleApi(request, parts) {
   const method = request.method;
   if (method === "GET" && parts.length === 1 && parts[0] === "framework") return j(SEED_BUNDLE.framework);
@@ -309,6 +385,7 @@ async function handleApi(request, parts) {
     if (rest[0] === "progression-qa") return j(comp.progression_qa);
     if (rest[0] === "context") return j(comp.context);
     if (rest[0] === "ctcn") return j(comp.ctcn);
+    if (rest[0] === "applications") return j(comp.applications);
     if (rest[0] === "divergence") return j(computeDivergence(doc));
     if (rest[0] === "validate") return j({ errors: [] });
   }
@@ -324,6 +401,14 @@ async function handleApi(request, parts) {
     if (rest[0] === "divergence") {
       const body = await request.json().catch(() => null);
       return j(computeDivergence(body && body.functions ? body : doc));
+    }
+    if (rest[0] === "ctcn") {
+      const body = await request.json().catch(() => null);
+      return j(body && body.functions ? recomputeCtcn(body, comp.ctcn) : comp.ctcn);
+    }
+    if (rest[0] === "applications") {
+      const body = await request.json().catch(() => null);
+      return j(body && body.functions ? recomputeApplications(body, comp.applications) : comp.applications);
     }
   }
   if (method === "POST" && rest.length === 1 && rest[0] === "stress") return j(comp.stress);

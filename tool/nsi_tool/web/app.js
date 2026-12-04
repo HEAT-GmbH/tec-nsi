@@ -31,6 +31,8 @@ const ES_EXPLAINERS = {
   cff_drawer: "Por que esta plegado el menu de sugerencias? Para que el pais exprese primero sus propias prioridades sin sesgo de anclaje. Todo elemento elegido inicia como 'Sugerido' hasta validarlo.",
   pathways: "Una ruta ordena las acciones en el tiempo: Fase 1 (0-18 meses) construye capacidades y pilotos; Fase 2 (18-36 meses) escala tarifas y financiamiento.",
   ctcn_rubric: "Puntaje 0-100 de preparacion CTCN verifica trazabilidad, responsables nacionales y validacion. Solo la NDE del pais firma y envia oficialmente.",
+  attachments: "Adjunte documentos nacionales opcionales (NDC, BTR, TNA/TAP, NAP, SUMP, planes hidricos o listas de actores). Se mantienen localmente y alimentan la evidencia y las solicitudes.",
+  applications: "No todas las ventanas publicas encajan igual: los borradores editables aplican a asistencia tecnica y preparacion; las ventanas de inversion generan esqueletos de nota conceptual con brechas humanas explicitas.",
 };
 function explainer(key, fnId = null) {
   if (fnId) {
@@ -574,6 +576,67 @@ function benchmarkSection() {
       } }, tr("Flag 0-1 benchmark gaps into Stage 1 notes", "Enviar brechas 0-1 a notas de Etapa 1"))));
 }
 
+function attachmentsSection() {
+  const list = (P.attachments ||= []);
+  const cats = FW.attachment_categories || ["NDC / Updated NDC", "TNA / TAP Report", "SUMP / Basin / Municipal Plan", "Stakeholder Roster / Focal Point Letter"];
+  let pickedCat = cats[0];
+  let linkedFns = [];
+  const fileInput = h("input", { type: "file", accept: ".pdf,.docx,.doc,.txt,.md,.csv,.json", style: "display:none", onchange: async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    let excerpt = "";
+    const low = f.name.toLowerCase();
+    if (low.endsWith(".txt") || low.endsWith(".md") || low.endsWith(".csv") || low.endsWith(".json")) {
+      try { excerpt = (await f.text()).slice(0, 1500); } catch (err) {}
+    }
+    list.push({
+      id: nextId("A", list),
+      filename: f.name,
+      category: pickedCat,
+      mime: f.type || "application/octet-stream",
+      size_bytes: f.size,
+      linked_functions: [...linkedFns],
+      summary: `${pickedCat} (${Math.max(1, Math.round(f.size / 1024))} KB)`,
+      excerpt,
+      uploaded_at: new Date().toISOString().slice(0, 10),
+    });
+    e.target.value = "";
+    toast(tr(`Attached ${f.name} locally.`, `Adjuntado ${f.name} localmente.`));
+    changed(true);
+  } });
+  return h("section", {},
+    h("h2", {}, tr("Optional supporting national files (NDC, BTR, TNA, SUMP, basin plans)", "Archivos nacionales de respaldo opcionales (NDC, BTR, TNA, SUMP, planes)")),
+    explainer("attachments"),
+    h("div", { class: "gp-controls" },
+      h("label", {}, tr("Category ", "Categoria "), select(cats, pickedCat, (v) => { pickedCat = v; })),
+      h("span", { class: "hint" }, tr("Link functions: ", "Funciones: ")),
+      FIDS().map((fid) => h("label", { style: "margin-right:6px" }, h("input", { type: "checkbox", onchange: (e) => {
+        if (e.target.checked) linkedFns = [...new Set([...linkedFns, fid])];
+        else linkedFns = linkedFns.filter((x) => x !== fid);
+      } }), " " + fid)),
+      h("label", { class: "btn primary", role: "button", tabindex: "0" }, tr("+ Attach local file", "+ Adjuntar archivo local"), fileInput)),
+    list.length ? h("table", {},
+      h("tr", {}, ["ID", tr("File & Category", "Archivo y categoria"), tr("Linked F1-F7", "Funciones"), tr("Key excerpt / notes", "Extracto clave"), ""].map((x) => h("th", {}, x))),
+      list.map((a, i) => h("tr", {},
+        h("td", {}, h("strong", {}, a.id || ("A" + (i + 1)))),
+        h("td", {}, h("strong", {}, a.filename), h("div", { class: "hint" }, `${a.category} · ${Math.max(1, Math.round((a.size_bytes || 1024) / 1024))} KB · ${a.uploaded_at || ""}`)),
+        h("td", {}, (a.linked_functions || []).join(", ") || "general"),
+        h("td", {}, textarea(a.excerpt || a.summary || "", (v) => { a.excerpt = v; changed(); }, "Excerpt for " + a.filename)),
+        h("td", {},
+          h("button", { type: "button", class: "quiet", onclick: () => {
+            const eid = nextId("E", P.evidence);
+            const etype = a.category.includes("NDC") ? "NDC" : (a.category.includes("BTR") ? "BTR" : (a.category.includes("TNA") ? "TNA" : (a.category.includes("NAP") ? "NAP" : (a.category.includes("SUMP") ? "SUMP" : "other"))));
+            P.evidence.push({ id: eid, type: etype, title: a.filename, excerpt: a.excerpt || a.summary || a.category, url: a.source_url || "", accessed: a.uploaded_at || new Date().toISOString().slice(0, 10) });
+            for (const fid of (a.linked_functions || [])) {
+              if (P.functions[fid]) P.functions[fid].evidence = [...new Set([...(P.functions[fid].evidence || []), eid])];
+            }
+            toast(`Promoted ${a.filename} to Evidence ${eid}.`);
+            changed(true);
+          } }, tr("+ Promote to Evidence", "+ Promover a Evidencia")), " ",
+          h("button", { type: "button", class: "quiet", onclick: () => { list.splice(i, 1); changed(true); } }, tr("Remove", "Quitar"))))))
+      : h("p", { class: "hint" }, tr("No optional files attached yet. Attached files stay inside your browser session / local JSON and automatically populate Annex 3 background documents and application packs.", "Sin archivos adjuntos aun. Se guardan localmente y se citan automaticamente en Anexo 3 y las solicitudes.")));
+}
+
 function stage0() {
   const s = FW.sectors[P.meta.sector];
   // Main tasks first (evidence, then scores); context and comparisons follow.
@@ -590,6 +653,7 @@ function stage0() {
           h("td", {}, h("button", { "aria-label": "Remove " + e.id, onclick: () => { P.evidence.splice(i, 1); changed(true); } }, "Remove")))))
         : empty("No evidence yet", "Start with one excerpt from the NDC or the TNA. Each excerpt gets an ID such as E1 that you can cite in the scores below."),
       h("button", { class: "primary", onclick: () => { P.evidence.push({ id: nextId("E", P.evidence), type: "NDC", title: "", excerpt: "" }); changed(true); } }, "+ Add evidence")),
+    attachmentsSection(),
     h("section", {}, h("h2", {}, tr("Draft scores for functions F1 to F7 (TEC SPM 2023)", "Puntajes preliminares para funciones F1 a F7 (TEC SPM 2023)")),
       explainer("priority_rule"), explainer("barrier_scale"),
       h("p", { class: "hint" }, `Max ${FW.max_high} High. Barrier 0 = none ... 3 = severe.`),
@@ -771,6 +835,7 @@ function gridEditor() {
       h("label", {}, " Level ", select(Object.keys(FW.levels.values), sel.level, (x) => { sel.level = x; changed(true); })), h("label", {}, " Status ", select(FW.item_statuses, sel.status, (x) => { sel.status = x; changed(true); }))),
     h("p", {}, h("strong", {}, "Functions: "), checks(FIDS(), sel.functions)), sel.functions.map(f=>h("details", {}, h("summary", {}, f+" evidence for lever"), evidenceStatus(f))),
     h("p", {}, h("strong", {}, "Portfolio dimensions / SUMP tag: "), checks(FW.portfolio_tags, (sel.tags ||= []))),
+    (FW.barrier_categories || []).length ? h("p", {}, h("label", {}, "TNA BAEF barrier category ", select([["", "- Optional BAEF category -"], ...FW.barrier_categories], sel.barrier_category || "", (x) => { sel.barrier_category = x || ""; changed(); }))) : "",
     h("p", {}, h("label", {}, "Owner ", input(sel.owner, (x) => { sel.owner = x; changed(); })), h("label", {}, " Source ", input(sel.source, (x) => { sel.source = x; changed(); }))),
     h("p", {}, h("strong", {}, "Exposed to shocks (in addition to the scenario rules): "), checks(Object.keys(FW.scenarios), sel.shocks, (k) => FW.scenarios[k].name)),
     h("button", { class: "danger", onclick: () => { P.portfolio = items.filter((x) => x !== sel); if (P.ctcn_decisions) P.ctcn_decisions.portfolio_ids = (P.ctcn_decisions.portfolio_ids || []).filter(x=>x!==sel.id); P.pathways.forEach((p) => p.phases.forEach((ph) => (ph.items = ph.items.filter((x) => x !== sel.id)))); SEL_ITEM = null; changed(true); } }, `Delete ${sel.id}`));
@@ -877,8 +942,9 @@ function stage4() {
           h("input", { name: "by", placeholder: "Example data: reviewer placeholder", "aria-label": "Reviewer name", required: true }), h("button", { class: "primary", disabled: !frozen("ws2") }, "Record internal review"),
           frozen("ws2") ? "" : h("span", { class: "hint" }, "Freeze Workshop 2 first, then record the review."))),
     h("section", {}, h("h2", {}, "Downloads"), h("p", { class: "hint" }, "Every file opens in a new tab. Use the browser print function for a PDF."),
-      h("ul", { class: "export-grid" }, ex("ctcn.md", "CTCN Annex 3 draft form (Markdown, editable)"), ex("report.html", "Country report (HTML, print to PDF)"),
-      ex("report.md", "Country report (Markdown)"), ex("map.svg", "NSI country map (SVG)"), ex("json", "Project JSON"), ex("csv", "Portfolio CSV"), ex("functions.csv", "Functions CSV")))];
+      h("ul", { class: "export-grid" }, ex("ctcn.md", "CTCN Annex 3 draft form (Markdown, editable)"), ex("app-ctcn_response.md", "CTCN Response Plan Scoping Pack (Markdown)"), ex("app-eu_global_gateway.md", "EU Global Gateway Brief (Markdown)"), ex("report.html", "Country report (HTML, print to PDF)"),
+      ex("report.md", "Country report (Markdown)"), ex("map.svg", "NSI country map (SVG)"), ex("json", "Project JSON"), ex("csv", "Portfolio CSV"), ex("functions.csv", "Functions CSV")),
+      h("p", { style: "margin-top:10px" }, h("button", { type: "button", class: "primary", onclick: () => go(6) }, "Open Multi-Window Application Fit Matcher & Packs ->")))];
 }
 
 function mapTab() {
@@ -897,7 +963,7 @@ function mapTab() {
 function ctcnTab() {
   const box = h("section", {}, h("h2", {}, "2. Annex 3 draft fields: CTCN Request Submission Form"), h("p", {class: "banner-draft"}, "Draft only; NDE must review and sign; not an official submission."));
   const projectId = PID;
-  flush().then(() => api("GET", `/api/projects/${projectId}/ctcn`)).then((form) => {
+  api("POST", `/api/projects/${projectId}/ctcn`, P).catch(() => api("GET", `/api/projects/${projectId}/ctcn`)).then((form) => {
     if (PID !== projectId || TAB !== 6) return;
     box.append(h("p", {}, FW.workshop_input), h("p", {}, "NDE-signed Request Submission Form per CTCN Operating Manual for NDEs (2026), Annex 3. Contact fields are Example data placeholders; the signature block is intentionally empty."),
       h("p", {}, h("a", {href: form.manual_url, target: "_blank", rel: "noopener"}, "2026 manual (accessed " + form.citation_date + ")")),
@@ -912,7 +978,7 @@ function ctcnTab() {
     }
     box.append(h("details", {}, h("summary", {}, "Field-by-field audit (refresh after edits)"), h("pre", {}, JSON.stringify(form.audit, null, 2))));
   }).catch(showErrors);
-  return [ctcnReadinessSection(), decisionSection(), publicEvidencePanel(true), box];
+  return [ctcnReadinessSection(), decisionSection(), applicationsSection(), publicEvidencePanel(true), box];
 }
 function exportButton(kind, label) {
   return h("button", {onclick: async () => {
@@ -1250,15 +1316,89 @@ function blockingSection() {
 
 function decisionSection() {
   const c=P.ctcn_decisions || {objective:'', portfolio_ids:[], gap_indexes:[]};
-  const update=()=>{ P.ctcn_decisions=c; changed(); };
-  const choose=(key,value,checked)=>{c[key]=checked?[...new Set([...(c[key]||[]),value])]:(c[key]||[]).filter(x=>x!==value);update();};
-  return h('section', {}, h('h2', {}, '1. Decide the CTCN request focus'),
-    h('p', {class:'banner-draft'}, 'Decision → Annex 3 fields → draft. Reviewer check (human) is not NDE sign-off.'),
+  const clearPresetOverride = (k) => {
+    const map = { climate_objective: "climate_objective", pow_area: "pow_contribution", enablers: "pow_contribution", ta_modalities: "assistance.activities", portfolio_ids: "assistance.activities", deliverables: "assistance.deliverables", timeframe: "timeframe", gender_measures: "gender_cobenefits", nda_coordination: "gcf_readiness", incubator_needed: "incubator_support" };
+    if (map[k] && P.ctcn) delete P.ctcn[map[k]];
+  };
+  const update=(rerender=false, key=null)=>{ if (key) clearPresetOverride(key); P.ctcn_decisions=c; changed(rerender); };
+  const choose=(key,value,checked)=>{c[key]=checked?[...new Set([...(c[key]||[]),value])]:(c[key]||[]).filter(x=>x!==value);update(false, key);};
+  const checklist = (title, key, opts) => (opts && opts.length) ? h("details", { class: "gp-drawer" },
+    h("summary", {}, `${title} (${(c[key] || []).length} selected)`),
+    opts.map((v) => h("p", {}, h("label", {}, h("input", { type: "checkbox", checked: (c[key] || []).includes(v), onchange: (e) => choose(key, v, e.target.checked) }), " " + v)))) : "";
+  return h('section', {}, h('h2', {}, tr('1. Decide the CTCN request focus & structured presets', '1. Definir el enfoque CTCN y opciones estructuradas')),
+    h('p', {class:'banner-draft'}, 'Decision → Annex 3 fields & application packs → draft. Reviewer check (human) is not NDE sign-off.'),
     h('label', {}, 'Technical-assistance objective (draft)', textarea(c.objective, v=>{c.objective=v;update();})),
+    h("div", { class: "cols", style: "margin-top:10px" },
+      h("label", {}, "Climate objective ", select([["", "- Auto from sector -"], ...(FW.climate_objectives || [])], c.climate_objective || "", (v) => { c.climate_objective = v; update(true, "climate_objective"); })),
+      h("label", {}, "CTCN PoW 2023-2027 area ", select([["", "- Auto from sector -"], ...(FW.ctcn_pow_areas || [])], c.pow_area || "", (v) => { c.pow_area = v; update(true, "pow_area"); })),
+      h("label", {}, "Expected timeframe ", select([["", "- Default 12 months -"], ...(FW.ta_timeframes || [])], c.timeframe || "", (v) => { c.timeframe = v; update(true, "timeframe"); })),
+      h("label", {}, "NDA coordination status ", select([["", "- Select status -"], ...(FW.nda_statuses || [])], c.nda_coordination || "", (v) => { c.nda_coordination = v; update(true, "nda_coordination"); }))),
+    h("p", { style: "margin-top:8px" },
+      h("strong", {}, "Technology enablers: "),
+      (FW.ctcn_enablers || []).map((v) => h("label", { style: "margin-right:12px" }, h("input", { type: "checkbox", checked: (c.enablers || []).includes(v), onchange: (e) => choose("enablers", v, e.target.checked) }), " " + v)),
+      h("label", {}, h("input", { type: "checkbox", checked: !!c.incubator_needed, onchange: (e) => { c.incubator_needed = e.target.checked; update(true, "incubator_needed"); } }), " Request CTCN Incubator scoping support")),
+    checklist("Assistance modalities (CTCN TA types)", "ta_modalities", FW.ta_modalities),
+    checklist("Standard Deliverables (D1-D6 Response Plan milestones)", "deliverables", FW.deliverable_templates),
+    checklist("Gender & inclusiveness commitments (CTCN Gender Policy)", "gender_measures", FW.gender_options),
     h('h3', {}, 'Select gaps to prioritize'), (P.sump_gaps||[]).map((g,i)=>h('p', {}, h('label', {}, h('input', {type:'checkbox',checked:(c.gap_indexes||[]).includes(i),onchange:e=>choose('gap_indexes',i,e.target.checked)}), ' '+g.text))),
     h('h3', {}, 'Select Catalyst actions for requested assistance'), P.portfolio.map(p=>h('p', {}, h('label', {}, h('input', {type:'checkbox',checked:(c.portfolio_ids||[]).includes(p.id),onchange:e=>choose('portfolio_ids',p.id,e.target.checked)}), ' '+p.id+': '+(p.name||p.element)))),
-    h('button', {class:'primary',onclick:async()=>{await flush();render();}}, 'Apply decisions to fields'),
+    h('button', {class:'primary',onclick:async()=>{await flush();render();}}, tr('Apply presets to Annex 3 & application packs', 'Aplicar a Anexo 3 y solicitudes')),
     h('p', {class:'hint'}, 'Highlighted fields have selected decision sources. Manual field edits are preserved and remain explicitly unverified. Other required fields stay visible for completion.'));
+}
+
+function applicationsSection() {
+  const box = h("section", {},
+    h("h2", {}, tr("Auto-generated public funding & TA application packs (Fit Matcher)", "Solicitudes publicas auto-generadas (Evaluador de ajuste)")),
+    explainer("applications"),
+    h("p", { class: "hint" }, "Evaluating multilateral and bilateral application windows..."));
+  const id = PID;
+  api("POST", `/api/projects/${id}/applications`, P)
+    .catch(() => api("GET", `/api/projects/${id}/applications`))
+    .then((data) => {
+      if (!data || id !== PID) return;
+      const fit = data.fit_matrix || [];
+      const drafts = data.drafts || {};
+      const genIds = fit.filter((r) => r.generatable && drafts[r.id]).map((r) => r.id);
+      let activeId = genIds[0] || "";
+      const preview = h("div", {});
+      const drawPreview = () => {
+        const dr = drafts[activeId];
+        if (!dr) { preview.replaceChildren(); return; }
+        preview.replaceChildren(
+          h("div", { class: "gp-preview" },
+            h("p", {}, h("strong", {}, dr.name), " ", h("span", { class: "val-pill " + (dr.tier === "full_editable_draft" ? "validated" : "suggested") }, dr.tier_label)),
+            h("p", { class: "hint" }, `Gatekeeper: ${dr.gatekeeper} · Template source: `, h("a", { href: dr.official_url, target: "_blank", rel: "noopener" }, dr.official_url), ` (accessed ${dr.accessed})`),
+            h("p", {}, h("button", { type: "button", class: "primary", onclick: () => {
+              const blob = new Blob([dr.markdown], { type: "text/markdown;charset=utf-8" });
+              const url = URL.createObjectURL(blob), a = h("a", { href: url, download: `${PID}-${dr.window_id}-draft.md` });
+              a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+              toast(`Downloaded ${PID}-${dr.window_id}-draft.md`);
+            } }, `↓ Download ${dr.window_id} draft (.md)`)),
+            (dr.sections || []).map((sec) => h("details", { open: true, style: "margin:6px 0" },
+              h("summary", {}, h("strong", {}, sec.title)),
+              h("pre", { style: "white-space:pre-wrap" }, sec.body))),
+            h("h4", {}, "Mandatory human, institutional & fiduciary gaps (required before submission)"),
+            h("ul", {}, (dr.human_gaps || []).map((g) => h("li", {}, g)))));
+      };
+      drawPreview();
+      box.replaceChildren(
+        h("h2", {}, tr("Auto-generated public funding & TA application packs (Fit Matcher)", "Solicitudes publicas auto-generadas (Evaluador de ajuste)")),
+        explainer("applications"),
+        h("p", { class: "banner-draft" }, data.disclaimer),
+        h("table", {},
+          h("tr", {}, ["Fit", "Public Window", "Generation Tier", "National Gatekeeper", "Assessment & Official Source"].map((x) => h("th", {}, x))),
+          fit.map((r) => h("tr", { class: r.tier === "not_recommended" ? "bench-row-gap" : "" },
+            h("td", {}, h("strong", {}, `${r.fit_score}/10`)),
+            h("td", {}, h("strong", {}, r.name), h("div", { class: "hint" }, r.envelope)),
+            h("td", {}, h("span", { class: "qa-pill " + (r.tier === "full_editable_draft" ? "pass" : (r.tier === "concept_skeleton" ? "warn" : "fail")) }, r.tier_label)),
+            h("td", {}, r.gatekeeper),
+            h("td", {}, r.why_fit, h("div", { class: "hint" }, h("a", { href: r.official_url, target: "_blank", rel: "noopener" }, "Official template / guidelines"), ` (accessed ${r.accessed})`))))),
+        h("div", { class: "gp-controls" },
+          h("label", {}, h("strong", {}, tr("Preview & export generated pack ", "Previsualizar y descargar borrador ")),
+            select(genIds.map((wid) => [wid, `[${fit.find((x) => x.id === wid)?.fit_score}/10] ${drafts[wid].name}`]), activeId, (v) => { activeId = v; drawPreview(); }, { "aria-label": "Select public application pack" }))),
+        preview);
+    }).catch(showErrors);
+  return box;
 }
 
 

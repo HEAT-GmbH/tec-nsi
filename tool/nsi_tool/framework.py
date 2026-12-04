@@ -198,6 +198,8 @@ FIELD_EXPLAINERS = {
     "cff_drawer": "Why is the suggestion box collapsed? So national participants voice their own priorities FIRST without being anchored by outside templates. Every picked item starts as 'Suggested' until the room validates or adapts it.",
     "pathways": "A transition pathway puts your best Stage 2 actions in realistic time order: Phase 1 (0-18 months) builds foundations (data, skills, pilots, governance) so Phase 2 (18-36 months) can scale finance and markets safely.",
     "ctcn_rubric": "0-100 CTCN Readiness checks whether your draft request has clear barriers, named national owners, sequenced phases and workshop validation. Only the country's NDE can formally sign and submit.",
+    "attachments": "Attach optional national source files (NDC, BTR, TNA/TAP, NAP, SUMP, water basin plans or stakeholder rosters). Files stay in your local browser/workspace, never leave to external servers, and flow straight into Evidence and Application packs.",
+    "applications": "Not every public funding window fits an NSI diagnostic. Full editable drafts make sense for upstream TA and readiness windows; downstream investment windows produce Concept-Note Skeletons with explicit human and Accredited Entity gap checklists.",
     "functions": {
         "F1": "Do universities, agencies and firms have the data, R&D and open sharing needed to understand and improve the technology locally?",
         "F2": "Are local firms, utilities or startups running real-world pilots, testbeds and sandboxes to prove what works?",
@@ -210,7 +212,78 @@ FIELD_EXPLAINERS = {
 }
 CANDIDATE_COUNTRIES = ["Chile", "Uruguay", "South Africa", "North Macedonia", "Montenegro"]
 PORTFOLIO_TAGS = ["Directionality", "Governance", "Resources", "Activities", "SUMP"]
-EVIDENCE_TYPES = ["actor", "activity", "risk", "gap", "NDC", "LT-LEDS", "TNA", "BTR", "other"]
+EVIDENCE_TYPES = ["actor", "activity", "risk", "gap", "NDC", "LT-LEDS", "TNA", "BTR", "NAP", "SUMP", "STI", "other"]
+CLIMATE_OBJECTIVES = ["Adaptation", "Mitigation", "Cross-cutting (Mitigation and Adaptation)"]
+SECTOR_CLIMATE_OBJECTIVE = {
+    "water_resilience": "Adaptation",
+    "ews": "Adaptation",
+    "energy_storage": "Mitigation",
+    "industry": "Mitigation",
+    "urban_mobility_sump": "Cross-cutting (Mitigation and Adaptation)",
+}
+CTCN_POW_AREAS = [
+    "Water-energy-food nexus",
+    "Buildings and infrastructure",
+    "Sustainable mobility",
+    "Energy systems",
+    "Business and industry",
+]
+SECTOR_POW_AREA = {
+    "water_resilience": "Water-energy-food nexus",
+    "urban_mobility_sump": "Sustainable mobility",
+    "energy_storage": "Energy systems",
+    "industry": "Business and industry",
+    "ews": "Buildings and infrastructure",
+}
+CTCN_ENABLERS = ["National Systems of Innovation (NSI)", "Digitalization"]
+TA_MODALITIES = [
+    "Policy, institutional and regulatory framework design",
+    "Technology deployment roadmap and transition pathway",
+    "Pre-feasibility study, pilot design and technology demonstration",
+    "Decision-support tools, baseline data and monitoring systems",
+    "Institutional capacity building and NDE stakeholder coordination",
+    "Climate finance facilitation and downstream concept note drafting",
+]
+TA_TIMEFRAMES = ["6 months", "9 months", "12 months (standard TA)", "18 months (multi-country or complex)"]
+DELIVERABLE_TEMPLATES = [
+    "D1: Inception report, detailed workplan and stakeholder consultation mechanism",
+    "D2: Sector baseline diagnostic and structural barrier brief (BAEF format)",
+    "D3: Technology deployment roadmap and enabling policy or regulatory brief",
+    "D4: Pilot demonstration protocol or technical pre-feasibility scoping",
+    "D5: Downstream climate finance concept note skeleton for NDA and partners",
+    "D6: Gender Assessment and Action Plan (GAAP) and M&E closure report",
+]
+GENDER_OPTIONS = [
+    "Gender balance in stakeholder workshops (target >=50% women participants)",
+    "Dedicated Gender Assessment and Action Plan (GAAP) embedded in activities",
+    "Mobilize Technology Mechanism Gender and Climate Technology Expert Roster",
+    "Support women-led SMEs, local innovators and vulnerable user groups",
+    "Integrate Indigenous and local traditional knowledge frameworks",
+]
+NDA_STATUSES = [
+    "Coordinated with National Designated Authority (NDA)",
+    "Joint NDE-NDA endorsement pending",
+    "Independent NDE technical assistance request",
+]
+ATTACHMENT_CATEGORIES = [
+    "NDC / Updated NDC",
+    "Biennial Transparency Report (BTR)",
+    "TNA / TAP Report",
+    "National Adaptation Plan (NAP) / Sector Plan",
+    "SUMP / Basin / Municipal Plan",
+    "National Innovation / STI Strategy",
+    "Stakeholder Roster / Focal Point Letter",
+]
+BARRIER_CATEGORIES = [
+    "Economic and Financial",
+    "Policy, Legal and Regulatory",
+    "Institutional and Organizational Capacity",
+    "Human Skills and Knowledge",
+    "Information and Awareness",
+    "Technical and Infrastructure",
+    "Market Conditions",
+    "Social, Cultural and Behavioral",
+]
 STAKEHOLDER_GROUPS = ["government", "industry", "academia", "civil_society"]  # custom keys allowed
 # 3x3 portfolio composition grid (JRC TEC33 slide 14). Rows are unlabelled in the deck.
 PORTFOLIO_GRID = {"provisional": True, "row_labels": None,
