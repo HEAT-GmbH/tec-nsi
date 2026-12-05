@@ -3,6 +3,12 @@
   "geo_level": "regional",
   "geo_name": "Antofagasta",
   "parent_project_id": null,
+  "goal_profile": "balanced",
+  "benchmark_scores": {
+    "IND-1": "developing",
+    "IND-2": "early",
+    "IND-3": "early"
+  },
   "structure": {
     "actors": [
       "Example data: proposed regional and national industry/energy teams, mining suppliers, research organisations, workers and communities; no participation agreed"

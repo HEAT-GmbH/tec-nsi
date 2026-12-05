@@ -1,5 +1,15 @@
 {
   "schema_version": 2,
+  "goal_profile": "balanced",
+  "benchmark_scores": {
+    "SUMP-1": "early",
+    "SUMP-2": "early",
+    "SUMP-3": "developing",
+    "SUMP-4": "early",
+    "SUMP-5": "not_started",
+    "SUMP-6": "not_started",
+    "SUMP-7": "not_started"
+  },
   "meta": {
     "country": "Montenegro",
     "sector": "urban_mobility_sump",

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build the gated Cloudflare Workers Static Assets staging bundle from the Python NSI app."""
+import base64
 import json
 import shutil
 import sys
@@ -8,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tool"))
-from nsi_tool import server, render, stress, model, ctcn, context, public_evidence, decisions, good_practices, progression_qa, applications  # noqa: E402
+from nsi_tool import server, render, stress, model, ctcn, context, public_evidence, decisions, good_practices, progression_qa, applications, docx_export  # noqa: E402
 
 DIST = ROOT / "dist-pages"
 WORKER = ROOT / "worker"
@@ -66,12 +67,14 @@ def build():
                     "report.html": render.report_html(doc),
                     "map.svg": render.svg_map(doc),
                     "ctcn.md": render.ctcn_md(doc),
+                    "ctcn.docx": base64.b64encode(docx_export.ctcn_docx(doc)).decode("ascii"),
                     "ctcn-audit.json": json.dumps(ctcn.generate(doc), indent=2, ensure_ascii=False),
                     "catalyst-i.md": render.catalyst_md(doc, "I"),
                     "catalyst-ii.md": render.catalyst_md(doc, "II"),
                     "catalyst-i.json": json.dumps(render.catalyst(doc, "I"), indent=2),
                     "catalyst-ii.json": json.dumps(render.catalyst(doc, "II"), indent=2),
                     **{f"app-{wid}.md": applications.markdown(doc, wid) for wid in applications.SUPPORTED_IDS},
+                    **{f"app-{wid}.docx": base64.b64encode(docx_export.application_docx(doc, wid)).decode("ascii") for wid in applications.SUPPORTED_IDS},
                 },
             }
 

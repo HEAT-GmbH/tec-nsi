@@ -10,17 +10,24 @@ const EXPORTS = {
   "report.html": "text/html",
   "map.svg": "image/svg+xml",
   "ctcn.md": "text/markdown",
+  "ctcn.docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   "ctcn-audit.json": "application/json",
   "catalyst-i.md": "text/markdown",
   "catalyst-ii.md": "text/markdown",
   "catalyst-i.json": "application/json",
   "catalyst-ii.json": "application/json",
   "app-ctcn_response.md": "text/markdown",
+  "app-ctcn_response.docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   "app-gcf_readiness.md": "text/markdown",
+  "app-gcf_readiness.docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   "app-af_afcia.md": "text/markdown",
+  "app-af_afcia.docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   "app-gef_pif_cbit.md": "text/markdown",
+  "app-gef_pif_cbit.docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   "app-eu_global_gateway.md": "text/markdown",
+  "app-eu_global_gateway.docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   "app-gcf_sap_concept.md": "text/markdown",
+  "app-gcf_sap_concept.docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 };
 
 function j(data, status = 200) {
@@ -420,8 +427,15 @@ async function handleApi(request, parts) {
     return j(snap);
   }
   if (method === "GET" && rest.length === 2 && rest[0] === "export" && EXPORTS[rest[1]]) {
-    return new Response(comp.exports[rest[1]], {
-      headers: { "Content-Type": EXPORTS[rest[1]] + "; charset=utf-8" },
+    const kind = rest[1];
+    if (kind.endsWith(".docx")) {
+      const bin = Uint8Array.from(atob(comp.exports[kind]), c => c.charCodeAt(0));
+      return new Response(bin, {
+        headers: { "Content-Type": EXPORTS[kind], "Content-Disposition": `attachment; filename="${pid}-${kind}"` },
+      });
+    }
+    return new Response(comp.exports[kind], {
+      headers: { "Content-Type": EXPORTS[kind] + "; charset=utf-8" },
     });
   }
   if (method === "POST" && rest.length === 1 && rest[0] === "ai") {

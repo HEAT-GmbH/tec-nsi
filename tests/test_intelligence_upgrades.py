@@ -1,13 +1,16 @@
 """Tests for Goal Profiles, Global Methodology Benchmarks, Plain-English Explainers, What-If Delta, CTCN Rubric & Stateless POST endpoints."""
 import copy
+import io
 import json
 import re
 import tempfile
 import threading
 import unittest
 import urllib.request
+import xml.etree.ElementTree as ET
+import zipfile
 from nsi_fixtures import load
-from nsi_tool import applications, ctcn, framework, good_practices, model, progression_qa, server
+from nsi_tool import applications, ctcn, docx_export, framework, good_practices, model, progression_qa, server
 
 
 class IntelligenceUpgradesTest(unittest.TestCase):
@@ -225,6 +228,29 @@ class IntelligenceUpgradesTest(unittest.TestCase):
             self.assertIn("Chile_PACC_RH_2025.pdf", md)
             self.assertIn("accessed 2026-12-05", md)
             self.assertIn("Mandatory Human", md)
+
+    def test_docx_exports_and_seeded_benchmark_scores(self):
+        # All 4 active example cases carry illustrative benchmark scores aligned with METHODOLOGY_BENCHMARKS
+        for fname in ("chile_water_resilience.json", "montenegro_sump.json", "montenegro_podgorica_sump.json", "chile_antofagasta_industry.json"):
+            doc = load(fname)
+            sec = doc["meta"]["sector"]
+            bm_ids = {c["id"] for c in framework.METHODOLOGY_BENCHMARKS[sec]["criteria"]}
+            scores = doc.get("benchmark_scores") or {}
+            self.assertEqual(set(scores), bm_ids, fname)
+            self.assertTrue(all(v in {"not_started", "early", "developing", "established"} for v in scores.values()), fname)
+
+        # Valid OOXML .docx generation for CTCN Annex 3 + all 6 supported application windows
+        blobs = [("ctcn", docx_export.ctcn_docx(self.chile))] + [
+            (wid, docx_export.application_docx(self.chile, wid)) for wid in applications.SUPPORTED_IDS
+        ]
+        for name, raw in blobs:
+            self.assertTrue(raw.startswith(b"PK\x03\x04"), name)
+            with zipfile.ZipFile(io.BytesIO(raw)) as zf:
+                names = set(zf.namelist())
+                self.assertTrue({"[Content_Types].xml", "_rels/.rels", "word/document.xml", "word/styles.xml"} <= names, name)
+                xml_root = ET.fromstring(zf.read("word/document.xml"))
+                text = "".join(xml_root.itertext())
+                self.assertIn("Chile", text, name)
 
 
 if __name__ == "__main__":

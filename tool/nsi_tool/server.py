@@ -4,7 +4,7 @@ import hmac, json, os, re, threading
 from http.cookies import SimpleCookie
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import parse_qs, urlparse
-from . import copy_text, public_evidence, decisions, framework, model, stress, render, ai, ctcn, references, context, good_practices, progression_qa, applications
+from . import copy_text, public_evidence, decisions, framework, model, stress, render, ai, ctcn, references, context, good_practices, progression_qa, applications, docx_export
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(HERE, "web")
@@ -15,9 +15,11 @@ LEGACY_SEED_IDS = {"chile-energy_storage", "the-gambia-energy_storage"}
 STATIC = {"/radar.js": ("radar.js", "text/javascript"), "/tokens.css": ("tokens.css", "text/css"), "/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/app.css": ("app.css", "text/css")}
 # Fields a client may edit with PUT. Snapshots, stress results, AI drafts, audit and status are server-managed.
 EDITABLE = ["functions", "multilevel", "maturity", "portfolio", "pathways", "foresight", "evidence", "attachments", "ctcn", "geo_level", "geo_name", "parent_project_id", "goal_profile", "benchmark_scores", "structure", "sump_stages", "sump_gaps", "assumptions", "follow_on_pathways", "climate_neutrality_enabled", "ctcn_decisions"]
+DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 EXPORTS = {"json": "application/json", "csv": "text/csv", "functions.csv": "text/csv", "report.md": "text/markdown",
-           "report.html": "text/html", "map.svg": "image/svg+xml", "ctcn.md": "text/markdown", "ctcn-audit.json": "application/json", "catalyst-i.md": "text/markdown", "catalyst-ii.md": "text/markdown", "catalyst-i.json": "application/json", "catalyst-ii.json": "application/json",
-           **{f"app-{wid}.md": "text/markdown" for wid in applications.SUPPORTED_IDS}}
+           "report.html": "text/html", "map.svg": "image/svg+xml", "ctcn.md": "text/markdown", "ctcn.docx": DOCX_MIME, "ctcn-audit.json": "application/json", "catalyst-i.md": "text/markdown", "catalyst-ii.md": "text/markdown", "catalyst-i.json": "application/json", "catalyst-ii.json": "application/json",
+           **{f"app-{wid}.md": "text/markdown" for wid in applications.SUPPORTED_IDS},
+           **{f"app-{wid}.docx": DOCX_MIME for wid in applications.SUPPORTED_IDS}}
 ID = re.compile(r"[a-z0-9][a-z0-9_-]*")
 MAX_BODY = 5_000_000
 LOCK = threading.Lock()  # ponytail: one global lock, fine for a single-laptop workshop
@@ -206,7 +208,9 @@ def route(store, method, path, body):
                 "catalyst-i.json": lambda: json.dumps(render.catalyst(d, "I"), indent=2),
                 "catalyst-ii.json": lambda: json.dumps(render.catalyst(d, "II"), indent=2),
                 "ctcn.md": lambda: render.ctcn_md(d),
-                **{f"app-{wid}.md": (lambda w=wid: applications.markdown(d, w)) for wid in applications.SUPPORTED_IDS}}[kind]()
+                "ctcn.docx": lambda: docx_export.ctcn_docx(d),
+                **{f"app-{wid}.md": (lambda w=wid: applications.markdown(d, w)) for wid in applications.SUPPORTED_IDS},
+                **{f"app-{wid}.docx": (lambda w=wid: docx_export.application_docx(d, w)) for wid in applications.SUPPORTED_IDS}}[kind]()
         return 200, EXPORTS[kind], text
     if method == "POST" and len(rest) == 2 and rest[0] == "snapshot":
         try: model.snapshot(d, rest[1], body.get("note", ""))
@@ -294,7 +298,9 @@ def make_handler(store):
         def _send(self, code, ctype, payload, extra_headers=None):
             data = payload if isinstance(payload, bytes) else (payload if isinstance(payload, str) else json.dumps(payload, ensure_ascii=False)).encode()
             self.send_response(code)
-            self.send_header("Content-Type", (ctype or "application/json") + "; charset=utf-8")
+            ct = ctype or "application/json"
+            is_bin = isinstance(payload, bytes) and ct == DOCX_MIME
+            self.send_header("Content-Type", ct if is_bin else (ct + "; charset=utf-8"))
             self.send_header("Content-Length", str(len(data)))
             for k, v in (extra_headers or {}).items():
                 self.send_header(k, v)

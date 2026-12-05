@@ -3,6 +3,15 @@
   "geo_level": "national",
   "geo_name": "",
   "parent_project_id": null,
+  "goal_profile": "balanced",
+  "benchmark_scores": {
+    "WR-1": "developing",
+    "WR-2": "early",
+    "WR-3": "early",
+    "WR-4": "early",
+    "WR-5": "not_started",
+    "WR-6": "early"
+  },
   "structure": {
     "actors": [
       "Example data: Ministry of Science, Technology, Knowledge and Innovation (MinCiencia), Agency for Sustainability and Climate Change (ASCC / NDE Chile), water and environment agencies, regional governments, utilities, mining and agri-food associations, universities and start-ups (scoping pending 10 Dec kickoff)"
