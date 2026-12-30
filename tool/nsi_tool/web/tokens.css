@@ -52,6 +52,11 @@
   --heat-panel: #F3F6F7;
   --heat-gold: #FFD700;       /* fill only, with navy text */
   --heat-danger: #C0392B;
+  --heat-green-text: #007A31; /* green for text and small marks on white (4.5:1 or better) */
+  --navy-deepest: #002B39;
+  /* Barrier severity 0 to 3: one hue, light to dark. Text colours keep 4.5:1. */
+  --sev-0: #E8F0F2; --sev-1: #F8DFB0; --sev-2: #E8984A; --sev-3: #A63A1E;
+  --sev-ink: #17313C; --sev-ink-3: #FFFFFF;
   --heat-green-tint: color-mix(in srgb, var(--heat-green) 16%, var(--nsi-surface));
   --heat-navy-tint: color-mix(in srgb, var(--heat-navy) 7%, var(--nsi-surface));
   --heat-on-navy-muted: color-mix(in srgb, var(--nsi-surface) 82%, var(--heat-navy));
@@ -102,8 +107,8 @@
 
   /* Scale */
   --nsi-radius-sm: 4px;
-  --nsi-radius: 8px;
-  --nsi-radius-lg: 16px;
+  --nsi-radius: 6px;
+  --nsi-radius-lg: 12px;
   --nsi-space-1: 4px;
   --nsi-space-2: 8px;
   --nsi-space-3: 16px;
@@ -113,12 +118,12 @@
 
   /* Type: Open Sans (NDE) + Arial (EC emblem rules recommend Arial) + system */
   --nsi-font: "Open Sans", Arial, "Segoe UI", system-ui, sans-serif;
-  --nsi-fs-xs: calc(15px * var(--nsi-scale));
+  --nsi-fs-xs: calc(14px * var(--nsi-scale));
   --nsi-fs-sm: calc(16px * var(--nsi-scale));
-  --nsi-fs-md: calc(18px * var(--nsi-scale));
+  --nsi-fs-md: calc(17px * var(--nsi-scale));
   --nsi-fs-lg: calc(21px * var(--nsi-scale));
-  --nsi-fs-xl: calc(28px * var(--nsi-scale));
-  --nsi-fs-2xl: calc(38px * var(--nsi-scale));
+  --nsi-fs-xl: calc(26px * var(--nsi-scale));
+  --nsi-fs-2xl: calc(36px * var(--nsi-scale));
   --nsi-lh: 1.5;
   --nsi-stroke: 2px;
 
@@ -274,7 +279,7 @@ html, body {
   font-size: var(--nsi-fs-md);
   line-height: var(--nsi-lh);
   color: var(--nsi-text);
-  background: var(--nsi-bg-alt);
+  background: var(--nsi-bg);
   -webkit-font-smoothing: antialiased;
 }
 

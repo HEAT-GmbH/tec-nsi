@@ -2,7 +2,8 @@
 "use strict";
 let PROJECTS = [], FW = null, P = null, PID = null, TAB = -1, FOCUS_F = 0, SEL_ITEM = null, timer = null, saveTask = null;
 let PROJECTOR = false, NEUTRAL_HEADER = false, LANG = "en", FOCUS_GROUP = "", LAST_VIEW = "", toastTimer = null;
-let MIX_B_IDS = null;
+let MIX_B_IDS = null, MENU = false;
+const EMOB = -2;  // TAB value of the e-mobility case, which has its own page
 const DONE = {};  // per project: guide steps ticked at the last render, so only new ticks animate
 const tr = (en, es) => (LANG === "es" && es ? es : en);
 const ES_GROUPS = { government: "Gobierno", industry: "Industria", academia: "Academia", civil_society: "Sociedad civil" };
@@ -260,7 +261,7 @@ function jumpTo(hd) {
 }
 function go(tab) {
   TAB = tab;
-  history.pushState(null, "", TAB < 0 || !PID ? location.pathname : `#${PID}/${TAB}`);
+  history.pushState(null, "", TAB === EMOB ? "#e-mobility" : TAB < 0 || !PID ? location.pathname : `#${PID}/${TAB}`);
   render();
 }
 function setProjector(on) {
@@ -285,18 +286,20 @@ function setLang(l) {
 function renderNav() {
   $("#primary-nav").replaceChildren(
     h("button", { id: "nav-home", class: TAB === -1 ? "on" : "", "aria-current": TAB === -1 ? "page" : null, onclick: () => go(-1) }, tr("All cases", "Todos los casos")),
-    h("a", { href: "/toolkit", target: "_blank", rel: "noopener" }, tr("Practitioner toolkit", "Guia practica")),
+    h("button", { id: "nav-emob", class: TAB === EMOB ? "on" : "", "aria-current": TAB === EMOB ? "page" : null, onclick: () => go(EMOB) }, tr("E-mobility", "Electromovilidad")),
+    h("a", { href: "/toolkit", target: "_blank", rel: "noopener" }, tr("Toolkit", "Guia practica")),
+    h("details", { class: "nav-more", open: MENU, ontoggle: (e) => { MENU = e.target.open; } }, h("summary", {}, tr("View", "Vista")), h("div", { onclick: () => { MENU = false; $(".nav-more").open = false; } },
     h("button", { id: "nav-lang", "aria-pressed": String(LANG === "es"), title: "Switch interface language between English and Spanish", onclick: () => setLang(LANG === "es" ? "en" : "es") },
       LANG === "es" ? "EN / ES: Espanol" : "EN / ES: English"),
     h("button", { id: "nav-logos", "aria-pressed": String(NEUTRAL_HEADER), title: "Hide partner logos for external calls until official clearance is confirmed", onclick: () => setNeutralHeader(!NEUTRAL_HEADER) },
       NEUTRAL_HEADER ? tr("Show partner logos", "Mostrar logos") : tr("Text-only header", "Solo texto")),
     h("button", { id: "nav-projector", "aria-pressed": String(PROJECTOR), title: "Bigger type and less clutter for the room. Shortcut: P", onclick: () => setProjector(!PROJECTOR) },
-      PROJECTOR ? tr("Exit projector mode", "Salir proyector") : tr("Projector mode", "Modo proyector")));
+      PROJECTOR ? tr("Exit projector mode", "Salir proyector") : tr("Projector mode", "Modo proyector")))));
 }
 // Stepper, breadcrumb and stage header all read the same guide steps. Runs on every edit.
 function progressUI() {
   const nav = $("#tabs"), crumbs = $("#crumbs");
-  nav.hidden = !P || TAB === -1;
+  nav.hidden = !P || TAB < 0;
   if (nav.hidden) { nav.replaceChildren(); crumbs.replaceChildren(); return; }
   const checks = stageChecks(P), now = checks.map((list) => list.map((c) => c[1])), before = DONE[PID];
   const just = (i, k) => !!before && now[i][k] && !before[i]?.[k];
@@ -326,6 +329,7 @@ function progressUI() {
           h("span", { class: "tick", "aria-hidden": "true" }, "✓"), h("span", {}, label, h("span", { class: "sr-only" }, ok ? " (done)" : " (to do)"))))),
         h("div", { class: "stage-progress" }, progressBar(d, list.length, "Stage progress"), `${d} of ${list.length} done`))
         : h("div", {}, h("p", { class: "checklist-title" }, "Nothing to tick here"), h("p", {}, "These outputs update by themselves as you work through the stages.")),
+      TAB === 0 || TAB === 1 || TAB === 5 ? h("div", { class: "head-strip" }, functionStrip(P, true), stripKey()) : "",
       h("nav", { class: "jump", "aria-label": "On this page" }, "On this page:",
         headings().map((hd, i) => h("button", { type: "button", onclick: () => jumpTo(headings()[i]) }, hd.firstChild.textContent.split(/[:(]/)[0].trim())))));
   }
@@ -335,34 +339,46 @@ function progressUI() {
 
 // ---- tabs ----
 const TABS = [["0 Evidence pack", stage0], ["1 Workshop 1", stage1], ["2 Portfolio & stress", stage2], ["3 Workshop 2", stage3], ["4 Validation", stage4], ["Results / Catalyst", mapTab], ["CTCN request", ctcnTab]];
+// The seven functions as one strip, coloured by mean barrier. Same reading on home, stage and results pages.
+function functionStrip(doc, names = false) {
+  const means = meanBarriers(doc);
+  return h("ul", { class: "fn-strip" + (names ? " named" : ""), "aria-label": "Mean barrier per function, 0 works well, 3 severe" }, FIDS().map((f, i) =>
+    h("li", { class: "sev-" + (means[i] == null ? "none" : Math.min(3, Math.round(means[i]))), title: `${f} ${FW.functions[f].name}: ${means[i] == null ? "not scored" : means[i] + " of 3"}` },
+      h("b", {}, f), h("span", {}, means[i] == null ? "open" : means[i].toFixed(1)), names ? h("small", {}, FW.functions[f].name) : "")));
+}
+const stripKey = () => h("p", { class: "strip-key" }, "Barriers per function: ", ["works well", "small", "clear", "severe"].map((x, i) => h("span", {}, h("i", { class: "sev-" + i, "aria-hidden": "true" }), x)));
 function homeTab() {
-  const cases = PROJECTS.filter(p => !p.legacy);
+  const cases = PROJECTS.filter(p => !p.legacy), lead = cases.filter((p) => p === (cases.find((q) => q.country === p.country && q.geo_level === "national") || cases.find((q) => q.country === p.country)));
   const startNew = () => { const d = $("#new"); d.open = true; d.scrollIntoView({ block: "center" }); d.querySelector("input").focus({ preventScroll: true }); };
-  const card = (p) => {
-    const progress = h("p", { class: "case-progress" }, "Progress: loading...");
+  const place = (p) => p.geo_name ? p.geo_name + (p.geo_level === "regional" ? " region" : "") : p.country;
+  const body = (p, sub) => {
+    const live = h("div", { class: "case-live" }, h("p", { class: "case-progress" }, "Loading..."));
     api("GET", `/api/projects/${p.id}`).then((d) => {
       const flat = stageChecks(d).flat(), got = flat.filter((c) => c[1]).length;
-      progress.replaceChildren(`Progress: ${got} of ${flat.length} guide steps`, progressBar(got, flat.length, "Case progress"));
-    }).catch(() => progress.replaceChildren("Progress not available"));
-    return h("article", {class:"card case-card"}, hero(p.country),
-      h("div", {class:"case-meta"}, h("span", {class:"chip-level"}, p.geo_level), p.illustrative ? h("span", {class:"badge-example"}, "Example data") : ""),
-      h("h2", {}, p.country + (p.geo_name ? " to " + p.geo_name + (p.geo_level === "regional" ? " region" : "") : "")),
-      h("p", {}, FW.sectors[p.sector]?.name || p.sector),
-      p.parent_project_id ? h("p", {class:"muted"}, "Parent: " + p.parent_project_id) : "",
-      h("p", {class:"muted"}, "Status: " + p.status), progress,
-      h("button", {class:"btn primary", onclick: async () => {
+      live.replaceChildren(functionStrip(d), h("p", { class: "case-progress" }, `${got} of ${flat.length} steps done`, progressBar(got, flat.length, "Case progress")));
+    }).catch(() => live.replaceChildren(h("p", { class: "case-progress" }, "Progress not available")));
+    return [h("div", { class: "case-meta" }, h("span", { class: "chip-level" }, p.geo_level), p.illustrative ? h("span", { class: "badge-example" }, "Example data") : ""),
+      h(sub ? "h3" : "h2", {}, place(p)), h("p", { class: "case-sector" }, FW.sectors[p.sector]?.name || p.sector), live,
+      h("button", { class: sub ? "btn" : "btn primary", "aria-label": "Open case " + place(p), onclick: async () => {
         try { await flush(); PID = p.id; $("#project").value = PID; P = await api("GET", `/api/projects/${PID}`); go(0); }
         catch (err) { showErrors(err); }
-      }}, "Open case", arrow()));
+      } }, "Open case", arrow())];
   };
-  return [h("h1", {class:"h1"}, "Pick a case to work on"),
-    h("p", {class:"lead"}, "A case is one country, region or city and one sector. Work from national context to regional and city assessments. Pilot cases contain editable Example data."),
-    cases.length ? h("div", {class:"case-grid"}, cases.map(card))
+  const block = (p) => h("article", { class: "country case-card" + (HEROES[p.country] ? "" : " plain") }, hero(p.country), h("div", { class: "country-main" }, body(p, false)),
+    cases.filter((q) => q.country === p.country && q !== p).map((q) => h("div", { class: "country-sub" }, body(q, true))));
+  return [h("header", { class: "home-head" }, h("div", {}, h("h1", { class: "h1" }, "See what holds a climate technology back, and plan the way forward"),
+      h("p", { class: "lead" }, "One case is one place and one sector. Score seven functions of the innovation system, choose actions and carry the result into a support request."),
+      h("p", { class: "home-actions" }, h("button", { type: "button", class: "cta", onclick: startNew }, "Start a new case", arrow()))),
+      h("ol", { class: "home-fns", "aria-label": "The seven functions" }, FIDS().map((f) => h("li", {}, h("b", {}, f), FW.functions[f].name)))),
+    h("div", { class: "home-title" }, h("h2", {}, "Country cases"), stripKey()),
+    cases.length ? h("div", { class: "countries" }, lead.map(block))
       : empty("No cases yet", "Create your first case to begin. You only need a country and a sector."),
-    h("p", {}, h("button", { type: "button", onclick: startNew }, "+ Start a new case")),
-    h("section", {}, h("h2", {}, "How it works"), h("p", {}, "Five stages and two workshops. The steps bar at the top always shows where you are, and one button always points to the next thing to do."),
-      h("ol", {class:"how"}, FW.stages.map((s) => h("li", {}, h("strong", {}, `Stage ${s.id}: ${STEPS[s.id].short}`), STEPS[s.id].how, h("span", {class:"hint"}, " Who: " + s.who))))),
-    h("section", {}, h("h2", {}, "National, regional and city cases"),
+    h("article", { class: "feature" }, h("div", {}, h("p", { class: "stage-kicker" }, "New case"), h("h2", {}, "E-mobility: when does the change carry itself?"),
+        h("p", {}, "Choose a country. The tool draws the path to electric vehicles, checks the tipping point with four tests, calculates bankability and writes the summary."),
+        h("button", { type: "button", class: "cta", onclick: () => go(EMOB) }, "Open the e-mobility case", arrow())), EM.teaser()),
+    h("section", { class: "flat" }, h("h2", {}, "How it works"),
+      h("ol", { class: "how" }, FW.stages.map((s) => h("li", {}, h("strong", {}, STEPS[s.id].short), STEPS[s.id].how, h("span", { class: "hint" }, "Who: " + s.who))))),
+    h("details", { class: "geo" }, h("summary", {}, "How national, regional and city cases fit together"),
       localDiagram('hierarchy/geo-levels-compact.svg', 'Example hierarchy: national, regional and city'))];
 }
 // Remember which control had focus so a re-render does not throw keyboard users back to the top.
@@ -414,9 +430,11 @@ function render() {
   const view = PID + ":" + TAB, moved = view !== LAST_VIEW, key = focusKey(), main = $("#main");
   LAST_VIEW = view;
   renderNav();
-  const want = !P || TAB < 0 ? "" : `#${PID}/${TAB}`;
+  const want = TAB === EMOB ? "#e-mobility" : !P || TAB < 0 ? "" : `#${PID}/${TAB}`;
   if (location.hash !== want) history.replaceState(null, "", want || location.pathname);
-  if (!P) {
+  document.body.dataset.view = TAB === EMOB ? "emobility" : TAB < 0 ? "home" : "stage";
+  if (TAB === EMOB) main.replaceChildren(...EM.page());
+  else if (!P) {
     $("#badges").replaceChildren();
     main.replaceChildren(...homeTab());
   } else {
@@ -434,6 +452,7 @@ function render() {
   const title = moved && !(key?.id || "").startsWith("step-") && main.querySelector("h1");
   if (title) { title.tabIndex = -1; title.focus({ preventScroll: true }); } else refocus(key);
   if (P && TAB === 1 && !timer) loadDivergence();
+  if (TAB >= 0 && P) $(".stage-head")?.classList.add("ready");
 }
 function stageFoot() {
   const prev = TAB - 1, next = TAB < STEPS.length - 1 ? TAB + 1 : -1;
@@ -1073,13 +1092,13 @@ function exportButton(kind, label) {
 
 // ---- boot ----
 // The address keeps the place (#case/stage), so browser Back and reload return to where you were.
-const fromHash = () => { const [pid, tab] = location.hash.slice(1).split("/"); return { pid: pid || null, tab: pid && /^[0-6]$/.test(tab) ? +tab : -1 }; };
+const fromHash = () => { if (location.hash === "#e-mobility") return { pid: null, tab: EMOB }; const [pid, tab] = location.hash.slice(1).split("/"); return { pid: pid || null, tab: pid && /^[0-6]$/.test(tab) ? +tab : -1 }; };
 async function loadProjects(select_id) {
   const list = (await api("GET", "/api/projects")).filter(p => !p.legacy);
   PROJECTS = list;
   $("#project").replaceChildren(...list.map((p) => opt(p.id, `${p.parent_project_id ? "↳ " : ""}${p.country}${p.geo_name ? " / " + p.geo_name : ""} [${p.geo_level}], ${FW.sectors[p.sector]?.name || p.sector}${p.illustrative ? " (Example data)" : ""}`, select_id)));
   PID = list.some(p => p.id === select_id) ? select_id : list[0]?.id;
-  if (PID) { $("#project").value = PID; await reload(); } else { P = null; TAB = -1; render(); }
+  if (PID) { $("#project").value = PID; await reload(); } else { P = null; if (TAB !== EMOB) TAB = -1; render(); }
 }
 async function boot() {
   try {
@@ -1125,6 +1144,7 @@ async function boot() {
   window.addEventListener("popstate", async () => {
     const { pid, tab } = fromHash();
     try {
+      if (tab === EMOB) { TAB = EMOB; return render(); }
       if (pid && pid !== PID && PROJECTS.some((p) => p.id === pid)) { await flush(); PID = pid; SEL_ITEM = null; $("#project").value = PID; TAB = tab; await reload(); }
       else { TAB = pid ? tab : -1; render(); }
     } catch (err) { showErrors(err); }

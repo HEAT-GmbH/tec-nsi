@@ -12,7 +12,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 DEFAULT_DATA = os.path.join(REPO, "data", "projects")
 SEEDS = [os.path.join(REPO, "examples", n) for n in ("montenegro_sump.json", "montenegro_podgorica_sump.json", "chile_water_resilience.json", "chile_antofagasta_industry.json")]
 LEGACY_SEED_IDS = {"chile-energy_storage", "the-gambia-energy_storage"}
-STATIC = {"/radar.js": ("radar.js", "text/javascript"), "/tokens.css": ("tokens.css", "text/css"), "/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/app.css": ("app.css", "text/css")}
+STATIC = {"/emobility.js": ("emobility.js", "text/javascript"), "/emobility-data.js": ("emobility-data.js", "text/javascript"), "/radar.js": ("radar.js", "text/javascript"), "/tokens.css": ("tokens.css", "text/css"), "/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/app.css": ("app.css", "text/css")}
 # Fields a client may edit with PUT. Snapshots, stress results, AI drafts, audit and status are server-managed.
 EDITABLE = ["functions", "multilevel", "maturity", "portfolio", "pathways", "foresight", "evidence", "attachments", "ctcn", "geo_level", "geo_name", "parent_project_id", "goal_profile", "benchmark_scores", "structure", "sump_stages", "sump_gaps", "assumptions", "follow_on_pathways", "climate_neutrality_enabled", "ctcn_decisions"]
 DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
