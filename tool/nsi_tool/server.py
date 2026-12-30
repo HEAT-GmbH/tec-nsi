@@ -4,7 +4,7 @@ import hmac, json, os, re, threading
 from http.cookies import SimpleCookie
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import parse_qs, urlparse
-from . import copy_text, public_evidence, decisions, framework, model, stress, render, ai, ctcn, references, context, good_practices, progression_qa, applications, docx_export
+from . import copy_text, public_evidence, decisions, framework, model, stress, render, ai, ctcn, references, context, good_practices, progression_qa, applications, docx_export, tipping
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(HERE, "web")
@@ -14,12 +14,13 @@ SEEDS = [os.path.join(REPO, "examples", n) for n in ("montenegro_sump.json", "mo
 LEGACY_SEED_IDS = {"chile-energy_storage", "the-gambia-energy_storage"}
 STATIC = {"/radar.js": ("radar.js", "text/javascript"), "/tokens.css": ("tokens.css", "text/css"), "/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/app.css": ("app.css", "text/css")}
 # Fields a client may edit with PUT. Snapshots, stress results, AI drafts, audit and status are server-managed.
-EDITABLE = ["functions", "multilevel", "maturity", "portfolio", "pathways", "foresight", "evidence", "attachments", "ctcn", "geo_level", "geo_name", "parent_project_id", "goal_profile", "benchmark_scores", "structure", "sump_stages", "sump_gaps", "assumptions", "follow_on_pathways", "climate_neutrality_enabled", "ctcn_decisions"]
+EDITABLE = ["functions", "multilevel", "maturity", "portfolio", "pathways", "foresight", "evidence", "attachments", "ctcn", "geo_level", "geo_name", "parent_project_id", "goal_profile", "benchmark_scores", "structure", "sump_stages", "sump_gaps", "assumptions", "follow_on_pathways", "climate_neutrality_enabled", "ctcn_decisions", "tipping"]
 DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 EXPORTS = {"json": "application/json", "csv": "text/csv", "functions.csv": "text/csv", "report.md": "text/markdown",
            "report.html": "text/html", "map.svg": "image/svg+xml", "ctcn.md": "text/markdown", "ctcn.docx": DOCX_MIME, "ctcn-audit.json": "application/json", "catalyst-i.md": "text/markdown", "catalyst-ii.md": "text/markdown", "catalyst-i.json": "application/json", "catalyst-ii.json": "application/json",
            **{f"app-{wid}.md": "text/markdown" for wid in applications.SUPPORTED_IDS},
            **{f"app-{wid}.docx": DOCX_MIME for wid in applications.SUPPORTED_IDS}}
+STATIC.update({"/workbench": ("workbench.html", "text/html"), **{f"/workbench{n}": (f"workbench{n}", kind) for n, kind in ((".js", "text/javascript"), ("-core.js", "text/javascript"), (".css", "text/css"))}})
 ID = re.compile(r"[a-z0-9][a-z0-9_-]*")
 MAX_BODY = 5_000_000
 LOCK = threading.Lock()  # ponytail: one global lock, fine for a single-laptop workshop
@@ -130,6 +131,7 @@ def route(store, method, path, body):
     parts = parts[1:]
     if method == "GET" and parts == ["evidence-citations"]: return 200, "text/plain", (public_evidence.DATA / "CITATIONS.md").read_text()
     if parts == ["framework"] and method == "GET": return 200, None, framework_json()
+    if parts == ["technologies"] and method == "GET": return 200, None, tipping.catalogue()
     if parts == ["projects"]:
         if method == "GET": return 200, None, store.list()
         if method == "POST":

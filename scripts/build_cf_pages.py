@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tool"))
-from nsi_tool import server, render, stress, model, ctcn, context, public_evidence, decisions, good_practices, progression_qa, applications, docx_export  # noqa: E402
+from nsi_tool import server, render, stress, model, ctcn, context, public_evidence, decisions, good_practices, progression_qa, applications, docx_export, tipping  # noqa: E402
 
 DIST = ROOT / "dist-pages"
 WORKER = ROOT / "worker"
@@ -80,6 +80,7 @@ def build():
 
         bundle = {
             "framework": server.framework_json(),
+            "technologies": tipping.catalogue(),
             "evidence_citations": (public_evidence.DATA / "CITATIONS.md").read_text(encoding="utf-8"),
             "projects_list": projects_list,
             "projects": projects,

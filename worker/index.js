@@ -363,6 +363,7 @@ function recomputeApplications(doc, baseApps) {
 async function handleApi(request, parts) {
   const method = request.method;
   if (method === "GET" && parts.length === 1 && parts[0] === "framework") return j(SEED_BUNDLE.framework);
+  if (method === "GET" && parts.length === 1 && parts[0] === "technologies") return j(SEED_BUNDLE.technologies);
   if (method === "GET" && parts.length === 1 && parts[0] === "evidence-citations") {
     return new Response(SEED_BUNDLE.evidence_citations, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
   }

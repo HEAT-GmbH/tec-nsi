@@ -1,0 +1,16 @@
+{
+ "note": "One entry per technology. To add one: give it an id, a name, the sectors it belongs to and the share that would show its uptake. A series in adoption.json with the same id switches its curve on. No figure is shown without a series.",
+ "technologies": [
+  {"id": "solar_pv", "name": "Solar power", "sectors": ["energy_storage", "industry"], "measure": "Share of electricity from solar", "data": "series"},
+  {"id": "wind_power", "name": "Wind power", "sectors": ["energy_storage", "industry"], "measure": "Share of electricity from wind", "data": "series"},
+  {"id": "battery_storage", "name": "Battery storage", "sectors": ["energy_storage"], "measure": "Storage capacity as a share of peak demand", "data": "none"},
+  {"id": "electric_cars", "name": "Electric cars", "sectors": ["urban_mobility_sump", "transport"], "measure": "Battery-electric share of new cars", "data": "held", "data_note": "HEAT holds national series for many countries. They stay out of this public repository until the terms of each source are confirmed."},
+  {"id": "electric_buses", "name": "Electric buses", "sectors": ["urban_mobility_sump", "transport"], "measure": "Battery-electric share of new buses", "data": "none"},
+  {"id": "heat_pumps", "name": "Heat pumps", "sectors": ["buildings"], "measure": "Heat pump share of heating systems sold", "data": "none"},
+  {"id": "green_hydrogen", "name": "Green hydrogen for industry", "sectors": ["industry"], "measure": "Share of industrial hydrogen made with renewable power", "data": "none"},
+  {"id": "water_reuse", "name": "Water reuse", "sectors": ["water_resilience", "agri_water", "industry"], "measure": "Share of treated wastewater that is reused", "data": "none"},
+  {"id": "digital_water", "name": "Digital water monitoring", "sectors": ["water_resilience", "agri_water"], "measure": "Share of supplied water covered by smart metering", "data": "none"},
+  {"id": "nature_based_water", "name": "Nature-based water solutions", "sectors": ["water_resilience"], "measure": "Share of water investment going to nature-based solutions", "data": "none"},
+  {"id": "early_warning", "name": "Early warning systems", "sectors": ["ews"], "measure": "Share of people covered by multi-hazard warnings", "data": "none"}
+ ]
+}

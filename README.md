@@ -40,12 +40,20 @@ The unified sticky stepper guides users through the full workflow (with **Projec
 - **3 Workshop 2:** grid refinement, the pathway board and the learning log, then freeze WS2 and view the WS1→WS2 diff.
 - **4 Validation:** NDE sign-off and exports (CTCN draft, country report in MD/HTML, SVG map, JSON, CSV).
 
+### Workbench, technologies and tipping points
+`/workbench` is a second screen on the same project files and the same browser session. It shows one case at a time with one navigation and one next step: overview, evidence, diagnosis, actions, tipping points, pathway, outputs. Import, long texts, workshop freezes and the CTCN draft stay in the full editor at `/`.
+
+- **Add a technology:** one entry in `tool/nsi_tool/data/tipping/technologies.json` (name, sectors, what to measure). No code change.
+- **Add uptake data:** `python3 scripts/update_adoption.py` rebuilds `adoption.json` from the Our World in Data energy file (CC BY). A technology without a sourced series shows what to measure and no figure.
+- **Tipping conditions** (price, performance, access, acceptance, information, fit with rules and networks) are derived from the F1 to F7 barrier scores until a workshop scores them. The link between conditions and functions is a proposal and needs JRC and TEC review.
+
 The practitioner toolkit is at `/toolkit`. Use the browser's print function to get a PDF.
 
 | Module | Role |
 |---|---|
 | `framework.py` | Single source of truth for vocabulary; unconfirmed JRC vocabulary is flagged `provisional` |
 | `model.py` | v2 schema, `validate()` (also accepts legacy v1), migration, snapshots, diff, divergence |
+| `tipping.py` | Technologies, uptake stages, six tipping conditions linked to F1 to F7 (provisional) |
 | `stress.py` | Layer A: coverage, single-instrument trap, maturity mismatch, balance, 6 shock scenarios |
 | `ai.py` | Layer B: an OpenAI-compatible adapter that stays **off** unless `NSI_AI_URL` is set (to a URL or `ollama`/`claude`/`gemini`; optional `NSI_AI_MODEL`, `NSI_AI_KEY`). Uncited drafts are rejected, and a person must accept the others |
 | `render.py` | SVG map, country report, CTCN draft, CSV, toolkit |

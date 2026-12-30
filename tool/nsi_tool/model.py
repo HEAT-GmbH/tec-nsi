@@ -136,6 +136,8 @@ def validate(d):
     errs = []
     from . import decisions
     errs.extend(decisions.validate(d))
+    from . import tipping
+    errs.extend(tipping.validate(d))
     if "climate_neutrality_enabled" in d and type(d["climate_neutrality_enabled"]) is not bool:
         errs.append("climate_neutrality_enabled must be boolean")
     if "goal_profile" in d and d["goal_profile"] not in GOAL_PROFILES:

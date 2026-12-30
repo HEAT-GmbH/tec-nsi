@@ -285,6 +285,7 @@ function setLang(l) {
 function renderNav() {
   $("#primary-nav").replaceChildren(
     h("button", { id: "nav-home", class: TAB === -1 ? "on" : "", "aria-current": TAB === -1 ? "page" : null, onclick: () => go(-1) }, tr("All cases", "Todos los casos")),
+    h("a", { href: "/workbench" }, tr("Workbench", "Panel de trabajo")),
     h("a", { href: "/toolkit", target: "_blank", rel: "noopener" }, tr("Practitioner toolkit", "Guia practica")),
     h("button", { id: "nav-lang", "aria-pressed": String(LANG === "es"), title: "Switch interface language between English and Spanish", onclick: () => setLang(LANG === "es" ? "en" : "es") },
       LANG === "es" ? "EN / ES: Espanol" : "EN / ES: English"),
