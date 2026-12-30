@@ -2,7 +2,7 @@
 "use strict";
 (() => {
   const { h } = N, $ = (s) => document.querySelector(s);
-  let FW, T, LIST = [], DOCS = {}, PID = null, D = null, VIEW = "cases", FOCUS = null, SHOCK = "", TECH = null, COUNTRY = "Chile", SECTOR = "", timer = null, toastTimer = null, SAVE = "";
+  let FW, T, LIST = [], DOCS = new Map(), PID = null, D = null, VIEW = "cases", FOCUS = null, SHOCK = "", TECH = null, COUNTRY = "Chile", SECTOR = "", timer = null, toastTimer = null, SAVE = "";
   const VIEWS = [["overview", "Overview"], ["evidence", "Evidence"], ["diagnosis", "Diagnosis"], ["actions", "Actions"], ["tipping", "Tipping points"], ["pathway", "Pathway"], ["outputs", "Outputs"]];
   const sectorName = (s) => (FW.sectors[s]?.name || s).replace(/ \(.*\)$/, "");
   const editor = (tab) => `/?logos=text#${PID}/${tab}`;
@@ -19,15 +19,17 @@
   // Embedded copies run without an address of their own; the browser then refuses this and nothing is lost.
   const setUrl = (how) => { try { history[how](null, "", url()); } catch (e) { /* embedded copy */ } };
   async function go(view, { pid = PID, focus = null, push = true } = {}) {
-    if (pid && VIEWS.some(([v]) => v === view)) { if (pid !== PID || !D) { PID = pid; D = DOCS[pid] ||= await N.load(pid); TECH = null; SHOCK = ""; } }
+    if (pid && VIEWS.some(([v]) => v === view)) { if (pid !== PID || !D) { PID = pid; if (!DOCS.has(pid)) DOCS.set(pid, await N.load(pid)); D = DOCS.get(pid); TECH = null; SHOCK = ""; } }
     VIEW = view; FOCUS = focus;
     if (push) setUrl("pushState");
     render(); scrollTo(0, 0); $("#main").focus({ preventScroll: true });
   }
   async function fromHash() {
     const [a, b, c] = location.hash.slice(1).split("/");
-    if (LIST.some((p) => p.id === a)) return go(VIEWS.some(([v]) => v === b) ? b : "overview", { pid: a, focus: c || null, push: false });
-    if (a === "technologies") { TECH = T.technologies.some((t) => t.id === b) ? b : null; return go("technologies", { push: false }); }
+    // Only values from our own lists go further, never the text of the address itself.
+    const known = LIST.find((p) => p.id === a), view = VIEWS.find(([v]) => v === b)?.[0] || "overview";
+    if (known) return go(view, { pid: known.id, focus: [...Object.keys(FW.functions), ...T.technologies.map((t) => t.id)].find((x) => x === c) || null, push: false });
+    if (a === "technologies") { TECH = T.technologies.find((t) => t.id === b)?.id || null; return go("technologies", { push: false }); }
     return go("cases", { push: false });
   }
   const head = (title, text, tools) => h("div", { class: "head" }, h("div", {}, h("h1", {}, title), text ? h("p", {}, text) : ""), tools || "");
@@ -51,7 +53,7 @@
     return [head("Cases", "One case is one place and one sector. Open it to see what holds the innovation system back and what to do next.", h("a", { class: "btn", href: "/?logos=text" }, "New case or import")),
       h("div", { class: "chips" }, [["", "All sectors"], ...sectors.map((s) => [s, sectorName(s)])].map(([s, n]) => h("button", { class: "chip", "aria-pressed": String(SECTOR === s), onclick: () => { SECTOR = s; render(); } }, n))),
       h("div", { class: "scroll", style: "margin-top:18px" }, h("table", { class: "stack" }, h("thead", {}, h("tr", {}, ["Place and sector", "Biggest barriers", "Actions", "Next step"].map((t) => h("th", { scope: "col" }, t)))),
-        h("tbody", {}, rows.map((p) => { const d = DOCS[p.id], b = N.bottlenecks(d, FW);
+        h("tbody", {}, rows.map((p) => { const d = DOCS.get(p.id), b = N.bottlenecks(d, FW);
           return h("tr", { class: "pick", onclick: () => go("overview", { pid: p.id }) },
             h("td", {}, h("button", { class: "link" }, N.place(p)), h("div", { class: "quiet" }, sectorName(p.sector))),
             h("td", { "data-l": "Biggest barriers" }, b.length ? b.map((f) => h("div", {}, f.name)) : h("span", { class: "quiet" }, "Not scored yet")),
@@ -77,7 +79,7 @@
         h("p", { class: "source" }, "Conditions and definition: ", T.references.map((r, i) => [i ? " and " : "", h("a", { href: r.url, target: "_blank", rel: "noopener" }, r.title)]), ". Read as search extracts so far, open them before quoting."))];
   }
   function caseLinks(t) {
-    const hits = LIST.filter((p) => N.techs(DOCS[p.id], T).some((x) => x.id === t.id));
+    const hits = LIST.filter((p) => N.techs(DOCS.get(p.id), T).some((x) => x.id === t.id));
     return hits.length ? h("ul", {}, hits.map((p) => h("li", { style: "padding:6px 0" }, h("button", { class: "link", onclick: async () => { const id = t.id; await go("tipping", { pid: p.id, focus: id }); } }, `${N.place(p)}: ${sectorName(p.sector)}`)))) : h("p", { class: "quiet" }, "None yet.");
   }
   // ---- one case ----
@@ -144,7 +146,7 @@
   }
   function render(keep) {
     const inCase = VIEWS.some(([v]) => v === VIEW), y = scrollY, active = document.activeElement, box = active?.closest?.("#main"), idx = keep && box ? [...box.querySelectorAll("button,input,select")].indexOf(active) : -1;
-    const view = { cases, technologies, overview, evidence, diagnosis, actions, tipping, pathway, outputs }[VIEW]();
+    const view = (new Map(Object.entries({ technologies, overview, evidence, diagnosis, actions, tipping, pathway, outputs })).get(VIEW) || cases)();
     const count = { evidence: (D?.evidence || []).length, actions: (D?.portfolio || []).length, tipping: D ? N.techs(D, T).length : 0 };
     $("#app").replaceChildren(
       h("header", { class: "top" }, h("div", { class: "top-in" }, h("button", { class: "brand", onclick: () => go("cases") }, "NSI Accelerator"), h("nav", { "aria-label": "Main" }, h("button", { "aria-current": VIEW !== "technologies" ? "page" : null, onclick: () => go("cases") }, "Cases"), h("button", { "aria-current": VIEW === "technologies" ? "page" : null, onclick: () => go("technologies") }, "Technologies")),
@@ -158,7 +160,7 @@
   async function start() {
     try {
       [FW, T, LIST] = await Promise.all([N.api("GET", "/api/framework"), N.api("GET", "/api/technologies"), N.api("GET", "/api/projects")]);
-      await Promise.all(LIST.map(async (p) => { DOCS[p.id] = await N.load(p.id); }));
+      await Promise.all(LIST.map(async (p) => { DOCS.set(p.id, await N.load(p.id)); }));
       addEventListener("popstate", fromHash); await fromHash();
     } catch (e) { $("#app").replaceChildren(h("main", { id: "main", class: "wide" }, h("h1", {}, "The workbench could not load"), h("p", {}, `${e.message}. Reload the page. If it stays like this, open the full editor.`), h("p", {}, h("a", { href: "/" }, "Open the full editor")))); }
   }
