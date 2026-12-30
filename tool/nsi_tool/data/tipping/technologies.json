@@ -1,0 +1,29 @@
+{
+ "note": "One entry per technology. To add one: give it an id, a name, the sectors it belongs to and the share that would show its uptake. A series in adoption.json with the same id switches its curve on. No figure is shown without a series.",
+ "technologies": [
+  {"id": "solar_pv", "name": "Solar power", "sectors": ["energy_storage", "industry"], "measure": "Share of electricity from solar", "data": "series"},
+  {"id": "wind_power", "name": "Wind power", "sectors": ["energy_storage", "industry"], "measure": "Share of electricity from wind", "data": "series"},
+  {"id": "battery_storage", "name": "Battery storage", "sectors": ["energy_storage"], "measure": "Storage capacity as a share of peak demand", "data": "none"},
+  {"id": "electric_cars", "name": "Electric cars", "sectors": ["urban_mobility_sump", "transport"], "measure": "Battery-electric share of new cars", "data": "series", "finance": ["taxi", "shuttle"]},
+  {"id": "electric_buses", "name": "Electric buses", "sectors": ["urban_mobility_sump", "transport"], "measure": "Battery-electric share of new buses", "data": "none", "finance": ["bus", "shuttle"]},
+  {"id": "heat_pumps", "name": "Heat pumps", "sectors": ["buildings"], "measure": "Heat pump share of heating systems sold", "data": "none"},
+  {"id": "green_hydrogen", "name": "Green hydrogen for industry", "sectors": ["industry"], "measure": "Share of industrial hydrogen made with renewable power", "data": "none"},
+  {"id": "water_reuse", "name": "Water reuse", "sectors": ["water_resilience", "agri_water", "industry"], "measure": "Share of treated wastewater that is reused", "data": "none"},
+  {"id": "digital_water", "name": "Digital water monitoring", "sectors": ["water_resilience", "agri_water"], "measure": "Share of supplied water covered by smart metering", "data": "none"},
+  {"id": "nature_based_water", "name": "Nature-based water solutions", "sectors": ["water_resilience"], "measure": "Share of water investment going to nature-based solutions", "data": "none"},
+  {"id": "early_warning", "name": "Early warning systems", "sectors": ["ews"], "measure": "Share of people covered by multi-hazard warnings", "data": "none"}
+ ],
+ "vehicles_note": "Example values for one vehicle. They are not quotes and not national averages; replace them with local figures.",
+ "vehicles": {
+  "taxi": {"name": "Taxi or hire car", "values": {"ev": 30000, "ice": 22000, "charger": 1500, "grant": 0, "km": 50000, "kwh": 17, "tariff": 0.15, "litre": 7, "fuel": 1.5, "evm": 0.03, "icem": 0.05, "life": 7, "residual": 15, "battery": 0, "rate": 10, "loan": 70, "interest": 9, "tenor": 5, "cover": 1.3, "fall": 4}},
+  "shuttle": {"name": "Shuttle (minibus)", "values": {"ev": 75000, "ice": 48000, "charger": 5000, "grant": 0, "km": 45000, "kwh": 30, "tariff": 0.15, "litre": 10, "fuel": 1.5, "evm": 0.05, "icem": 0.08, "life": 8, "residual": 15, "battery": 0, "rate": 10, "loan": 70, "interest": 9, "tenor": 5, "cover": 1.3, "fall": 4}},
+  "bus": {"name": "City bus", "values": {"ev": 350000, "ice": 200000, "charger": 40000, "grant": 0, "km": 60000, "kwh": 120, "tariff": 0.15, "litre": 35, "fuel": 1.5, "evm": 0.3, "icem": 0.4, "life": 12, "residual": 5, "battery": 0, "rate": 10, "loan": 70, "interest": 9, "tenor": 8, "cover": 1.3, "fall": 4}}
+ },
+ "lessons": {
+  "electric_cars": [
+   {"country": "Germany", "title": "Ending support overnight hurts", "text": "The share of electric cars fell from 18.4% in 2023 to 13.5% in 2024, after the grant had ended early. In 2025 it was 19.1%.", "todo": "Phase support out on a published plan.", "source": "European Alternative Fuels Observatory", "url": "https://alternative-fuels-observatory.ec.europa.eu/general-information/news/germany-bev-market-share-down-135-fleet-2-million-2024"},
+   {"country": "Sweden", "title": "A third of the market is not the finish line", "text": "The bonus ended on 8 November 2022. The share reached 38.6% in 2023, fell to 34.9% in 2024 and was 36.4% in 2025.", "todo": "Check the conditions, not one percentage.", "source": "electrive, 8 November 2022", "url": "https://www.electrive.com/2022/11/08/sweden-drops-ev-subsidies-with-immediate-effect/"},
+   {"country": "Nepal", "title": "Loan rules matter as much as price", "text": "In February 2025 the central bank cut the largest loan for an electric vehicle from 80% to 60% of its value, the same as for petrol cars.", "todo": "Agree loan terms with the banks and keep them steady.", "source": "myRepublica, 2025", "url": "https://myrepublica.nagariknetwork.com/news/nrb-tightens-ev-loan-provision-eases-financing-for-fossil-fuel-powered-vehi-77-46.html"}
+  ]
+ }
+}

@@ -363,6 +363,7 @@ function recomputeApplications(doc, baseApps) {
 async function handleApi(request, parts) {
   const method = request.method;
   if (method === "GET" && parts.length === 1 && parts[0] === "framework") return j(SEED_BUNDLE.framework);
+  if (method === "GET" && parts.length === 1 && parts[0] === "technologies") return j(SEED_BUNDLE.technologies);
   if (method === "GET" && parts.length === 1 && parts[0] === "evidence-citations") {
     return new Response(SEED_BUNDLE.evidence_citations, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
   }
@@ -465,6 +466,11 @@ export default {
 
     // 2. Fallback shared access code gate (skipped when Cloudflare Access OTP already verified the user)
     const expected = (env.NSI_ACCESS_CODE || "").trim();
+    // Signed-in visitors who open or bookmark /login go to the app instead of a missing page or a second form
+    const hasCode = Boolean(expected) && getCookie(request, "nsi_access") === expected;
+    if (url.pathname === "/login" && request.method === "GET" && (cfAuthed || hasCode || !expected)) {
+      return Response.redirect(url.origin + "/?logos=text", 302);
+    }
     if (expected && !cfAuthed) {
       if (url.pathname === "/login") {
         if (request.method === "GET") {
@@ -509,6 +515,9 @@ export default {
     if (url.pathname === "/toolkit") {
       return env.ASSETS.fetch(new Request(url.origin + "/toolkit/index.html", request));
     }
+    // The workbench is the start page, the full editor (index.html) lives at /editor
+    if (url.pathname === "/") return env.ASSETS.fetch(new Request(url.origin + "/workbench", request));
+    if (url.pathname === "/editor") return env.ASSETS.fetch(new Request(url.origin + "/", request));
     return env.ASSETS.fetch(request);
   },
 };

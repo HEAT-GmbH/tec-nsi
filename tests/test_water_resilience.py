@@ -99,7 +99,7 @@ class StagingGateTest(unittest.TestCase):
     def test_access_code_login_and_header_gate(self):
         with mock.patch.dict(os.environ, {"NSI_ACCESS_CODE": "climtec-preview-2026"}, clear=False):
             # Browser GET redirects to /login; API GET returns 401
-            st, _, hdrs = self.req("GET", "/")
+            st, _, hdrs = self.req("GET", "/editor")
             self.assertEqual(st, 302)
             self.assertEqual(hdrs.get("Location"), "/login")
             st, _, _ = self.req("GET", "/api/projects")

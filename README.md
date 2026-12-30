@@ -33,12 +33,21 @@ python -m nsi_tool serve              # http://127.0.0.1:8765  (--port N, --host
 It runs offline on one laptop by default, binds to `127.0.0.1` unless `--host` / `NSI_HOST` is set, and keeps one JSON file per project in `data/projects/`. For gated preview hosting behind Cloudflare Access Email OTP or an access code, see `docs/STAGING_DEPLOY.md` and `Dockerfile`.
 The app adds missing **Example data** fixtures without overwriting user work: Montenegro national SUMP, Podgorica city SUMP, `examples/chile_water_resilience.json` (CLIMTEC Water Resilience entry point with JRC 15 STEEP Horizon Scanning factors and multi-group scores), and `examples/chile_antofagasta_industry.json` (Chile national context to Antofagasta regional low-carbon industry). Chile energy-storage and Gambia files remain legacy fixtures, hidden from the picker.
 
-The unified sticky stepper guides users through the full workflow (with **Projector mode** via shortcut `P` and a **Text-only header** toggle / `?logos=text` for external calls while partner logo clearance is pending):
+The unified sticky stepper guides users through the full workflow (with **Projector mode** via shortcut `P` and a **Text-only header** toggle / `/editor?logos=text` for external calls while partner logo clearance is pending):
 - **0 Evidence pack:** sector rationale, evidence excerpts (NDC, LT-LEDS, TNA, BTR) and draft F1–F7 scores.
 - **1 Workshop 1:** projector mode with one function per screen, a score for each stakeholder group, the divergence view, the multilevel map and the maturity phase, then freeze WS1.
 - **2 Portfolio and stress-test:** the 9-element × 3×3 grid editor, Layer A checks with 6 shock scenarios, and optional AI drafts.
 - **3 Workshop 2:** grid refinement, the pathway board and the learning log, then freeze WS2 and view the WS1→WS2 diff.
 - **4 Validation:** NDE sign-off and exports (CTCN draft, country report in MD/HTML, SVG map, JSON, CSV).
+
+### Workbench, technologies and tipping points
+`/` opens the workbench: one case at a time with one navigation and one next step (overview, evidence, diagnosis, actions, tipping points, pathway, outputs). The full editor is at `/editor` and works on the same project files and the same browser session. Import, long texts, workshop freezes and the CTCN draft stay there. Older links with `#case/stage` open the editor.
+
+- **Add a technology:** one entry in `tool/nsi_tool/data/tipping/technologies.json` (name, sectors, what to measure). No code change.
+- **Add uptake data:** `scripts/update_adoption.py` rebuilds solar and wind from Our World in Data (CC BY). `scripts/build_car_data.py` rebuilds electric cars from sources whose terms allow reuse with attribution (Eurostat, KBA, INEGI, JPJ). Check the terms of a source before adding it. A technology without a sourced series shows what to measure and no figure.
+- **Tipping check:** four tests, the same for every technology (`web/tipping-check.js`): it pays for the user, it grew two years running, the six conditions are in place, it carries itself without support. The tests and their limits are a working version and need expert review.
+- **Conditions** (price, performance, access, acceptance, information, fit with rules and networks) are derived from the F1 to F7 barrier scores until a workshop scores them. The link between conditions and functions is a proposal and needs JRC and TEC review.
+- **Bank calculation** for electric cars and buses: value, payback, loan cover, grant needed and four shocks. The preset values are examples.
 
 The practitioner toolkit is at `/toolkit`. Use the browser's print function to get a PDF.
 
@@ -46,6 +55,7 @@ The practitioner toolkit is at `/toolkit`. Use the browser's print function to g
 |---|---|
 | `framework.py` | Single source of truth for vocabulary; unconfirmed JRC vocabulary is flagged `provisional` |
 | `model.py` | v2 schema, `validate()` (also accepts legacy v1), migration, snapshots, diff, divergence |
+| `tipping.py` | Technologies, uptake stages, six tipping conditions linked to F1 to F7 (provisional) |
 | `stress.py` | Layer A: coverage, single-instrument trap, maturity mismatch, balance, 6 shock scenarios |
 | `ai.py` | Layer B: an OpenAI-compatible adapter that stays **off** unless `NSI_AI_URL` is set (to a URL or `ollama`/`claude`/`gemini`; optional `NSI_AI_MODEL`, `NSI_AI_KEY`). Uncited drafts are rejected, and a person must accept the others |
 | `render.py` | SVG map, country report, CTCN draft, CSV, toolkit |
