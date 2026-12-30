@@ -46,6 +46,6 @@ wrangler deploy
 
 ## External Call Safety Checklist (Chile 10 Dec Call)
 
-- Open the preview with **`?logos=text`** (or click **Text-only header** in the top bar) until UNFCCC (Bhava) and EC JRC (Karel) formally clear partner logo usage.
+- Open the editor with **`/editor?logos=text`** (or click **Text-only header** in the top bar) until UNFCCC (Bhava) and EC JRC (Karel) formally clear partner logo usage.
 - Press **`P`** to activate **Projector Mode** (30% larger typography, minimal chrome).
 - Select **Chile - Water resilience (CLIMTEC entry point)** (`chile-water_resilience`) and remind participants that all scores are editable **Example data** pending Chilean validation.

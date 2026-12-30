@@ -41,6 +41,7 @@ N.save = async (id, doc) => {
 // Seed texts repeat "Example data:" in every field. The page says it once, so rows stay readable.
 N.clean = (s) => String(s ?? "").replace(/^Example data( context| methodology)?: ?/i, "").replace(/^Test hypothesis: ?/i, "").replace(/^./, (c) => c.toUpperCase());
 N.lower = (s) => s.replace(/^./, (c) => c.toLowerCase());
+N.words = (s) => s.split(" ").map((w) => (w.length > 1 && w === w.toUpperCase() ? w : w.toLowerCase())).join(" ");
 N.short = (s, n) => { s = N.clean(s); if (s.length <= n) return s; const cut = s.slice(0, n); return cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:]$/, "") + "…"; };
 N.place = (p) => (p.geo_name ? `${p.geo_name}, ${p.country}` : p.country);
 N.GROUPS = { government: "Government", industry: "Industry", academia: "Academia", civil_society: "Civil society" };
@@ -69,25 +70,30 @@ N.ready = (x) => (x == null ? "Not scored" : x >= 2 ? "In place" : x >= 1 ? "Par
 N.weakest = (r) => r.filter((c) => c.score != null).sort((a, b) => a.score - b.score || a.actions.length - b.actions.length)[0];
 N.hit = (item, id, sc) => (item.shocks || []).includes(id) || sc.elements.includes(item.element) || sc.cells.includes(item.cell);
 // ---- charts ----
-// Observed uptake only: no fitted curve and no forecast. lines: [{name, points, strong}]
-N.uptake = (T, lines, { w = innerWidth < 720 ? 440 : 760, h = innerWidth < 720 ? 300 : 340, unit = "%", max, year, onpick, label } = {}) => {
-  const all = lines.flatMap((l) => l.points), top = max || Math.max(20, Math.ceil(Math.max(...all.map((p) => p[1])) / 10) * 10 + 2);
+// Observed uptake as solid lines, broken where years are missing. path adds the pace of other countries as a shaded range. lines: [{name, points, strong}]
+N.uptake = (T, lines, { w = innerWidth < 720 ? 440 : 760, h = innerWidth < 720 ? 300 : 340, unit = "%", max, year, onpick, label, path } = {}) => {
+  if (path) max = 100;
+  const all = [...lines.flatMap((l) => l.points), ...(path ? path.mid : [])], top = max || Math.max(20, Math.ceil(Math.max(...all.map((p) => p[1])) / 10) * 10 + 2);
   const x0 = Math.min(...all.map((p) => p[0])), x1 = Math.max(...all.map((p) => p[0])), L = 40, R = w < 500 ? 160 : 172, U = 16, B = 30;
   const X = (y) => L + (y - x0) / (x1 - x0) * (w - L - R), Y = (v) => h - B - v / top * (h - U - B);
   const ends = lines.map((l) => { const p = l.points.filter((q) => !year || q[0] <= year).pop(); return { l, p, y: p ? Y(p[1]) : 0 }; }).filter((e) => e.p).sort((a, b) => a.y - b.y);
   for (let i = 1; i < ends.length; i++) ends[i].ty = Math.max(ends[i].y, (ends[i - 1].ty ?? ends[i - 1].y) + 17);
+  // Labels stay above the axis: push them back up from the bottom.
+  for (let i = ends.length - 1; i >= 0; i--) ends[i].ty = Math.min(ends[i].ty ?? ends[i].y, i === ends.length - 1 ? Y(0) - 4 : ends[i + 1].ty - 15);
   const cuts = T.stages.slice(0, -1).filter((s) => s.below > 1 && s.below < top);
   return N.h("svg", { viewBox: `0 0 ${w} ${h}`, class: "uptake", role: "img", "aria-label": label || "Observed uptake per year" },
     cuts.map((s, i) => N.h("g", {}, N.h("line", { x1: L, x2: w - R, y1: Y(s.below), y2: Y(s.below), class: "cut" }),
       N.h("text", { x: L + 6, y: Y(s.below) - 5, class: "cutlabel" }, `${T.stages[T.stages.indexOf(s) + 1].name} from ${s.below}${unit}`))),
     N.h("line", { x1: L, x2: w - R, y1: Y(0), y2: Y(0), class: "axis" }),
-    [0, top > 30 ? 20 : 10, ...(top > 42 ? [40] : [])].map((v) => N.h("text", { x: L - 8, y: Y(v) + 4, class: "tick end" }, v + unit)),
-    [x0, ...[2015, 2020].filter((y) => y > x0 + 1 && y < x1 - 1), x1].map((y) => N.h("text", { x: X(y), y: h - 8, class: "tick mid" }, y)),
+    (top > 60 ? [0, 25, 50, 75, 100] : [0, top > 30 ? 20 : 10, ...(top > 42 ? [40] : [])]).map((v) => N.h("text", { x: L - 8, y: Y(v) + 4, class: "tick end" }, v + unit)),
+    [x0, ...(path ? [2020, 2030, 2040] : [2015, 2020]).filter((y) => y > x0 + 2 && y < x1 - 1), x1].map((y) => N.h("text", { x: X(y), y: h - 8, class: "tick mid" }, y)),
+    path ? [N.h("path", { class: "pace", d: path.fast.map((q, i) => (i ? "L" : "M") + X(q[0]).toFixed(1) + " " + Y(q[1]).toFixed(1)).join("") + [...path.slow].reverse().map((q) => "L" + X(q[0]).toFixed(1) + " " + Y(q[1]).toFixed(1)).join("") + "Z" }),
+      N.h("path", { class: "mid-path", d: path.mid.map((q, i) => (i ? "L" : "M") + X(q[0]).toFixed(1) + " " + Y(q[1]).toFixed(1)).join("") })] : "",
     ends.map(({ l, p, y, ty }) => { const pts = l.points.filter((q) => q[0] <= (year || 9999));
       return N.h("g", { class: "series" + (l.strong ? " strong" : ""), ...(onpick ? { onclick: () => onpick(l.name), style: "cursor:pointer" } : {}) },
         N.h("title", {}, `${l.name}: ${p[1]}${unit} in ${p[0]}`),
-        N.h("path", { d: pts.map((q, i) => (i ? "L" : "M") + X(q[0]).toFixed(1) + " " + Y(q[1]).toFixed(1)).join("") }),
+        N.h("path", { d: pts.map((q, i) => (i && q[0] - pts[i - 1][0] === 1 ? "L" : "M") + X(q[0]).toFixed(1) + " " + Y(q[1]).toFixed(1)).join("") }),
         N.h("circle", { cx: X(p[0]), cy: y, r: l.strong ? 5.5 : 3.5 }),
-        N.h("text", { x: X(p[0]) + 10, y: (ty ?? y) + 4 }, `${l.name} ${p[1].toFixed(1)}${unit}`)); }));
+        N.h("text", { x: X(p[0]) + 10, y: path ? y - 14 : ty + 4 }, `${l.name} ${p[1].toFixed(1)}${unit}`)); }));
 };
-N.source = (T) => N.h("p", { class: "source" }, "Source: ", N.h("a", { href: T.adoption.url, target: "_blank", rel: "noopener" }, T.adoption.source), `. Opened ${T.adoption.accessed}. Observed shares, no forecast.`);
+N.source = (T, tech) => { const s = T.adoption.sources[tech]; return N.h("p", { class: "source" }, "Source: ", N.h("a", { href: s.url, target: "_blank", rel: "noopener" }, s.source), `. Opened ${s.accessed}. Solid lines are observed shares.`); };

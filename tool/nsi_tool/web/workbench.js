@@ -2,10 +2,10 @@
 "use strict";
 (() => {
   const { h } = N, $ = (s) => document.querySelector(s);
-  let FW, T, LIST = [], DOCS = new Map(), PID = null, D = null, VIEW = "cases", FOCUS = null, SHOCK = "", TECH = null, COUNTRY = "Chile", SECTOR = "", timer = null, toastTimer = null, SAVE = "";
+  let FW, T, LIST = [], DOCS = new Map(), PID = null, D = null, VIEW = "cases", FOCUS = null, SHOCK = "", TECH = null, OPEN = new Set(["Vehicle"]), COUNTRY = "Chile", SECTOR = "", timer = null, toastTimer = null, SAVE = "";
   const VIEWS = [["overview", "Overview"], ["evidence", "Evidence"], ["diagnosis", "Diagnosis"], ["actions", "Actions"], ["tipping", "Tipping points"], ["pathway", "Pathway"], ["outputs", "Outputs"]];
   const sectorName = (s) => (FW.sectors[s]?.name || s).replace(/ \(.*\)$/, "");
-  const editor = (tab) => `/?logos=text#${PID}/${tab}`;
+  const editor = (tab) => `/editor?logos=text#${PID}/${tab}`;
   const toast = (m) => { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 3500); };
   function changed() {
     render(true); SAVE = "Saving"; clearTimeout(timer);
@@ -26,6 +26,7 @@
   }
   async function fromHash() {
     const [a, b, c] = location.hash.slice(1).split("/");
+    if (/^[0-6]$/.test(b)) return location.replace("/editor?logos=text#" + [LIST.find((p) => p.id === a)?.id || "", Number(b)].join("/")); // links from before the workbench was the start page
     // Only values from our own lists go further, never the text of the address itself.
     const known = LIST.find((p) => p.id === a), view = VIEWS.find(([v]) => v === b)?.[0] || "overview";
     if (known) return go(view, { pid: known.id, focus: [...Object.keys(FW.functions), ...T.technologies.map((t) => t.id)].find((x) => x === c) || null, push: false });
@@ -50,7 +51,7 @@
   // ---- all cases ----
   function cases() {
     const sectors = [...new Set(LIST.map((p) => p.sector))], rows = LIST.filter((p) => !SECTOR || p.sector === SECTOR);
-    return [head("Cases", "One case is one place and one sector. Open it to see what holds the innovation system back and what to do next.", h("a", { class: "btn", href: "/?logos=text" }, "New case or import")),
+    return [head("Cases", "One case is one place and one sector. Open it to see what holds the innovation system back and what to do next.", h("a", { class: "btn", href: "/editor?logos=text" }, "New case or import")),
       h("div", { class: "chips" }, [["", "All sectors"], ...sectors.map((s) => [s, sectorName(s)])].map(([s, n]) => h("button", { class: "chip", "aria-pressed": String(SECTOR === s), onclick: () => { SECTOR = s; render(); } }, n))),
       h("div", { class: "scroll", style: "margin-top:18px" }, h("table", { class: "stack" }, h("thead", {}, h("tr", {}, ["Place and sector", "Biggest barriers", "Actions", "Next step"].map((t) => h("th", { scope: "col" }, t)))),
         h("tbody", {}, rows.map((p) => { const d = DOCS.get(p.id), b = N.bottlenecks(d, FW);
@@ -63,18 +64,21 @@
   // ---- technologies ----
   function technologies() {
     TECH ||= "solar_pv";
-    const t = T.technologies.find((x) => x.id === TECH), has = t.data === "series", lines = has ? Object.keys(T.adoption.series[t.id]).map((c) => ({ name: c, points: N.series(T, t.id, c), strong: c === COUNTRY })) : [];
+    const t = T.technologies.find((x) => x.id === TECH), has = t.data === "series";
+    if (has && !T.adoption.series[t.id][COUNTRY]) COUNTRY = Object.keys(T.adoption.series[t.id])[0];
+    const lines = has ? Object.keys(T.adoption.series[t.id]).map((c) => ({ name: c, points: N.series(T, t.id, c), strong: c === COUNTRY })) : [];
     const last = has ? N.series(T, t.id, COUNTRY).slice(-1)[0] : null, crossed = has ? N.series(T, t.id, COUNTRY).find((p) => p[1] >= 5) : null;
     return [head("Technologies and tipping points", "A technology tips when each new user makes the next one more likely. The curve shows how far uptake has come. The case shows what still stands in the way."),
       h("div", { class: "split" }, h("nav", { class: "list", "aria-label": "Technologies" }, T.technologies.map((x) => h("button", { "aria-current": x.id === TECH ? "true" : null, onclick: () => { TECH = x.id; setUrl("replaceState"); render(true); } },
-        h("b", {}, x.name), h("span", {}, x.data === "series" ? `${Object.keys(T.adoption.series[x.id]).length - 1} countries and world` : x.data === "held" ? "Data held back" : "No data yet")))),
+        h("b", {}, x.name), h("span", {}, x.data === "series" ? (({ length }, w) => `${length - w} countries${w ? " and world" : ""}`)(Object.keys(T.adoption.series[x.id]), Number("World" in T.adoption.series[x.id])) : x.data === "held" ? "Data held back" : "No data yet")))),
       h("section", {}, h("h2", {}, t.name), h("p", { class: "quiet" }, t.measure),
         has ? [h("div", { style: "display:flex;gap:16px 40px;align-items:flex-end;flex-wrap:wrap;margin:18px 0 12px" }, h("div", {}, h("div", { class: "big" }, last[1].toFixed(1) + "%"), h("div", { class: "quiet" }, `${COUNTRY}, ${last[0]}`)),
             h("p", { style: "max-width:40ch" }, h("strong", {}, N.stage(T, last[1]).name + ". "), crossed ? `${COUNTRY} passed 5% in ${crossed[0]}.` : `${COUNTRY} has not reached 5% yet.`)),
           h("div", { class: "chips", style: "margin-bottom:12px" }, lines.map((l) => h("button", { class: "chip", "aria-pressed": String(l.strong), onclick: () => { COUNTRY = l.name; render(true); } }, l.name))),
-          N.uptake(T, lines, { onpick: (c) => { COUNTRY = c; render(true); }, label: `${t.measure} by country and year` }), N.source(T)]
+          N.uptake(T, lines, { onpick: (c) => { COUNTRY = c; render(true); }, label: `${t.measure} by country and year` }), N.source(T, t.id)]
         : h("div", { class: "nodata", style: "margin-top:18px" }, h("h3", {}, t.data === "held" ? "Data exists, not shown here" : "No sourced series yet"), h("p", {}, t.data_note || `To switch this curve on, add a national series for: ${t.measure.toLowerCase()}. Until then the page shows no figure.`)),
         h("div", { class: "block" }, h("h2", {}, "Cases that use it"), caseLinks(t)))),
+      T.lessons[t.id] ? h("section", { class: "block" }, h("h2", {}, "What other countries learned"), h("div", { class: "lessons" }, T.lessons[t.id].map((l) => h("article", {}, h("h3", {}, `${l.country}: ${N.lower(l.title)}`), h("p", {}, l.text), h("p", {}, h("strong", {}, l.todo)), h("a", { href: l.url, target: "_blank", rel: "noopener" }, l.source))))) : "",
       h("section", { class: "block" }, h("h2", {}, "How to read the stages"), h("p", { class: "quiet", style: "max-width:75ch" }, "Early use from 1%, take-off from 5%, fast growth from 16%, mainstream from 50%. The cut-offs help to compare countries. They do not prove that a technology has tipped."),
         h("p", { class: "source" }, "Conditions and definition: ", T.references.map((r, i) => [i ? " and " : "", h("a", { href: r.url, target: "_blank", rel: "noopener" }, r.title)]), ". Read as search extracts so far, open them before quoting."))];
   }
@@ -85,11 +89,11 @@
   // ---- one case ----
   function overview() {
     const fs = N.functions(D, FW), top = N.bottlenecks(D, FW), [t, why, label, act] = nextStep(D), tech = N.techs(D, T)[0], weak = tech && N.weakest(N.readiness(D, T, tech.id));
-    return [head(top.length ? `${top.map((f, i) => (i ? N.lower(f.name) : f.name)).join(" and ")} hold${top.length > 1 ? "" : "s"} back ${sectorName(D.meta.sector).toLowerCase()} in ${N.place({ ...D, country: D.meta.country })}` : "Not scored yet"),
+    return [head(top.length ? `${top.map((f, i) => (i ? N.lower(f.name) : f.name)).join(" and ")} hold${top.length > 1 ? "" : "s"} back ${N.words(sectorName(D.meta.sector))} in ${N.place({ ...D, country: D.meta.country })}` : "Not scored yet"),
       h("section", { class: "next" }, h("div", {}, h("h2", {}, t), h("p", {}, why)), h("button", { class: "btn", onclick: act }, label)),
       h("section", { class: "block" }, h("h2", {}, "How well the seven functions work"), h("p", { class: "quiet" }, "Longer bar, stronger barrier. 0 is working well, 3 blocks progress. Orange marks the high priorities."),
         fs.map((f) => h("button", { class: "fn", onclick: () => go("diagnosis", { focus: f.id }) }, h("b", {}, f.name), h("span", { class: "bar" }, h("i", { class: f.v.priority === "High" ? "hot" : "", style: `width:${(f.mean || 0) / 3 * 100}%` })), h("span", { class: "num" }, `${N.fmt(f.mean)} of 3`), h("span", { class: f.actions.length ? "quiet" : "bad" }, f.actions.length ? `${f.actions.length} action${f.actions.length > 1 ? "s" : ""}` : "No action yet")))),
-      tech ? h("section", { class: "block" }, h("h2", {}, "On the way to a tipping point"), h("p", { style: "max-width:75ch" }, h("strong", {}, tech.name + ": "), weak ? `the weakest condition is ${weak.name.toLowerCase()} (${N.ready(weak.score).toLowerCase()}). ${weak.actions.length ? `${weak.actions.length} planned action${weak.actions.length > 1 ? "s" : ""} work${weak.actions.length > 1 ? "" : "s"} on it.` : "No planned action works on it."}` : "score the functions to see the weakest condition."),
+      tech ? h("section", { class: "block" }, h("h2", {}, "On the way to a tipping point"), h("p", { style: "max-width:75ch" }, h("strong", {}, `${tech.name}: ${N.lower(checkOf(tech, N.readiness(D, T, tech.id)).verdict)}. `), weak ? `The weakest condition is ${weak.name.toLowerCase()} (${N.ready(weak.score).toLowerCase()}). ${weak.actions.length ? `${weak.actions.length} planned action${weak.actions.length > 1 ? "s" : ""} work${weak.actions.length > 1 ? "" : "s"} on it.` : "No planned action works on it."}` : "Score the functions to see the weakest condition."),
         h("p", { style: "margin-top:10px" }, h("button", { class: "btn", onclick: () => go("tipping", { focus: tech.id }) }, "Open tipping points"))) : ""];
   }
   function evidence() {
@@ -124,14 +128,55 @@
     const own = N.techs(D, T), t = own.find((x) => x.id === FOCUS) || own[0], place = D.meta.country;
     const pickList = h("details", { style: "margin-top:12px" }, h("summary", { style: "cursor:pointer;font-weight:600" }, "Choose technologies for this case"), h("div", { style: "padding:10px 0" }, T.technologies.map((x) => h("label", { style: "display:block;padding:4px 0" }, h("input", { type: "checkbox", checked: own.includes(x), onchange: (e) => { const ids = own.map((o) => o.id); D.tipping = { conditions: {}, ...D.tipping, technologies: e.target.checked ? [...ids, x.id] : ids.filter((i) => i !== x.id) }; changed(); } }), " ", x.name))));
     if (!t) return [head("Tipping points", "No technology is linked to this case yet."), pickList];
-    const r = N.readiness(D, T, t.id), weak = N.weakest(r), s = N.series(T, t.id, place), setCond = (k, n) => { const c = { ...(D.tipping?.conditions || {}) }; c[t.id] = { ...c[t.id] }; if (n == null) delete c[t.id][k]; else c[t.id][k] = n; D.tipping = { technologies: own.map((o) => o.id), ...D.tipping, conditions: c }; changed(); };
-    return [head("Tipping points", "A technology tips when each new user makes the next one more likely. Six conditions decide how close it is."),
+    const r = N.readiness(D, T, t.id), weak = N.weakest(r), s = N.series(T, t.id, place), o = TC.outlook(T.adoption.pace?.[t.id], s), setCond = (k, n) => { const c = { ...(D.tipping?.conditions || {}) }; c[t.id] = { ...c[t.id] }; if (n == null) delete c[t.id][k]; else c[t.id][k] = n; D.tipping = { technologies: own.map((o) => o.id), ...D.tipping, conditions: c }; changed(); };
+    return [head("Tipping points", "A technology tips when each new user makes the next one more likely. Four tests show how close it is, six conditions show what to work on.", h("button", { class: "btn", onclick: () => summaryDoc(t, r) }, "Download summary (Word)")),
       h("div", { class: "chips" }, own.map((x) => h("button", { class: "chip", "aria-pressed": String(x === t), onclick: () => { FOCUS = x.id; setUrl("replaceState"); render(true); } }, x.name))), pickList,
-      h("section", { class: "block" }, h("h2", {}, weak ? `${t.name}: ${weak.name.toLowerCase()} is the weakest link` : t.name),
+      checkBlock(t, r),
+      h("section", { class: "block" }, h("h2", {}, weak ? `The six conditions: ${weak.name.toLowerCase()} is the weakest link` : "The six conditions"),
         h("p", { class: "quiet", style: "max-width:75ch" }, "Values marked “from the diagnosis” are worked out from the barrier scores: 3 minus the average barrier. Score a condition yourself to replace it. The link between conditions and functions is a proposal and needs JRC and TEC review."),
         r.map((c) => h("div", { class: "cond" }, h("div", {}, h("h3", {}, c.name), h("p", {}, c.question)), h("div", {}, h("span", { class: "state " + (c.score == null ? "" : c.score >= 2 ? "good" : c.score >= 1 ? "warn" : "miss") }, N.ready(c.score)), h("p", { class: "why" }, c.score == null ? "" : c.derived ? `${N.fmt(c.score)} of 3, from the diagnosis` : `${c.score} of 3, your score`), h("div", { style: "margin-top:6px" }, segment(`${c.name}: 0 missing, 3 in place`, c.derived ? null : c.score, (n) => setCond(c.key, n), false)), c.derived ? "" : h("button", { class: "link", style: "font-size:13px;margin-top:6px", onclick: () => setCond(c.key, null) }, "Use the diagnosis")),
           h("div", {}, c.actions.length ? h("ul", {}, c.actions.map((a) => h("li", {}, N.short(a.name, 70)))) : h("p", { class: "bad" }, "No action works on this."))))),
-      h("section", { class: "block" }, h("h2", {}, `Uptake in ${place}`), s.length ? [N.uptake(T, Object.keys(T.adoption.series[t.id]).map((c) => ({ name: c, points: N.series(T, t.id, c), strong: c === place }))), N.source(T)] : h("div", { class: "nodata" }, h("h3", {}, t.data === "held" ? "Data exists, not shown here" : "No sourced series yet"), h("p", {}, t.data_note || `What to measure: ${t.measure.toLowerCase()}. Once a national series is added, the curve appears here.`)))];
+      t.finance ? bankBlock(t) : "",
+      h("section", { class: "block" }, h("h2", {}, `Uptake in ${place}`), s.length ? [N.uptake(T, (o ? [place] : Object.keys(T.adoption.series[t.id])).map((c) => ({ name: c, points: N.series(T, t.id, c), strong: c === place })), { path: o, label: `${t.measure} in ${place}${o ? ", with the pace of other countries to 2045" : ""}` }), paceNote(t, o, place), N.source(T, t.id)] : h("div", { class: "nodata" }, h("h3", {}, t.data === "held" ? "Data exists, not shown here" : "No sourced series yet"), h("p", {}, t.data_note || `What to measure: ${t.measure.toLowerCase()}. Once a national series is added, the curve appears here.`)))];
+  }
+  // ---- tipping check and bank calculation, the same rules for every technology ----
+  const MARK = { pass: ["good", "Yes"], part: ["warn", "Partly"], fail: ["miss", "No"], open: ["", "Open"] };
+  const eur = (x) => (x < 0 ? "-" : "") + "EUR " + Math.abs(Math.round(x)).toLocaleString("en-GB");
+  const FIELDS = [["Vehicle", [["ev", "Price, electric (EUR)"], ["ice", "Price, petrol or diesel (EUR)"], ["charger", "Charger per vehicle (EUR)"], ["grant", "Grant per vehicle (EUR)"], ["life", "Years in use"], ["residual", "Resale value (% of price)"], ["battery", "New battery at half-life (EUR)"]]],
+    ["Use and energy", [["km", "Kilometres a year"], ["kwh", "Power use (kWh per 100 km)"], ["tariff", "Power price (EUR per kWh)"], ["litre", "Fuel use (litres per 100 km)"], ["fuel", "Fuel price (EUR per litre)"], ["evm", "Maintenance, electric (EUR per km)"], ["icem", "Maintenance, fuel (EUR per km)"]]],
+    ["Finance", [["rate", "Expected return (% a year)"], ["loan", "Share paid by loan (%)"], ["interest", "Loan interest (% a year)"], ["tenor", "Loan term (years)"], ["cover", "Savings the bank wants per EUR of loan payment"], ["fall", "Electric price fall (% a year)"]]]];
+  const money = (t) => (t.finance ? D.tipping?.finance?.[t.id] || { preset: t.finance[0], values: T.vehicles[t.finance[0]].values } : null);
+  const setMoney = (t, m) => { D.tipping = { technologies: N.techs(D, T).map((x) => x.id), conditions: {}, ...D.tipping, finance: { ...D.tipping?.finance, [t.id]: m } }; changed(); };
+  const checkOf = (t, r) => TC.check({ conditions: r, points: N.series(T, t.id, D.meta.country), values: money(t)?.values || null });
+  function checkBlock(t, r) {
+    const k = checkOf(t, r);
+    return h("section", { class: "block" }, h("h2", {}, `${t.name}: ${N.lower(k.verdict)}`), h("p", { class: "quiet", style: "max-width:75ch" }, "Four tests, the same for every technology. The tests and their limits are a working version and need expert review.", k.bank ? " The two cost tests use example values until you enter local ones." : ""),
+      h("ul", { class: "tests" }, k.tests.map((x) => h("li", {}, h("span", { class: "state " + MARK[x.state][0] }, MARK[x.state][1]), h("b", {}, x.name), h("span", {}, x.why)))));
+  }
+  function bankBlock(t) {
+    const m = money(t), v = m.values, b = TC.bank(v), g = TC.grantNeeded(v), year = new Date().getFullYear() + 1, p = TC.parity(v, year), own = D.tipping?.finance?.[t.id];
+    const field = ([k, label]) => h("label", {}, label, h("input", { type: "number", step: "any", min: TC.LIMITS[k]?.[0] ?? 0, max: TC.LIMITS[k]?.[1], value: v[k], onchange: (e) => { const x = e.target.valueAsNumber, [lo, hi] = TC.LIMITS[k] || [0, 1e9]; if (!Number.isFinite(x) || x < lo || x > hi) { toast(`${label}: enter ${lo} to ${hi}`); e.target.value = v[k]; return; } setMoney(t, { preset: m.preset, values: { ...v, [k]: ["life", "tenor"].includes(k) ? Math.round(x) : x } }); } }));
+    const row = (name, value, need, ok) => h("tr", {}, h("td", {}, name), h("td", { class: "n" }, h("strong", {}, value)), h("td", {}, h("span", { class: "state " + (ok == null ? "" : ok ? "good" : "miss") }, need)));
+    return h("section", { class: "block" }, h("h2", {}, `Would a bank finance it? ${TC.rating(b)}`), h("p", { class: "quiet", style: "max-width:75ch" }, "Compares one electric vehicle with the fuel vehicle it replaces. ", g === 0 ? "No grant is needed." : g === null ? "A grant alone does not solve it, the running costs have to change." : `A grant of about ${eur(g)} per vehicle would make it bankable.`),
+      h("div", { class: "chips", style: "margin-top:12px" }, t.finance.map((id) => h("button", { class: "chip", "aria-pressed": String(m.preset === id), onclick: () => setMoney(t, { preset: id, values: { ...T.vehicles[id].values } }) }, T.vehicles[id].name))),
+      h("div", { class: "bank" }, h("div", {}, h("p", { class: "quiet" }, h("strong", {}, own ? "Your values. " : "Example values. "), own ? "" : "Replace them with local quotes."), FIELDS.map(([name, f]) => h("details", { "data-k": name, open: OPEN.has(name), ontoggle: (e) => { if (e.target.open) OPEN.add(name); else OPEN.delete(name); } }, h("summary", {}, name), f.map(field)))),
+        h("div", {}, h("table", {}, h("tbody", {}, row("Value over its life", eur(b.npv), "needs 0 or more", b.ok.value), row("Money back after", b.payback === null ? "never" : `${b.payback.toFixed(1)} years`, `loan runs ${v.tenor} years`, b.ok.payback), row("Savings per EUR of loan payment", b.cover === null ? "no loan" : b.cover.toFixed(2), `bank wants ${v.cover}`, b.ok.cover),
+          row("Extra cost to buy", eur(b.extra), `${eur(b.save)} saved a year`), row("Pays off without support", p === null ? "not in 25 years" : p <= year ? "already" : `from ${p}`, `if electric prices fall ${v.fall}% a year`))),
+          h("h3", { style: "margin-top:22px" }, "If things get worse"), h("table", {}, h("tbody", {}, TC.shocks(v).map((x) => h("tr", {}, h("td", {}, x.name), h("td", { class: "n" }, eur(x.npv)), h("td", {}, x.rating))))))));
+  }
+  function paceNote(t, o, place) {
+    const p = T.adoption.pace?.[t.id], q = p?.backtest, back = p?.setbacks.find((x) => x.level === 10);
+    return o ? h("p", { style: "max-width:75ch;margin-top:10px" }, h("strong", {}, `At the pace of other countries, half of new cars in ${place} would be electric ${TC.range(o)}. `), `The shaded range is the middle half of all yearly steps seen in ${p.countries} countries from a similar share. Tested on ${q.countries} countries from 5%, ${q.inside} were inside the range three years later, so read it as a rough guide. ${back.fell_back} of ${back.countries} countries that passed 10% fell back within two years.`) : "";
+  }
+  function summaryDoc(t, r) {
+    const place = N.place({ ...D, country: D.meta.country }), k = checkOf(t, r), m = money(t), o = TC.outlook(T.adoption.pace?.[t.id], N.series(T, t.id, D.meta.country)), src = T.adoption.sources[t.id], H = (x) => docxPara(x, { style: "Heading1" });
+    const gaps = r.filter((c) => c.score != null && c.score < 2);
+    downloadDocx(`${PID}-${t.id}-tipping-check.docx`, `${t.name} in ${place}: tipping check`, "Draft for discussion. Scores and cost values are examples until local figures replace them.", "Built with the NSI Accelerator prototype.",
+      H(k.verdict) + docxTable(["Test", "Result", "Reason"], k.tests.map((x) => [x.name, MARK[x.state][1], x.why])) + (o ? docxPara(`At the pace of other countries, half of new cars would be electric ${TC.range(o)}. This is a rough guide, not a forecast.`) : "")
+      + H("What to work on") + docxTable(["Condition", "Status", "Planned actions"], gaps.map((c) => [c.name, `${N.ready(c.score)} (${N.fmt(c.score)} of 3)`, c.actions.map((a) => N.clean(a.name)).join("\n") || "None"]))
+      + (m ? H(`Bank view: ${T.vehicles[m.preset].name}`) + docxPara(`${TC.rating(k.bank)}. Value over its life: ${eur(k.bank.npv)}.`) + docxTable(["Input", "Value"], FIELDS.flatMap(([, f]) => f.map(([id, l]) => [l, m.values[id]]))) : "")
+      + H("Sources") + (src ? docxPara(`${src.source}: ${src.url}`) : "") + T.references.map((x) => docxPara(`${x.title}: ${x.url}`)).join(""));
+    toast("Summary downloaded");
   }
   function pathway() {
     const W = D.pathways || [], find = (id) => (D.portfolio || []).find((i) => i.id === id);
@@ -162,7 +207,7 @@
       [FW, T, LIST] = await Promise.all([N.api("GET", "/api/framework"), N.api("GET", "/api/technologies"), N.api("GET", "/api/projects")]);
       await Promise.all(LIST.map(async (p) => { DOCS.set(p.id, await N.load(p.id)); }));
       addEventListener("popstate", fromHash); await fromHash();
-    } catch (e) { $("#app").replaceChildren(h("main", { id: "main", class: "wide" }, h("h1", {}, "The workbench could not load"), h("p", {}, `${e.message}. Reload the page. If it stays like this, open the full editor.`), h("p", {}, h("a", { href: "/" }, "Open the full editor")))); }
+    } catch (e) { $("#app").replaceChildren(h("main", { id: "main", class: "wide" }, h("h1", {}, "The workbench could not load"), h("p", {}, `${e.message}. Reload the page. If it stays like this, open the full editor.`), h("p", {}, h("a", { href: "/editor" }, "Open the full editor")))); }
   }
   start();
 })();

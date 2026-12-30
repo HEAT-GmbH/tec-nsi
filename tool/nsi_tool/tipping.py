@@ -35,7 +35,10 @@ def _load(name):
     return json.loads((DATA / name).read_text(encoding="utf-8"))
 
 
-TECHNOLOGIES = {t["id"]: t for t in _load("technologies.json")["technologies"]}
+_CATALOGUE = _load("technologies.json")
+TECHNOLOGIES = {t["id"]: t for t in _CATALOGUE["technologies"]}
+VEHICLES = _CATALOGUE["vehicles"]
+VALUES = set(VEHICLES["bus"]["values"])  # inputs of the bank calculation, see web/tipping-check.js
 
 
 def stage(share):
@@ -44,11 +47,21 @@ def stage(share):
     return next(key for limit, key, _ in STAGES if share < limit)
 
 
+def _adoption():
+    """Observed series of all technologies. Each technology keeps its own source line."""
+    power, cars = _load("adoption.json"), _load("cars.json")
+    line = lambda d: {k: d[k] for k in ("source", "url", "licence", "accessed", "unit")}
+    return {**power, "series": {**power["series"], "electric_cars": cars["series"]},
+            "sources": {**{t: line(power) for t in power["series"]}, "electric_cars": {**line(cars), "by_country": cars["by_country"]}},
+            "pace": {"electric_cars": cars["pace"]}}
+
+
 def catalogue():
     """Everything the page needs: technologies, conditions, stages and the observed series."""
     return {"technologies": list(TECHNOLOGIES.values()), "conditions": CONDITIONS, "conditions_provisional": True,
             "stages": [{"below": limit, "id": key, "name": name} for limit, key, name in STAGES],
-            "adoption": _load("adoption.json"), "references": REFERENCES}
+            "adoption": _adoption(), "vehicles": VEHICLES, "vehicles_note": _CATALOGUE["vehicles_note"], "lessons": _CATALOGUE["lessons"],
+            "references": REFERENCES}
 
 
 def for_sector(sector):
@@ -86,6 +99,16 @@ def validate(d):
             errs.append(f"tipping.conditions: unknown technology {tech}")
         elif not isinstance(scores, dict) or any(k not in CONDITIONS or type(v) is not int or not 0 <= v <= 3 for k, v in scores.items()):
             errs.append(f"tipping.conditions.{tech}: scores must be whole numbers from 0 to 3 for known conditions")
+    money = t.get("finance", {})
+    if not isinstance(money, dict):
+        return errs + ["tipping.finance must be an object"]
+    for tech, case in money.items():
+        presets = TECHNOLOGIES.get(tech, {}).get("finance", [])
+        values = case.get("values") if isinstance(case, dict) else None
+        if not isinstance(values, dict) or case.get("preset") not in presets:
+            errs.append(f"tipping.finance.{tech}: needs a known vehicle and its values")
+        elif set(values) != VALUES or any(type(v) not in (int, float) or not 0 <= v <= 1e9 for v in values.values()):
+            errs.append(f"tipping.finance.{tech}: every value must be a number of 0 or more")
     return errs
 
 

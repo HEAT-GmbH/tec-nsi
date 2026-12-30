@@ -43,7 +43,7 @@ class ServerTest(unittest.TestCase):
         st, projects = self.call("GET", "/api/projects")
         self.assertEqual(st, 200)
         self.assertEqual({p["id"] for p in projects}, {"montenegro-urban_mobility_sump", "montenegro-urban_mobility_sump-city-podgorica", "chile-water_resilience", "chile-industry-regional-antofagasta"})
-        self.assertIn("<script", self.call("GET", "/", raw=True)[1])
+        self.assertIn("<script", self.call("GET", "/editor", raw=True)[1])
         self.assertIn("function", self.call("GET", "/app.js", raw=True)[1])
         self.assertIn("Canvas A", self.call("GET", "/toolkit", raw=True)[1])
         st, fw = self.call("GET", "/api/framework")
@@ -51,7 +51,7 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(self.call("GET", "/api/projects/..%2Fsecret")[0], 404)
 
     def test_local_design_assets(self):
-        status, html = self.call("GET", "/", raw=True)
+        status, html = self.call("GET", "/editor", raw=True)
         self.assertEqual(status, 200)
         self.assertIn('href="/tokens.css"', html)
         self.assertNotIn("cdn.tailwindcss.com", html)

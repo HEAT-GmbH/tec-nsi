@@ -20,7 +20,9 @@ EXPORTS = {"json": "application/json", "csv": "text/csv", "functions.csv": "text
            "report.html": "text/html", "map.svg": "image/svg+xml", "ctcn.md": "text/markdown", "ctcn.docx": DOCX_MIME, "ctcn-audit.json": "application/json", "catalyst-i.md": "text/markdown", "catalyst-ii.md": "text/markdown", "catalyst-i.json": "application/json", "catalyst-ii.json": "application/json",
            **{f"app-{wid}.md": "text/markdown" for wid in applications.SUPPORTED_IDS},
            **{f"app-{wid}.docx": DOCX_MIME for wid in applications.SUPPORTED_IDS}}
-STATIC.update({"/workbench": ("workbench.html", "text/html"), **{f"/workbench{n}": (f"workbench{n}", kind) for n, kind in ((".js", "text/javascript"), ("-core.js", "text/javascript"), (".css", "text/css"))}})
+# The workbench is the start page. The full editor keeps every form and moved to /editor.
+STATIC.update({"/": ("workbench.html", "text/html"), "/workbench": ("workbench.html", "text/html"), "/editor": ("index.html", "text/html"), "/workbench.css": ("workbench.css", "text/css"),
+               **{f"/{n}": (n, "text/javascript") for n in ("workbench.js", "workbench-core.js", "tipping-check.js", "docx.js")}})
 ID = re.compile(r"[a-z0-9][a-z0-9_-]*")
 MAX_BODY = 5_000_000
 LOCK = threading.Lock()  # ponytail: one global lock, fine for a single-laptop workshop

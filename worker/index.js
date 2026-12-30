@@ -515,6 +515,9 @@ export default {
     if (url.pathname === "/toolkit") {
       return env.ASSETS.fetch(new Request(url.origin + "/toolkit/index.html", request));
     }
+    // The workbench is the start page, the full editor (index.html) lives at /editor
+    if (url.pathname === "/") return env.ASSETS.fetch(new Request(url.origin + "/workbench", request));
+    if (url.pathname === "/editor") return env.ASSETS.fetch(new Request(url.origin + "/", request));
     return env.ASSETS.fetch(request);
   },
 };
