@@ -465,6 +465,11 @@ export default {
 
     // 2. Fallback shared access code gate (skipped when Cloudflare Access OTP already verified the user)
     const expected = (env.NSI_ACCESS_CODE || "").trim();
+    // Signed-in visitors who open or bookmark /login go to the app instead of a missing page or a second form
+    const hasCode = Boolean(expected) && getCookie(request, "nsi_access") === expected;
+    if (url.pathname === "/login" && request.method === "GET" && (cfAuthed || hasCode || !expected)) {
+      return Response.redirect(url.origin + "/?logos=text", 302);
+    }
     if (expected && !cfAuthed) {
       if (url.pathname === "/login") {
         if (request.method === "GET") {
